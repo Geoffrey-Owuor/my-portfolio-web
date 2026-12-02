@@ -1,5 +1,6 @@
 import "server-only";
 import { query } from "@/lib/db";
+import { FESTIVITY_CACHE_TAG, readFestivity } from "@/lib/SiteSettings";
 import { unstable_cache } from "next/cache";
 
 // Readers throw on failure *inside* the cache so unstable_cache never stores
@@ -93,4 +94,9 @@ export const getCachedExperience = safely(
 export const getCachedEducation = safely(
   unstable_cache(getEducation, ["education"], { tags: ["education"] }),
   "education",
+);
+
+export const getCachedFestivity = safely(
+  unstable_cache(readFestivity, ["festivity"], { tags: [FESTIVITY_CACHE_TAG] }),
+  "the festive effect",
 );

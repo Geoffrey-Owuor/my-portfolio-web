@@ -11,6 +11,7 @@ export const SITE_CACHES = [
   { id: "blogs", label: "Blogs", tags: ["BlogsData"] },
   { id: "resume", label: "Résumé", tags: ["resume"] },
   { id: "github", label: "GitHub activity", tags: ["GitHubData"] },
+  { id: "festivity", label: "Festive effect", tags: ["festivity"] },
 ];
 
 // `null` (no section) means every cache. Unknown ids resolve to undefined.

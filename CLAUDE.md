@@ -59,6 +59,15 @@ When adding a new protected route or mutation, follow the existing pattern: veri
 - `/manage` reads with direct, uncached queries (`lib/manage/readers.js`). Don't use `BlogsData` to edit a post: it only holds the first 2000 characters.
 - Anything a reload would lose reports itself through `useUnsavedChanges(flag)` (`hooks/`); `useFormDraft` does it for typed text. The deployment toast's Reload asks first while any is reported, so a new form that keeps something outside a draft (a picked file, an upload in progress) should call it too.
 
+### Festive effects
+
+One effect at a time, in the homepage hero, chosen in /manage's Settings tab: Off, Auto (by date) or one effect with an optional last day. It's the `festivity` row in `site_settings` (`lib/SiteSettings.js`, cache tag `festivity`, saved by `PUT /api/manage/festivity`); no row means Auto. The database is shared, so saving on a dev server changes production's setting too: use the tab's preview to try one.
+
+- `utils/festivities.js` has the list, the Auto dates and validation, with no drawing code. `components/Festive/effects.js` says how each is drawn and `engine.js` draws it on a canvas, so a new effect needs an entry in both lists. What the bot wears is `costume` in the first; what dresses the hero's rule is `decoration` in the second (`RuleDecoration`). Moving dates use `on`; effects with no dates are manual only.
+- The homepage is cached, so the browser works out the date (`useFestivity`, null on the server). `HeroFestivity` is loaded only while an effect shows, and draws behind the hero's content (`-z-10` in the `isolate` section).
+- Motion over 5 seconds needs the visitor's pause control; effects that play once set a `duration` under 5 and get Replay. Reduced motion shows decorations only (lights, diyas, the bot's costume).
+- Every effect needs its own colours per theme.
+
 ### App Router structure
 
 - Route groups: `app/(auth)/login`, `app/(blogposts)/blog/[slug]` and `app/(blogposts)/blogs` — grouped for organization only, no shared layout side effects beyond routing.
@@ -68,8 +77,8 @@ When adding a new protected route or mutation, follow the existing pattern: veri
 ### Component organization (`components/`)
 
 - `Home/` — one component per homepage section (Hero, Skills, Stack, Projects, Experience, Education, Contact, NavBar, Footer); these are Server Components that fetch their own data.
-- `Wrappers/` — presentational/client wrapper components that receive fetched data as props from their `Home/` counterpart (e.g. `SkillsWrapper`, `ProjectsWrapper`) — this is the seam between server data-fetching and client interactivity/animation. `SectionTitle` is shared by every section and also owns the section note: pass it `alertMessage` + `alertIcon` and it self-triggers a timed note that briefly takes the place of the section's `~/path` (right of the subtitle) when that title scrolls into view (both props optional — omit them for a plain heading).
-- `Manage/` — the `/manage` page: `ManageShell` (tabs), `AccountMenu` (avatar menu: who is signed in, View live site, Sign out), `ResourceList` + `ResourceFormModal` (the shared list and form, configured by `manageLists.js`), `ProjectImageField`, `BlogsTab`, `ResumeTab`, `InboxTab`.
+- `Wrappers/` — presentational/client wrapper components that receive fetched data as props from their `Home/` counterpart (e.g. `HeroWrapper`, `SkillsWrapper`, `ProjectsWrapper`) — this is the seam between server data-fetching and client interactivity/animation. `SectionTitle` is shared by every section and also owns the section note: pass it `alertMessage` + `alertIcon` and it self-triggers a timed note that briefly takes the place of the section's `~/path` (right of the subtitle) when that title scrolls into view (both props optional — omit them for a plain heading).
+- `Manage/` — the `/manage` page: `ManageShell` (tabs), `AccountMenu` (avatar menu: who is signed in, View live site, Sign out), `ResourceList` + `ResourceFormModal` (the shared list and form, configured by `manageLists.js`), `ProjectImageField`, `BlogsTab`, `ResumeTab`, `InboxTab`, `SettingsTab` (the festive effect, with previews).
 - `blog/` — blog authoring/viewing pipeline: `BlogModal` (new and edit, opened from `/manage`) → `BlogForm` → `CustomMdEditor` (markdown editing, also used by the `/manage` forms through its `id` and `name` props) → `PreviewModal`; `ViewBlog` is a Server Component that renders the article (`react-markdown` + `remark-gfm`) with the table of contents as the client piece. `BlogCardView`/`BlogTableView` are the listing layouts.
 - `Modules/` — cross-cutting UI primitives: `Toaster` (the app's only notification system: `ToastProvider` is mounted once in `app/layout.js`; call `useToast()` → `toast.success/error/info(message, { title, id, duration, icon, action })` from any client component — a repeated `id` replaces in place, and `action: { label, icon, onClick }` adds a button that runs and dismisses; field errors stay inline in their form), `ConfirmationDialog`, `Pagination`, `NetworkStatus` (headless; drives the offline/back-online toast), `DeploymentWatcher` (headless; compares the build's `NEXT_PUBLIC_DEPLOYMENT_ID`, set in `next.config.mjs`, with `GET /api/version` on tab focus and every 30 min, and offers a plain reload once per new deployment; server caches are left alone), `LogoutOverlay` (shown by the /manage `AccountMenu` while signing out). `ScrollReveal` fades a section body in once; its `RevealItem` export does the same per list item (`as`, `from`, `index` for the stagger) and replaces the item's own tag rather than wrapping it. The hero's entrance is CSS instead (`animate-hero-*` in `styles/globals.css`): anything visible on first paint must not start hidden by JS, or it stays hidden until hydration.
 - `Skeletons/` — loading-state placeholders paired 1:1 with sections/components, used via `<Suspense fallback={...}>` in `app/page.js` and other async pages.
@@ -86,7 +95,7 @@ The contact form's email path:
 
 ### Styling
 
-Tailwind CSS 4 with the new CSS-first config (`@theme` block in `styles/globals.css`, no `tailwind.config.js`). Dark mode is driven by a custom variant keyed on `[data-theme=dark]` (set by `next-themes`), not Tailwind's default `dark:` media-query strategy. A custom breakpoint `custom-content` (1200px) is defined there: the hero goes two-column from it, and `components/Home/Hero.jsx` repeats it in a `matchMedia` query, so change both together.
+Tailwind CSS 4 with the new CSS-first config (`@theme` block in `styles/globals.css`, no `tailwind.config.js`). Dark mode is driven by a custom variant keyed on `[data-theme=dark]` (set by `next-themes`), not Tailwind's default `dark:` media-query strategy. A custom breakpoint `custom-content` (1200px) is defined there: the hero goes two-column from it, and `components/Wrappers/HeroWrapper.jsx` repeats it in a `matchMedia` query, so change both together.
 
 Design tokens live in `styles/globals.css` — use them instead of raw values so the UI can't drift:
 
