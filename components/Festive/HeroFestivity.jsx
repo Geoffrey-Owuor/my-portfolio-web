@@ -9,8 +9,6 @@ import FestiveControl from "./FestiveControl";
 import RuleDecoration from "./RuleDecoration";
 
 const PAUSED_KEY = "festive-paused";
-// The hero's own entrance (hero-* animations) has finished by then.
-const START_DELAY = 1700;
 
 const readPaused = () => {
   try {
@@ -26,22 +24,39 @@ const readPaused = () => {
  * hydration). Pausing is remembered on this device. Reduced motion: no
  * particles, only the decoration, held still, so there's nothing to pause.
  *
+ * What keeps going starts straight away, easing in behind the hero's entrance.
+ * What plays once waits for the headline (`headlineRef`) to finish arriving,
+ * so none of it is missed.
+ *
  * The control sits by the bot, at the hero's end, so it's portalled there.
  */
-const HeroFestivity = ({ effectId }) => {
+const HeroFestivity = ({ effectId, headlineRef }) => {
   const { motion, decoration, duration } = EFFECTS[effectId];
+  const playsOnce = Boolean(duration);
   const prefersReducedMotion = usePrefersReducedMotion();
   const [paused, setPaused] = useState(readPaused);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(!playsOnce);
   const [ended, setEnded] = useState(false);
   const [run, setRun] = useState(0);
   const [slot, setSlot] = useState(null);
 
   useEffect(() => {
     setSlot(document.getElementById("festive-control"));
-    const timer = setTimeout(() => setStarted(true), START_DELAY);
-    return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!playsOnce) return;
+    let cancelled = false;
+    // The entrance is CSS from first paint, so it may be part done or over
+    // already; settled rather than all, as a cancelled animation rejects.
+    const arriving = headlineRef.current?.getAnimations() ?? [];
+    Promise.allSettled(arriving.map(({ finished }) => finished)).then(() => {
+      if (!cancelled) setStarted(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [playsOnce, headlineRef]);
 
   const togglePaused = () => {
     const next = !paused;
@@ -58,7 +73,6 @@ const HeroFestivity = ({ effectId }) => {
     setRun((current) => current + 1);
   };
 
-  const playsOnce = Boolean(duration);
   const showParticles = motion && started && !prefersReducedMotion;
   const action = playsOnce
     ? ended
@@ -73,10 +87,12 @@ const HeroFestivity = ({ effectId }) => {
       {showParticles && (
         <div
           aria-hidden="true"
-          className={`inset-x-rails animate-hero-settle pointer-events-none absolute inset-x-0 top-0 -z-10 [mask-image:linear-gradient(black_75%,transparent)] ${
+          className={`inset-x-rails pointer-events-none absolute inset-x-0 top-0 -z-10 [mask-image:linear-gradient(black_75%,transparent)] ${
             // What plays once plays in the first screenful: stacked, the hero
             // is taller than the window and most of it would be missed.
-            playsOnce ? "h-[min(100%,100svh-var(--header-h))]" : "h-full"
+            playsOnce
+              ? "animate-hero-settle h-[min(100%,100svh-var(--header-h))]"
+              : "animate-hero-fade h-full"
           }`}
         >
           <FestiveCanvas
