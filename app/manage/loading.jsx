@@ -15,6 +15,7 @@ const TAB_WIDTHS = [
   "w-17",
   "w-22",
   "w-17",
+  "w-23",
 ];
 
 const ManageLoading = () => {

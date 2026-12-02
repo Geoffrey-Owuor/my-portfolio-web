@@ -28,9 +28,11 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
  * With no hovering pointer (touch) it glances around every few seconds and
  * looks toward taps. Reduced motion: drawn at rest, nothing moves.
  *
+ * `hat` puts a Santa hat on it, in place of the antenna.
+ *
  * Everything runs on motion values, so tracking never re-renders React.
  */
-const HeroBot = () => {
+const HeroBot = ({ hat = false }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const ref = useRef(null);
 
@@ -199,21 +201,25 @@ const HeroBot = () => {
           }}
         >
           {/* Antenna */}
-          <line
-            x1="36"
-            y1="5"
-            x2="36"
-            y2="13"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="stroke-accent"
-          />
-          <circle
-            cx="36"
-            cy="4"
-            r="3.5"
-            className="fill-bot-eye [filter:drop-shadow(0_0_3px_var(--color-bot-eye))] motion-safe:animate-pulse"
-          />
+          {!hat && (
+            <>
+              <line
+                x1="36"
+                y1="5"
+                x2="36"
+                y2="13"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="stroke-accent"
+              />
+              <circle
+                cx="36"
+                cy="4"
+                r="3.5"
+                className="fill-bot-eye [filter:drop-shadow(0_0_3px_var(--color-bot-eye))] motion-safe:animate-pulse"
+              />
+            </>
+          )}
 
           {/* Ears */}
           <rect
@@ -258,6 +264,32 @@ const HeroBot = () => {
             rx="10"
             className="fill-bot-screen"
           />
+
+          {/* Santa hat, over the top of the head: cap, pompom, brim */}
+          {hat && (
+            <g className="animate-hero-settle">
+              <path
+                d="M16 13C20-4 36-14 56-8c5 2 7 6 7 12-5-5-9-5-12-3 3 4 5 8 5 12Z"
+                className="fill-red-600"
+              />
+              <circle
+                cx="63"
+                cy="6"
+                r="5"
+                className="fill-white stroke-gray-300"
+                strokeWidth="1"
+              />
+              <rect
+                x="11"
+                y="9"
+                width="50"
+                height="9"
+                rx="4.5"
+                className="fill-white stroke-gray-300"
+                strokeWidth="1"
+              />
+            </g>
+          )}
 
           {/* Eyes: the pair follows the look, each blinks on its own centre */}
           <motion.g

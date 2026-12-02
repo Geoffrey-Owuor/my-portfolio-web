@@ -5,7 +5,7 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-  /* The hero switches to two columns here (components/Home/Hero.jsx). */
+  /* The hero switches to two columns here (components/Wrappers/HeroWrapper.jsx). */
   --breakpoint-custom-content: 75rem;
 
   /* ── Type scale ──────────────────────────────────────────────────────
@@ -449,7 +449,7 @@ html:not([data-theme="dark"]) .theme-inverse {
   animation: hero-code 0.35s ease-out;
 }
 
-/* Hero entrance (components/Home/Hero.jsx). CSS rather than JS so it starts
+/* Hero entrance (components/Wrappers/HeroWrapper.jsx). CSS rather than JS so it starts
    on first paint instead of after hydration. Each keyframe only names its
    start, so an element with no animation (reduced motion) is simply in place.
    Apply with motion-safe: and stagger with --hero-delay. */
@@ -501,6 +501,17 @@ html:not([data-theme="dark"]) .theme-inverse {
     opacity: 0;
     transform: translateX(48px) rotate(2deg) scale(0.97);
   }
+}
+
+/* Fairy-light bulbs (components/Festive/FairyLights.jsx): opacity only. */
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@utility animate-twinkle {
+  animation: twinkle 2.5s ease-in-out infinite;
 }
 
 /* The mascot rises onto the hero's closing band once it has drawn across. */

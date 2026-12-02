@@ -10,6 +10,7 @@ import InboxTab from "./InboxTab";
 import ResourceList from "./ResourceList";
 import RefreshSiteMenu from "./RefreshSiteMenu";
 import ResumeTab from "./ResumeTab";
+import SettingsTab from "./SettingsTab";
 
 const TABS = [
   { id: "projects", label: "Projects" },
@@ -20,6 +21,7 @@ const TABS = [
   { id: "blogs", label: "Blogs" },
   { id: "resume", label: "Résumé" },
   { id: "inbox", label: "Inbox" },
+  { id: "settings", label: "Settings" },
 ];
 
 // One page with a tab per content type. The active tab lives in ?tab=, so a
@@ -189,6 +191,9 @@ const ManageShell = ({ user, content }) => {
           />
         )}
         {activeTab === "inbox" && <InboxTab onUnreadChange={setUnread} />}
+        {activeTab === "settings" && (
+          <SettingsTab festivity={content.festivity} />
+        )}
       </div>
     </div>
   );
