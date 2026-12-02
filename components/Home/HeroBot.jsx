@@ -28,11 +28,14 @@ const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
  * With no hovering pointer (touch) it glances around every few seconds and
  * looks toward taps. Reduced motion: drawn at rest, nothing moves.
  *
- * `hat` puts a Santa hat on it, in place of the antenna.
+ * `costume`: "hat" is a Santa hat in place of the antenna, "spooky" gives it
+ * glowing orange eyes under slanted brows.
  *
  * Everything runs on motion values, so tracking never re-renders React.
  */
-const HeroBot = ({ hat = false }) => {
+const HeroBot = ({ costume }) => {
+  const hat = costume === "hat";
+  const spooky = costume === "spooky";
   const prefersReducedMotion = usePrefersReducedMotion();
   const ref = useRef(null);
 
@@ -294,8 +297,22 @@ const HeroBot = ({ hat = false }) => {
           {/* Eyes: the pair follows the look, each blinks on its own centre */}
           <motion.g
             style={{ x: eyeX, y: eyeY }}
-            className="fill-bot-eye [filter:drop-shadow(0_0_2.5px_var(--color-bot-eye))]"
+            className={
+              spooky
+                ? "fill-orange-400 text-orange-400 [filter:drop-shadow(0_0_2.5px_currentColor)]"
+                : "fill-bot-eye [filter:drop-shadow(0_0_2.5px_var(--color-bot-eye))]"
+            }
           >
+            {spooky && (
+              <path
+                d="M21 24l11 4M51 24l-11 4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="animate-hero-settle"
+              />
+            )}
             <motion.rect
               x="24"
               y="28"

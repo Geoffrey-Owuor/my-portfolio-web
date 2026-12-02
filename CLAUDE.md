@@ -63,9 +63,9 @@ When adding a new protected route or mutation, follow the existing pattern: veri
 
 One effect at a time, in the homepage hero, chosen in /manage's Settings tab: Off, Auto (by date) or one effect with an optional last day. It's the `festivity` row in `site_settings` (`lib/SiteSettings.js`, cache tag `festivity`, saved by `PUT /api/manage/festivity`); no row means Auto. The database is shared, so saving on a dev server changes production's setting too: use the tab's preview to try one.
 
-- `utils/festivities.js` has the list, the Auto dates and validation, with no drawing code. `components/Festive/effects.js` says how each is drawn and `engine.js` draws it on a canvas, so a new effect needs an entry in both lists.
+- `utils/festivities.js` has the list, the Auto dates and validation, with no drawing code. `components/Festive/effects.js` says how each is drawn and `engine.js` draws it on a canvas, so a new effect needs an entry in both lists. What the bot wears is `costume` in the first; what dresses the hero's rule is `decoration` in the second (`RuleDecoration`). Moving dates use `on`; effects with no dates are manual only.
 - The homepage is cached, so the browser works out the date (`useFestivity`, null on the server). `HeroFestivity` is loaded only while an effect shows, and draws behind the hero's content (`-z-10` in the `isolate` section).
-- Motion over 5 seconds needs the visitor's pause control; effects that play once set a `duration` under 5 and get Replay. Reduced motion shows decorations only (lights, the bot's hat).
+- Motion over 5 seconds needs the visitor's pause control; effects that play once set a `duration` under 5 and get Replay. Reduced motion shows decorations only (lights, diyas, the bot's costume).
 - Every effect needs its own colours per theme.
 
 ### App Router structure

@@ -9,8 +9,8 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { FESTIVITIES, getFestivity, localDay } from "@/utils/festivities";
 import { EFFECTS } from "../Festive/effects";
-import FairyLights from "../Festive/FairyLights";
 import FestiveCanvas from "../Festive/FestiveCanvas";
+import RuleDecoration from "../Festive/RuleDecoration";
 import HeroBot from "../Home/HeroBot";
 import { useToast } from "../Modules/Toaster";
 
@@ -24,11 +24,9 @@ const Thumbnail = ({ effectId }) => {
           <FestiveCanvas effectId={effectId} state="still" />
         </div>
       )}
-      {decoration === "lights" && (
-        <div className="absolute inset-x-0 top-5">
-          <FairyLights paused />
-        </div>
-      )}
+      <div className="absolute inset-x-0 top-12">
+        <RuleDecoration kind={decoration} paused />
+      </div>
     </>
   );
 };
@@ -51,20 +49,16 @@ const Stage = ({ effectId, emptyText }) => {
           />
         </div>
       )}
-      <div className="px-6 pt-6 pb-4">
+      <div className="px-6 pt-6 pb-9">
         <p className="text-text-primary font-semibold">Homepage preview</p>
         <p className="text-text-muted text-sm">
           {effectId ? getFestivity(effectId).label : emptyText}
         </p>
       </div>
       <div className="bg-border-rule h-px" />
-      {effect?.decoration === "lights" && (
-        <div className="relative">
-          <FairyLights />
-        </div>
-      )}
+      <RuleDecoration kind={effect?.decoration} />
       <div className="border-border-rule ruler-x absolute inset-x-0 bottom-6 h-4 border-y">
-        <HeroBot hat={effect?.decoration === "hat"} />
+        <HeroBot costume={getFestivity(effectId)?.costume} />
       </div>
       {effect?.duration && !prefersReducedMotion && (
         <button

@@ -6,8 +6,14 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
 
 // Counts follow the canvas's area, with a lower ceiling on phone widths.
-const particleCount = (width, height) =>
-  Math.round(clamp((width * height) / 9000, 22, width < 640 ? 35 : 90));
+// `density` thins out effects whose pieces are big.
+const particleCount = (width, height, density = 1) =>
+  Math.max(
+    8,
+    Math.round(
+      clamp((width * height) / 9000, 22, width < 640 ? 35 : 90) * density,
+    ),
+  );
 
 const pickKind = (kinds) => {
   let roll = Math.random();
@@ -23,9 +29,13 @@ const makeParticle = (kinds, theme) => {
     size: random(...kind.size),
     alpha: random(...kind.alpha),
     color: pick(kind.colors[theme]),
-    angle: random(0, Math.PI * 2),
-    spin: random(-0.6, 0.6),
+    // Upright pieces lean a little but never turn over.
+    angle: kind.upright ? random(-0.2, 0.2) : random(0, Math.PI * 2),
+    spin: kind.upright ? 0 : random(-0.6, 0.6),
+    sway: kind.sway ?? 10,
     phase: random(0, Math.PI * 2),
+    upright: kind.upright,
+    text: kind.texts && pick(kind.texts),
   };
 };
 
@@ -36,35 +46,101 @@ const paint = (ctx, p, alpha = p.alpha) => {
   ctx.rotate(p.angle);
   // Turning over in the air, for what tumbles.
   if (p.tumble) ctx.scale(1, Math.cos(p.tumble));
-  p.draw(ctx, p.size, p.color);
+  p.draw(ctx, p.size, p.color, p.text);
   ctx.restore();
 };
 
 // Each motion returns { step(dt, t), render(ctx, t) }.
-const motions = {
-  fall: ({ effect, theme, width, height }) => {
+const float =
+  (direction) =>
+  ({ effect, theme, width, height }) => {
+    // Far enough out that the largest piece has left before it comes back.
+    const margin = 40;
     const particles = Array.from(
-      { length: particleCount(width, height) },
+      { length: particleCount(width, height, effect.density) },
       () => ({
         ...makeParticle(effect.kinds, theme),
         x: random(0, width),
-        y: random(-20, height),
+        y: random(-margin, height + margin),
       }),
     );
     return {
       step(dt, t) {
         for (const p of particles) {
-          p.y += p.speed * dt;
-          p.x += Math.sin(t * 0.7 + p.phase) * 10 * dt;
+          p.y += p.speed * direction * dt;
+          p.x += Math.sin(t * 0.7 + p.phase) * p.sway * dt;
           p.angle += p.spin * dt;
-          if (p.y > height + 20) {
-            p.y = -20;
+          if (p.y > height + margin || p.y < -margin) {
+            p.y = direction > 0 ? -margin : height + margin;
             p.x = random(0, width);
           }
         }
       },
       render(ctx) {
         for (const p of particles) paint(ctx, p);
+      },
+    };
+  };
+
+const motions = {
+  fall: float(1),
+  rise: float(-1),
+
+  // Across the canvas, flapping.
+  drift: ({ effect, theme, width, height }) => {
+    const margin = 40;
+    const particles = Array.from(
+      { length: particleCount(width, height, effect.density) },
+      () => ({
+        ...makeParticle(effect.kinds, theme),
+        x: random(-margin, width + margin),
+        y: random(0, height),
+        direction: pick([-1, 1]),
+      }),
+    );
+    return {
+      step(dt, t) {
+        for (const p of particles) {
+          p.x += p.speed * p.direction * dt;
+          p.y += Math.sin(t * 1.3 + p.phase) * p.sway * dt;
+          if (p.x < -margin || p.x > width + margin) {
+            p.x = p.direction > 0 ? -margin : width + margin;
+            p.y = random(0, height);
+          }
+        }
+      },
+      render(ctx, t) {
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.scale(1, 0.95 + 0.25 * Math.sin(t * 7 + p.phase));
+          p.draw(ctx, p.size, p.color);
+          ctx.restore();
+        }
+      },
+    };
+  },
+
+  // In place, brightening and dimming slowly.
+  twinkle: ({ effect, theme, width, height }) => {
+    const particles = Array.from(
+      { length: particleCount(width, height, effect.density) },
+      () => ({
+        ...makeParticle(effect.kinds, theme),
+        x: random(0, width),
+        y: random(0, height),
+        rate: random(0.8, 1.6),
+      }),
+    );
+    return {
+      step() {},
+      render(ctx, t) {
+        for (const p of particles) {
+          const glow = 0.5 + 0.5 * Math.sin(t * p.rate + p.phase);
+          paint(ctx, p, p.alpha * (0.25 + 0.75 * glow));
+        }
       },
     };
   },
@@ -87,7 +163,8 @@ const motions = {
         vx: (fromLeft ? 1 : -1) * random(0.05, 0.6) * (width / 2),
         vy,
         spin: p.spin * 4,
-        tumble: p.phase,
+        // Text stays readable.
+        tumble: p.upright ? 0 : p.phase,
         tumbleSpeed: random(4, 9),
         delay: random(0, 0.35),
       };
@@ -101,7 +178,7 @@ const motions = {
           p.x += (p.vx + Math.sin(t * 3 + p.phase) * 18) * dt;
           p.y += p.vy * dt;
           p.angle += p.spin * dt;
-          p.tumble += p.tumbleSpeed * dt;
+          if (!p.upright) p.tumble += p.tumbleSpeed * dt;
         }
       },
       render(ctx, t) {

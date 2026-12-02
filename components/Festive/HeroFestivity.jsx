@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { EFFECTS } from "./effects";
-import FairyLights from "./FairyLights";
 import FestiveCanvas from "./FestiveCanvas";
 import FestiveControl from "./FestiveControl";
+import RuleDecoration from "./RuleDecoration";
 
 const PAUSED_KEY = "festive-paused";
 // The hero's own entrance (hero-* animations) has finished by then.
@@ -87,12 +87,7 @@ const HeroFestivity = ({ effectId }) => {
           />
         </div>
       )}
-      {decoration === "lights" && (
-        // The rule's own line is the top edge.
-        <div className="relative">
-          <FairyLights paused={paused} />
-        </div>
-      )}
+      <RuleDecoration kind={decoration} paused={paused} />
       {slot &&
         action &&
         !prefersReducedMotion &&

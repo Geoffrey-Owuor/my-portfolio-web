@@ -10,6 +10,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { scrollToId } from "@/utils/motion";
 import { ArrowDown, FileText, NotebookPen } from "lucide-react";
 import { useFestivity } from "@/hooks/useFestivity";
+import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
 import HeroBot from "../Home/HeroBot";
 import HeroClocks from "../Home/HeroClocks";
@@ -147,7 +148,7 @@ const HeroWrapper = ({ festivity }) => {
       <div className="bg-border-rule bleed-rails motion-safe:animate-hero-draw h-px origin-left [--hero-delay:260ms]" />
 
       {/* Takes no space: particles fill the section behind everything else,
-          and lights hang from the rule above. */}
+          and decorations dress the rule above. */}
       {festive && <HeroFestivity key={festive} effectId={festive} />}
 
       <div
@@ -211,7 +212,7 @@ const HeroWrapper = ({ festivity }) => {
           aria-hidden="true"
           className="border-border-rule ruler-x rail-nodes-y motion-safe:animate-hero-draw absolute inset-x-[calc(50%-50vw)] top-0 h-4 origin-left border-y [--hero-delay:720ms] lg:inset-x-[calc(var(--rail-inset)*-1)]"
         />
-        <HeroBot hat={festive === "christmas"} />
+        <HeroBot costume={getFestivity(festive)?.costume} />
         {/* HeroFestivity puts the visitor's control here. */}
         <div
           id="festive-control"

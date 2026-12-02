@@ -2,8 +2,47 @@
 // them. Shared by the homepage, /manage and its route, so it has no drawing
 // code (that's components/Festive/effects.js).
 //
-// A range is [month, day] to [month, day], inclusive, within one year. The
-// first effect with a range covering the day wins.
+// A range is [month, day] to [month, day], inclusive, within one year; `on`
+// is for dates that move. The first effect covering the day wins, so a single
+// day goes above a range that includes it. An effect with neither is only
+// ever chosen by hand: its dates follow a calendar we don't calculate.
+//
+// `costume` is what HeroBot wears with it.
+
+// Easter Sunday, by the anonymous Gregorian algorithm.
+const easterSunday = (year) => {
+  const a = year % 19;
+  const b = Math.floor(year / 100);
+  const c = year % 100;
+  const d = Math.floor(b / 4);
+  const e = b % 4;
+  const f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30;
+  const i = Math.floor(c / 4);
+  const k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7;
+  const m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return new Date(year, Math.floor(n / 31) - 1, (n % 31) + 1);
+};
+
+// Whole days from `from` to `to`, by their local calendar days.
+const daysBetween = (from, to) =>
+  (Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) -
+    Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) /
+  86400000;
+
+// Good Friday to Easter Monday.
+const isEasterWeekend = (date) => {
+  const offset = daysBetween(easterSunday(date.getFullYear()), date);
+  return offset >= -2 && offset <= 1;
+};
+
+// The 256th day of the year.
+const isProgrammersDay = (date) =>
+  daysBetween(new Date(date.getFullYear(), 0, 1), date) === 255;
+
 export const FESTIVITIES = [
   {
     id: "snow",
@@ -50,6 +89,7 @@ export const FESTIVITIES = [
     id: "christmas",
     label: "Christmas",
     when: "24 to 26 December",
+    costume: "hat",
     ranges: [
       [
         [12, 24],
@@ -71,6 +111,64 @@ export const FESTIVITIES = [
         [1, 1],
       ],
     ],
+  },
+  {
+    id: "hearts",
+    label: "Hearts",
+    when: "14 February",
+    ranges: [
+      [
+        [2, 14],
+        [2, 14],
+      ],
+    ],
+  },
+  {
+    id: "easter",
+    label: "Easter",
+    when: "Good Friday to Easter Monday",
+    on: isEasterWeekend,
+  },
+  {
+    id: "code",
+    label: "Code confetti",
+    when: "Programmers' Day (12 or 13 September)",
+    on: isProgrammersDay,
+  },
+  {
+    id: "jacaranda",
+    label: "Jacaranda petals",
+    when: "1 to 30 October, except the 20th",
+    ranges: [
+      [
+        [10, 1],
+        [10, 30],
+      ],
+    ],
+  },
+  {
+    id: "halloween",
+    label: "Halloween",
+    when: "31 October",
+    costume: "spooky",
+    ranges: [
+      [
+        [10, 31],
+        [10, 31],
+      ],
+    ],
+  },
+  { id: "confetti", label: "Confetti", when: "When you choose it" },
+  { id: "diyas", label: "Diyas (Diwali)", when: "When you choose it" },
+  {
+    id: "crescent",
+    label: "Crescent and stars (Eid)",
+    when: "When you choose it",
+  },
+  {
+    id: "lanterns",
+    label: "Red lanterns (Lunar New Year)",
+    when: "When you choose it",
   },
 ];
 
@@ -110,10 +208,12 @@ const dayNumber = ([month, day]) => month * 100 + day;
 
 const scheduledOn = (date) => {
   const today = dayNumber([date.getMonth() + 1, date.getDate()]);
-  const match = FESTIVITIES.find(({ ranges }) =>
-    ranges.some(
-      ([from, to]) => today >= dayNumber(from) && today <= dayNumber(to),
-    ),
+  const match = FESTIVITIES.find(
+    ({ ranges, on }) =>
+      on?.(date) ||
+      ranges?.some(
+        ([from, to]) => today >= dayNumber(from) && today <= dayNumber(to),
+      ),
   );
   return match?.id ?? null;
 };

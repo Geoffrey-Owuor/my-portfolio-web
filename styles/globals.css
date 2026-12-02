@@ -506,7 +506,7 @@ html:not([data-theme="dark"]) .theme-inverse {
 /* Fairy-light bulbs (components/Festive/FairyLights.jsx): opacity only. */
 @keyframes twinkle {
   50% {
-    opacity: 0.35;
+    opacity: var(--twinkle-to, 0.35);
   }
 }
 
