@@ -82,6 +82,7 @@ const HeroWrapper = ({ festivity }) => {
   // progress rather than swapping the style props keeps the motion values
   // bound to the elements from the first render.
   const gridRef = useRef(null);
+  const headlineRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: gridRef,
     offset: ["start start", "end start"],
@@ -149,14 +150,23 @@ const HeroWrapper = ({ festivity }) => {
 
       {/* Takes no space: particles fill the section behind everything else,
           and decorations dress the rule above. */}
-      {festive && <HeroFestivity key={festive} effectId={festive} />}
+      {festive && (
+        <HeroFestivity
+          key={festive}
+          effectId={festive}
+          headlineRef={headlineRef}
+        />
+      )}
 
       <div
         ref={gridRef}
         className="custom-content:grid custom-content:grid-cols-[minmax(0,42rem)_minmax(26rem,1fr)] custom-content:gap-10 pt-10 md:pt-14"
       >
         <motion.div style={{ y: copyY, opacity: copyOpacity }}>
-          <h1 className="text-text-primary text-display motion-safe:animate-hero-wipe font-semibold text-balance [--hero-delay:320ms]">
+          <h1
+            ref={headlineRef}
+            className="text-text-primary text-display motion-safe:animate-hero-wipe font-semibold text-balance [--hero-delay:320ms]"
+          >
             I build web apps that make everyday work a little easier.
           </h1>
 
