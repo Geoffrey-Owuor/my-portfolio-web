@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useCollapseOut } from "@/hooks/useCollapseOut";
 import ShowMoreButtons from "./ShowMoreButtons";
 import SectionTitle from "./SectionTitle";
 import EmptyState from "../Modules/EmptyState";
@@ -14,16 +15,31 @@ import { RevealItem } from "../Modules/ScrollReveal";
  * Each entry is `{ id, timeline, title, place, description }`. `title` is
  * the SectionTitle props and `empty` the EmptyState's `command` and
  * `emptyMessage`.
+ *
+ * Show more's card rises in (RevealItem); Show less's fades out and the
+ * list closes up (useCollapseOut). An entry's key changes as it is shown or
+ * hidden, so a card that comes back is a fresh RevealItem and rises in
+ * again rather than snapping into place.
  */
+
 const EntryList = ({ entries, title, empty }) => {
   // Every entry is in the HTML; the ones past visibleCount are only hidden.
   const [visibleCount, setVisibleCount] = useState(1);
   const canShowMore = visibleCount < (entries?.length ?? 0);
   const canShowLess = visibleCount > 1;
 
-  const handleShowMore = () =>
+  const listRef = useRef(null);
+  const itemRefs = useRef([]);
+  const [collapseOut, busy] = useCollapseOut();
+
+  const handleShowMore = () => {
+    if (busy.current) return;
     setVisibleCount((prev) => Math.min(prev + 1, entries.length));
-  const handleShowLess = () => setVisibleCount((prev) => Math.max(prev - 1, 1));
+  };
+  const handleShowLess = () =>
+    collapseOut([itemRefs.current[visibleCount - 1]], listRef.current, () =>
+      setVisibleCount((prev) => Math.max(prev - 1, 1)),
+    );
 
   return (
     <div className="min-w-0">
@@ -31,10 +47,11 @@ const EntryList = ({ entries, title, empty }) => {
 
       {/* Standalone cards: each rises in as it scrolls into view, or as
           Show more reveals it. */}
-      <ol className="flex flex-col gap-6">
+      <ol ref={listRef} className="flex flex-col gap-6">
         {(entries ?? []).map((entry, index) => (
           <RevealItem
-            key={entry.id}
+            key={`${entry.id}-${index < visibleCount ? "shown" : "hidden"}`}
+            ref={(el) => (itemRefs.current[index] = el)}
             as="li"
             from="rise"
             className={
