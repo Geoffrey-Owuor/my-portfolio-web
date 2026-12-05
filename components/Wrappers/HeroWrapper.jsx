@@ -14,6 +14,7 @@ import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
 import HeroBot from "../Home/HeroBot";
 import HeroClocks from "../Home/HeroClocks";
+import HeroHeadline from "../Home/HeroHeadline";
 import { RESUME_URL } from "@/utils/links";
 import { ProgressLink } from "../Modules/RouteProgress";
 
@@ -35,7 +36,7 @@ const scrollToSection = (e, id) => {
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
  * by a section rule: who (portrait, name, role and local times, see
- * HeroClocks), then what (the display headline), a short bio, calls to
+ * HeroClocks), then what (the rotating headline, see HeroHeadline), a short bio, calls to
  * action and the editor card, and a closing rule with the core stack.
  * Content-height on every screen — it never stretches to fill the viewport.
  *
@@ -166,14 +167,9 @@ const HeroWrapper = ({ festivity }) => {
             height (the grid's default), with the copy centred in it. */}
         <motion.div
           style={{ y: copyY, opacity: copyOpacity }}
-          className="border-border-subtle rounded-card flex min-w-0 flex-col justify-center border p-6 sm:p-8"
+          className="border-border-subtle rounded-card relative flex min-w-0 flex-col justify-center border p-6 sm:p-8"
         >
-          <h1
-            ref={headlineRef}
-            className="text-text-primary text-display motion-safe:animate-hero-wipe font-semibold text-balance [--hero-delay:320ms]"
-          >
-            I build web apps that make everyday work a little easier.
-          </h1>
+          <HeroHeadline ref={headlineRef} />
 
           <p className="text-text-muted motion-safe:animate-hero-rise mt-5 max-w-2xl text-base leading-relaxed [--hero-delay:460ms] md:text-lg">
             I enjoy every part of the job, from designing the database and
@@ -206,10 +202,7 @@ const HeroWrapper = ({ festivity }) => {
             The scroll transform sits on this wrapper and the entrance on the
             div inside, so the two never fight over one element. Both fill
             the row's height, which the editor card stretches to. */}
-        <motion.div
-          style={{ y: cardY, scale: cardScale, opacity: cardOpacity }}
-          className="min-w-0"
-        >
+        <motion.div style={{ y: cardY, scale: cardScale, opacity: cardOpacity }} className="min-w-0">
           <div className="motion-safe:animate-hero-card h-full [--hero-delay:380ms]">
             <HeroEditor />
           </div>
