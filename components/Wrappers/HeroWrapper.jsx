@@ -39,11 +39,10 @@ const scrollToSection = (e, id) => {
  * action and the editor card, and a closing rule with the core stack.
  * Content-height on every screen — it never stretches to fill the viewport.
  *
- * From custom-content (1200px) up the copy takes up to a 42rem column and the
- * editor card fills the rest, never narrower than 26rem (the copy gives way
- * near the breakpoint), ending on the measure's right edge. Below that its
- * column would be too narrow to show the code, so the card stacks under the
- * calls to action instead, left-aligned and capped to the copy's 42rem.
+ * The copy (in a bordered card with no surface) and the editor card share a
+ * row from custom-content (1200px) up, half each and equally tall. Below
+ * that a half would be too narrow to show the code, so they stack, both at
+ * the full width.
  *
  * The entrance is CSS (the hero-* animations in globals.css), one motion per
  * element on a shared timeline, so it plays on first paint rather than
@@ -160,9 +159,15 @@ const HeroWrapper = ({ festivity }) => {
 
       <div
         ref={gridRef}
-        className="custom-content:grid custom-content:grid-cols-[minmax(0,42rem)_minmax(26rem,1fr)] custom-content:gap-10 pt-10 md:pt-14"
+        className="custom-content:grid-cols-2 grid gap-6 pt-10 md:pt-14"
       >
-        <motion.div style={{ y: copyY, opacity: copyOpacity }}>
+        {/* The copy's card: only the editor card's border and radius, no
+            surface, so the copy stays on the page. Stretched to the row's
+            height (the grid's default), with the copy centred in it. */}
+        <motion.div
+          style={{ y: copyY, opacity: copyOpacity }}
+          className="border-border-subtle rounded-card flex min-w-0 flex-col justify-center border p-6 sm:p-8"
+        >
           <h1
             ref={headlineRef}
             className="text-text-primary text-display motion-safe:animate-hero-wipe font-semibold text-balance [--hero-delay:320ms]"
@@ -199,12 +204,13 @@ const HeroWrapper = ({ festivity }) => {
 
         {/* Beside the copy from custom-content, stacked below it before.
             The scroll transform sits on this wrapper and the entrance on the
-            div inside, so the two never fight over one element. */}
+            div inside, so the two never fight over one element. Both fill
+            the row's height, which the editor card stretches to. */}
         <motion.div
           style={{ y: cardY, scale: cardScale, opacity: cardOpacity }}
-          className="custom-content:mt-0 custom-content:max-w-none mt-10 max-w-2xl min-w-0 self-center"
+          className="min-w-0"
         >
-          <div className="motion-safe:animate-hero-card [--hero-delay:380ms]">
+          <div className="motion-safe:animate-hero-card h-full [--hero-delay:380ms]">
             <HeroEditor />
           </div>
         </motion.div>
