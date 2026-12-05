@@ -1,8 +1,8 @@
 "use client";
-import { GraduationCap, School } from "lucide-react";
+import { School } from "lucide-react";
 import EntryList from "./EntryList";
 
-// Client-side so it can hand EntryList its icons (components can't cross
+// Client-side so it can hand EntryList its icon (components can't cross
 // from the server component as props).
 const EducationWrapper = ({ educationData }) => (
   <EntryList
@@ -22,7 +22,6 @@ const EducationWrapper = ({ educationData }) => (
       alertMessage: "Always learning, always figuring things out",
       alertIcon: School,
     }}
-    dotIcon={GraduationCap}
     empty={{
       command: "cat education.md",
       emptyMessage: "No education entries yet.",

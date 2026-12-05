@@ -1,8 +1,8 @@
 "use client";
-import { Briefcase, BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import EntryList from "./EntryList";
 
-// Client-side so it can hand EntryList its icons (components can't cross
+// Client-side so it can hand EntryList its icon (components can't cross
 // from the server component as props).
 const ExperienceWrapper = ({ experiences }) => (
   <EntryList
@@ -22,7 +22,6 @@ const ExperienceWrapper = ({ experiences }) => (
       alertMessage: "Every role taught me something new",
       alertIcon: BriefcaseBusiness,
     }}
-    dotIcon={Briefcase}
     empty={{
       command: "cat experience.md",
       emptyMessage: "No experience entries yet.",
