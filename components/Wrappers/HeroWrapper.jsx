@@ -50,8 +50,8 @@ const scrollToSection = (e, id) => {
  * waiting for hydration.
  *
  * Leaving is tied to scroll, and reverses on the way back: once the hero
- * reaches the top of the viewport the copy drifts up and fades while the
- * card lags behind it. Two-column layout only — stacked, the hero is taller
+ * reaches the top of the viewport both cards drift up and fade together.
+ * Two-column layout only — stacked, the hero is taller
  * than the screen and would fade content that is still being read.
  *
  * `festivity` is the owner's setting for the festive effect drawn behind all
@@ -93,11 +93,10 @@ const HeroWrapper = ({ festivity }) => {
   }, [enabled, isTwoColumn, prefersReducedMotion]);
   const progress = useTransform(() => enabled.get() * scrollYProgress.get());
 
-  const copyY = useTransform(progress, [0, 1], [0, -48]);
-  const copyOpacity = useTransform(progress, [0.35, 1], [1, 0.2]);
-  const cardY = useTransform(progress, [0, 1], [0, 32]);
-  const cardScale = useTransform(progress, [0, 1], [1, 0.95]);
-  const cardOpacity = useTransform(progress, [0.35, 1], [1, 0.3]);
+  // One exit for both cards, so they leave as a pair.
+  const exitY = useTransform(progress, [0, 1], [0, -48]);
+  const exitOpacity = useTransform(progress, [0.35, 1], [1, 0.2]);
+  const exit = { y: exitY, opacity: exitOpacity };
 
   return (
     <section id="home" className="container-page pb-section relative isolate">
@@ -166,7 +165,7 @@ const HeroWrapper = ({ festivity }) => {
             surface, so the copy stays on the page. Stretched to the row's
             height (the grid's default), with the copy centred in it. */}
         <motion.div
-          style={{ y: copyY, opacity: copyOpacity }}
+          style={exit}
           className="border-border-subtle rounded-card relative flex min-w-0 flex-col justify-center border p-6 sm:p-8"
         >
           <HeroHeadline ref={headlineRef} />
@@ -202,7 +201,7 @@ const HeroWrapper = ({ festivity }) => {
             The scroll transform sits on this wrapper and the entrance on the
             div inside, so the two never fight over one element. Both fill
             the row's height, which the editor card stretches to. */}
-        <motion.div style={{ y: cardY, scale: cardScale, opacity: cardOpacity }} className="min-w-0">
+        <motion.div style={exit} className="min-w-0">
           <div className="motion-safe:animate-hero-card h-full [--hero-delay:380ms]">
             <HeroEditor />
           </div>
