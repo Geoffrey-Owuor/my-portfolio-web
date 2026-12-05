@@ -179,7 +179,7 @@ const HeroEditor = () => {
   };
 
   return (
-    <div className="group border-border-subtle bg-surface-raised/60 rounded-card @container overflow-hidden border shadow-2xl shadow-black/5 backdrop-blur-sm dark:shadow-black/40">
+    <div className="group border-border-subtle bg-surface-raised/60 rounded-card @container flex h-full flex-col overflow-hidden border shadow-2xl shadow-black/5 backdrop-blur-sm dark:shadow-black/40">
       {/* Title bar: window dots + tabs */}
       <div className="border-border-subtle flex items-center gap-4 border-b px-4">
         <div className="flex shrink-0 gap-1.5" aria-hidden="true">
@@ -228,7 +228,7 @@ const HeroEditor = () => {
         </div>
       </div>
 
-      <div className="flex">
+      <div className="flex flex-1">
         {/* Icon rail — a mouse shortcut mirroring the tabs (keyboard and
             screen-reader users already have the tablist), path on hover */}
         <div
@@ -265,7 +265,7 @@ const HeroEditor = () => {
           id="hero-tabpanel"
           role="tabpanel"
           aria-labelledby={`hero-tab-${tab.id}`}
-          className="min-w-0 flex-1"
+          className="flex min-w-0 flex-1 flex-col"
         >
           <p className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2 font-mono text-xs">
             {tab.lang === "shell" ? (
@@ -277,7 +277,7 @@ const HeroEditor = () => {
           </p>
           <pre
             key={tab.id}
-            className="text-text-primary animate-hero-code h-80 overflow-x-auto overflow-y-hidden px-4 py-3 font-mono text-[13px] leading-6 [scrollbar-width:none]"
+            className="text-text-primary animate-hero-code min-h-80 flex-1 overflow-x-auto overflow-y-hidden px-4 py-3 font-mono text-[13px] leading-6 [scrollbar-width:none]"
           >
             <code>
               {tab.code.split("\n").map((line, i) => (

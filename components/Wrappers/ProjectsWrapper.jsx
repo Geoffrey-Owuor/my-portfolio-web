@@ -1,6 +1,7 @@
 "use client";
 import { ArrowRight, BadgeCheck } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useCollapseOut } from "@/hooks/useCollapseOut";
 import ProjectStack from "./ProjectStack";
 import ProjectThumb from "./ProjectThumb";
 import ShowMoreButtons from "./ShowMoreButtons";
@@ -9,19 +10,37 @@ import SectionTitle from "./SectionTitle";
 import EmptyState from "../Modules/EmptyState";
 import { RevealItem } from "../Modules/ScrollReveal";
 
+const ROW = 3;
+
 const ProjectsWrapper = ({ projects }) => {
-  // The number of projects we see on mount
-  const [visibleCount, setVisibleCount] = useState(3);
+  // Shown a row of three at a time.
+  const [visibleCount, setVisibleCount] = useState(ROW);
 
   // Every card is in the HTML, so crawlers and find-in-page see them all;
   // the ones past visibleCount are only hidden.
   const canShowMore = visibleCount < (projects?.length ?? 0);
-  const canShowLess = visibleCount > 3;
+  const canShowLess = visibleCount > ROW;
 
-  // Handle show more and show less
-  const handleShowMore = () =>
-    setVisibleCount((prev) => Math.min(prev + 3, projects.length));
-  const handleShowLess = () => setVisibleCount((prev) => Math.max(prev - 3, 3));
+  // Show more's cards lift in (RevealItem); Show less's fade out and the
+  // grid closes up (useCollapseOut). A card's key changes as it is shown or
+  // hidden, so one that comes back lifts in again rather than snapping in.
+  const gridRef = useRef(null);
+  const itemRefs = useRef([]);
+  const [collapseOut, busy] = useCollapseOut();
+
+  const handleShowMore = () => {
+    if (busy.current) return;
+    setVisibleCount((prev) => Math.min(prev + ROW, projects.length));
+  };
+  // Back to the previous full row: a last, partial row (7 of 7) goes whole.
+  const handleShowLess = () => {
+    const next = Math.max(Math.ceil(visibleCount / ROW) * ROW - ROW, ROW);
+    collapseOut(
+      itemRefs.current.slice(next, visibleCount),
+      gridRef.current,
+      () => setVisibleCount(next),
+    );
+  };
 
   return (
     <>
@@ -35,11 +54,15 @@ const ProjectsWrapper = ({ projects }) => {
           alertIcon={BadgeCheck}
         />
         {/* Responsive Projects Grid */}
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"
+        >
           {/* Staggered across a row of up to three. */}
           {(projects ?? []).map((project, index) => (
             <RevealItem
-              key={project.id}
+              key={`${project.id}-${index < visibleCount ? "shown" : "hidden"}`}
+              ref={(el) => (itemRefs.current[index] = el)}
               from="lift"
               index={index % 3}
               step={0.08}

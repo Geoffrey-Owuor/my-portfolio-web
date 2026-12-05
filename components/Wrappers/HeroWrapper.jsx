@@ -14,6 +14,7 @@ import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
 import HeroBot from "../Home/HeroBot";
 import HeroClocks from "../Home/HeroClocks";
+import HeroHeadline from "../Home/HeroHeadline";
 import { RESUME_URL } from "@/utils/links";
 import { ProgressLink } from "../Modules/RouteProgress";
 
@@ -35,23 +36,22 @@ const scrollToSection = (e, id) => {
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
  * by a section rule: who (portrait, name, role and local times, see
- * HeroClocks), then what (the display headline), a short bio, calls to
+ * HeroClocks), then what (the rotating headline, see HeroHeadline), a short bio, calls to
  * action and the editor card, and a closing rule with the core stack.
  * Content-height on every screen — it never stretches to fill the viewport.
  *
- * From custom-content (1200px) up the copy takes up to a 42rem column and the
- * editor card fills the rest, never narrower than 26rem (the copy gives way
- * near the breakpoint), ending on the measure's right edge. Below that its
- * column would be too narrow to show the code, so the card stacks under the
- * calls to action instead, left-aligned and capped to the copy's 42rem.
+ * The copy (in a bordered card with no surface) and the editor card share a
+ * row from custom-content (1200px) up, half each and equally tall. Below
+ * that a half would be too narrow to show the code, so they stack, both at
+ * the full width.
  *
  * The entrance is CSS (the hero-* animations in globals.css), one motion per
  * element on a shared timeline, so it plays on first paint rather than
  * waiting for hydration.
  *
  * Leaving is tied to scroll, and reverses on the way back: once the hero
- * reaches the top of the viewport the copy drifts up and fades while the
- * card lags behind it. Two-column layout only — stacked, the hero is taller
+ * reaches the top of the viewport both cards drift up and fade together.
+ * Two-column layout only — stacked, the hero is taller
  * than the screen and would fade content that is still being read.
  *
  * `festivity` is the owner's setting for the festive effect drawn behind all
@@ -93,11 +93,10 @@ const HeroWrapper = ({ festivity }) => {
   }, [enabled, isTwoColumn, prefersReducedMotion]);
   const progress = useTransform(() => enabled.get() * scrollYProgress.get());
 
-  const copyY = useTransform(progress, [0, 1], [0, -48]);
-  const copyOpacity = useTransform(progress, [0.35, 1], [1, 0.2]);
-  const cardY = useTransform(progress, [0, 1], [0, 32]);
-  const cardScale = useTransform(progress, [0, 1], [1, 0.95]);
-  const cardOpacity = useTransform(progress, [0.35, 1], [1, 0.3]);
+  // One exit for both cards, so they leave as a pair.
+  const exitY = useTransform(progress, [0, 1], [0, -48]);
+  const exitOpacity = useTransform(progress, [0.35, 1], [1, 0.2]);
+  const exit = { y: exitY, opacity: exitOpacity };
 
   return (
     <section id="home" className="container-page pb-section relative isolate">
@@ -160,15 +159,16 @@ const HeroWrapper = ({ festivity }) => {
 
       <div
         ref={gridRef}
-        className="custom-content:grid custom-content:grid-cols-[minmax(0,42rem)_minmax(26rem,1fr)] custom-content:gap-10 pt-10 md:pt-14"
+        className="custom-content:grid-cols-2 grid gap-6 pt-10 md:pt-14"
       >
-        <motion.div style={{ y: copyY, opacity: copyOpacity }}>
-          <h1
-            ref={headlineRef}
-            className="text-text-primary text-display motion-safe:animate-hero-wipe font-semibold text-balance [--hero-delay:320ms]"
-          >
-            I build web apps that make everyday work a little easier.
-          </h1>
+        {/* The copy's card: only the editor card's border and radius, no
+            surface, so the copy stays on the page. Stretched to the row's
+            height (the grid's default), with the copy centred in it. */}
+        <motion.div
+          style={exit}
+          className="border-border-subtle rounded-card relative flex min-w-0 flex-col justify-center border p-6 sm:p-8"
+        >
+          <HeroHeadline ref={headlineRef} />
 
           <p className="text-text-muted motion-safe:animate-hero-rise mt-5 max-w-2xl text-base leading-relaxed [--hero-delay:460ms] md:text-lg">
             I enjoy every part of the job, from designing the database and
@@ -199,12 +199,10 @@ const HeroWrapper = ({ festivity }) => {
 
         {/* Beside the copy from custom-content, stacked below it before.
             The scroll transform sits on this wrapper and the entrance on the
-            div inside, so the two never fight over one element. */}
-        <motion.div
-          style={{ y: cardY, scale: cardScale, opacity: cardOpacity }}
-          className="custom-content:mt-0 custom-content:max-w-none mt-10 max-w-2xl min-w-0 self-center"
-        >
-          <div className="motion-safe:animate-hero-card [--hero-delay:380ms]">
+            div inside, so the two never fight over one element. Both fill
+            the row's height, which the editor card stretches to. */}
+        <motion.div style={exit} className="min-w-0">
+          <div className="motion-safe:animate-hero-card h-full [--hero-delay:380ms]">
             <HeroEditor />
           </div>
         </motion.div>
