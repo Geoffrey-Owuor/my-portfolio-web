@@ -25,7 +25,8 @@ const INTERVAL = 6500;
  * rotates through TITLES, each leaving upwards as the next rises in. The
  * titles share one grid cell, so the headline is always as tall as the
  * longest and nothing below it moves. Reduced motion: the global
- * reduced-motion rule drops the movement, so they crossfade.
+ * reduced-motion rule drops the movement, so they crossfade. It's set in
+ * `font-mono`, so it follows the mono pairing of the selected reading font.
  *
  * It's visual only: the h1's accessible text is title 1, so screen readers
  * aren't interrupted. Rotation pauses while the headline is hovered, while
@@ -82,7 +83,7 @@ const HeroHeadline = ({ ref }) => {
         ref={setRefs}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
-        className="text-text-primary text-display motion-safe:animate-hero-wipe grid pr-8 font-semibold [--hero-delay:320ms]"
+        className="text-text-primary text-display motion-safe:animate-hero-wipe grid pr-8 font-mono font-semibold [--hero-delay:320ms]"
       >
         <span className="sr-only">{TITLES[0]}</span>
         {TITLES.map((title, i) => (

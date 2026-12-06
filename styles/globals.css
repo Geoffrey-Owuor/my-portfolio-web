@@ -14,7 +14,7 @@
      `text-h3` (card/sub-section titles). Fluid between ~375px and ~1280px
      so no breakpoint variants are needed at the call site. Body copy stays
      on Tailwind's text-sm/base/lg. */
-  --text-display: clamp(1.75rem, 1.45rem + 1.3vw, 2.5rem);
+  --text-display: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
   --text-display--line-height: 1.1;
   --text-display--letter-spacing: -0.025em;
   --text-h1: clamp(1.75rem, 1.5rem + 1.05vw, 2.25rem);
