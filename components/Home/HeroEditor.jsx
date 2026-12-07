@@ -194,7 +194,7 @@ const HeroEditor = () => {
   };
 
   return (
-    <div className="group border-border-subtle bg-surface-raised/60 rounded-card @container flex h-full flex-col overflow-hidden border shadow-2xl shadow-black/5 backdrop-blur-sm dark:shadow-black/40">
+    <div className="group border-border-subtle bg-surface-raised/60 rounded-card @container flex h-full flex-col overflow-hidden border shadow-2xl shadow-black/5 dark:shadow-black/40">
       {/* Title bar: window dots + tabs */}
       <div className="border-border-subtle motion-safe:animate-hero-fade flex items-center gap-4 border-b px-4 [--hero-delay:450ms]">
         <div className="flex shrink-0 gap-1.5" aria-hidden="true">
