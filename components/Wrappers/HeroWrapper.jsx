@@ -163,11 +163,17 @@ const HeroWrapper = ({ festivity }) => {
       >
         {/* The copy's card: only the editor card's border and radius, no
             surface, so the copy stays on the page. Stretched to the row's
-            height (the grid's default), with the copy centred in it. */}
+            height (the grid's default), with the copy centred in it. The
+            border is its own element so it can rise with the editor card's
+            frame, as a pair, while the copy keeps its own stagger. */}
         <motion.div
           style={exit}
-          className="border-border-subtle rounded-card relative flex min-w-0 flex-col justify-center border p-6 sm:p-8"
+          className="relative flex min-w-0 flex-col justify-center p-6 sm:p-8"
         >
+          <span
+            aria-hidden="true"
+            className="border-border-subtle rounded-card motion-safe:animate-hero-rise pointer-events-none absolute inset-0 border [--hero-delay:300ms]"
+          />
           <HeroHeadline ref={headlineRef} />
 
           <p className="text-text-muted motion-safe:animate-hero-rise mt-5 max-w-2xl text-base leading-relaxed [--hero-delay:460ms] md:text-lg">
@@ -200,9 +206,10 @@ const HeroWrapper = ({ festivity }) => {
         {/* Beside the copy from custom-content, stacked below it before.
             The scroll transform sits on this wrapper and the entrance on the
             div inside, so the two never fight over one element. Both fill
-            the row's height, which the editor card stretches to. */}
+            the row's height, which the editor card stretches to. The frame
+            rises with the copy's border; HeroEditor brings in its contents. */}
         <motion.div style={exit} className="min-w-0">
-          <div className="motion-safe:animate-hero-card h-full [--hero-delay:380ms]">
+          <div className="motion-safe:animate-hero-rise h-full [--hero-delay:300ms]">
             <HeroEditor />
           </div>
         </motion.div>

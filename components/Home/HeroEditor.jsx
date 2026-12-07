@@ -160,13 +160,23 @@ const highlight = (line, lang) => {
  * timer (its animationend advances), so hovering or focusing the card pauses
  * it with plain CSS. Reduced motion: the bar is `display: none`, so its
  * animation never runs and nothing cycles; tabs still click.
+ *
+ * Entrance: HeroWrapper brings in the card's frame; the chrome (tabs, rail,
+ * file path) then fades in and the first file is uncovered from the top
+ * down, like the headline. Later files only get the short file fade.
  */
 const HeroEditor = () => {
-  const [active, setActive] = useState(0);
+  const [active, setActiveTab] = useState(0);
+  // False until the first file is replaced, so only it gets the entrance.
+  const [switched, setSwitched] = useState(false);
   const tabRefs = useRef([]);
   const tab = TABS[active];
 
-  const advance = () => setActive((i) => (i + 1) % TABS.length);
+  const setActive = (i) => {
+    setActiveTab(i);
+    setSwitched(true);
+  };
+  const advance = () => setActive((active + 1) % TABS.length);
 
   // Arrow keys move between tabs (WAI-ARIA tabs pattern).
   const onTabKeyDown = (e) => {
@@ -181,7 +191,7 @@ const HeroEditor = () => {
   return (
     <div className="group border-border-subtle bg-surface-raised/60 rounded-card @container flex h-full flex-col overflow-hidden border shadow-2xl shadow-black/5 backdrop-blur-sm dark:shadow-black/40">
       {/* Title bar: window dots + tabs */}
-      <div className="border-border-subtle flex items-center gap-4 border-b px-4">
+      <div className="border-border-subtle motion-safe:animate-hero-fade flex items-center gap-4 border-b px-4 [--hero-delay:450ms]">
         <div className="flex shrink-0 gap-1.5" aria-hidden="true">
           <span className="bg-text-muted/40 h-2.5 w-2.5 rounded-full" />
           <span className="bg-text-muted/40 h-2.5 w-2.5 rounded-full" />
@@ -233,7 +243,7 @@ const HeroEditor = () => {
             screen-reader users already have the tablist), path on hover */}
         <div
           aria-hidden="true"
-          className="border-border-subtle flex w-10 shrink-0 flex-col items-center gap-1 border-r py-2"
+          className="border-border-subtle motion-safe:animate-hero-fade flex w-10 shrink-0 flex-col items-center gap-1 border-r py-2 [--hero-delay:450ms]"
         >
           {TABS.map(({ id, file }, i) => {
             const Icon = RAIL_ICONS[id];
@@ -267,7 +277,7 @@ const HeroEditor = () => {
           aria-labelledby={`hero-tab-${tab.id}`}
           className="flex min-w-0 flex-1 flex-col"
         >
-          <p className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2 font-mono text-xs">
+          <p className="border-border-subtle text-text-muted motion-safe:animate-hero-fade flex items-center gap-2 border-b px-4 py-2 font-mono text-xs [--hero-delay:450ms]">
             {tab.lang === "shell" ? (
               <SquareTerminal className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
@@ -277,7 +287,11 @@ const HeroEditor = () => {
           </p>
           <pre
             key={tab.id}
-            className="text-text-primary animate-hero-code min-h-80 flex-1 overflow-x-auto overflow-y-hidden px-4 py-3 font-mono text-[13px] leading-6 [scrollbar-width:none]"
+            className={`text-text-primary min-h-80 ${
+              switched
+                ? "animate-hero-code"
+                : "motion-safe:animate-hero-wipe [--hero-delay:550ms]"
+            } flex-1 overflow-x-auto overflow-y-hidden px-4 py-3 font-mono text-[13px] leading-6 [scrollbar-width:none]`}
           >
             <code>
               {tab.code.split("\n").map((line, i) => (

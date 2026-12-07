@@ -496,13 +496,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-@keyframes hero-card {
-  from {
-    opacity: 0;
-    transform: translateX(48px) rotate(2deg) scale(0.97);
-  }
-}
-
 /* Fairy-light bulbs (components/Festive/FairyLights.jsx): opacity only. */
 @keyframes twinkle {
   50% {
@@ -555,11 +548,6 @@ html:not([data-theme="dark"]) .theme-inverse {
 
 @utility animate-hero-wipe {
   animation: hero-wipe 0.8s cubic-bezier(0.22, 1, 0.36, 1)
-    var(--hero-delay, 0ms) backwards;
-}
-
-@utility animate-hero-card {
-  animation: hero-card 0.9s cubic-bezier(0.22, 1, 0.36, 1)
     var(--hero-delay, 0ms) backwards;
 }
 
