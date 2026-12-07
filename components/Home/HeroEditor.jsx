@@ -153,6 +153,11 @@ const highlight = (line, lang) => {
   return tokens;
 };
 
+// The first tab's timer starts once the first file has been uncovered: the
+// code's wipe below (550ms delay + 0.8s). Keep in step with it. Later bars
+// set 0 rather than nothing: the variable is inherited from the title bar.
+const FIRST_TAB_DELAY = "[--hero-delay:1350ms]";
+
 /**
  * Editor-style card for the hero's right column: tabs across the top (one
  * per layer, schema → API → UI → ship), an icon rail, and the active file.
@@ -229,7 +234,9 @@ const HeroEditor = () => {
                     key={active}
                     aria-hidden="true"
                     onAnimationEnd={advance}
-                    className="bg-accent animate-hero-tab absolute bottom-0 left-0 h-0.5 w-full origin-left group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:hidden"
+                    className={`bg-accent animate-hero-tab absolute bottom-0 left-0 h-0.5 w-full origin-left group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:hidden ${
+                      switched ? "[--hero-delay:0ms]" : FIRST_TAB_DELAY
+                    }`}
                   />
                 )}
               </button>

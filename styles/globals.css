@@ -420,7 +420,8 @@ html:not([data-theme="dark"]) .theme-inverse {
 }
 
 /* Hero editor card (components/Home/HeroEditor.jsx): the active tab's bar is
-   also its timer (animationend advances the tab), and each file fades in. */
+   also its timer (animationend advances the tab), and each file fades in.
+   The first bar waits out the entrance (--hero-delay), empty meanwhile. */
 @keyframes hero-tab {
   from {
     transform: scaleX(0);
@@ -431,7 +432,7 @@ html:not([data-theme="dark"]) .theme-inverse {
 }
 
 @utility animate-hero-tab {
-  animation: hero-tab 5s linear forwards;
+  animation: hero-tab 5s linear var(--hero-delay, 0ms) both;
 }
 
 @keyframes hero-code {
