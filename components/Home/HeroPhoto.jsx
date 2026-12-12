@@ -14,12 +14,34 @@ import { assets } from "@/assets/assets";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import ClientPortal from "../Modules/ClientPortal";
 import Tooltip from "../Modules/Tooltip";
 
 // Past this much scroll the tab has gone under the navbar: hidden from
 // pointer and keyboard too.
 const AWAY_AT = 64;
+
+// The dip's depth (px below the border) at rest, at the peak of its stretches
+// on load, and while hovered. The hover tooltip is held clear of the deepest.
+const DEPTH = { rest: 48, peak: 54, hover: 55 };
+const TIP_GAP = DEPTH.hover - DEPTH.rest + 8;
+
+/**
+ * The dip's outline (1px) and its fill. The window starts 1px above the
+ * navbar's bottom edge, on the border's line: the outline's flat ends run
+ * along it, and the fill (closed above, and bounded by the outline's centre
+ * below) covers it across the dip.
+ *
+ * The depth changes by reshaping the curve, never by scaling the svg: a scale
+ * would move and thicken the flat ends off the border's line.
+ */
+const dip = (depth) => {
+  const e = 0.5;
+  const d = depth - 0.5;
+  const curve = `C32 ${e} 34 ${d} 64 ${d} C94 ${d} 96 ${e} 128 ${e}`;
+  return { stroke: `M0 ${e} ${curve}`, fill: `M0 0 L0 ${e} ${curve} L128 0 Z` };
+};
 
 /**
  * My portrait, out of the hero's way: the navbar's border dips into the hero
@@ -34,7 +56,7 @@ const AWAY_AT = 64;
  * hero, sliding under the navbar.
  *
  * It slides out on load and its dip stretches a few times (under 5s, so no
- * pause control); hovering stretches it and lifts the photo out.
+ * pause control); hovering deepens it and lifts the photo out.
  */
 const HeroPhoto = () => {
   const [open, setOpen] = useState(false);
@@ -44,6 +66,34 @@ const HeroPhoto = () => {
   useFocusTrapping(dialogRef, open, close);
   useHideScrollbar(open);
   const backdrop = useBackdropClose(close);
+
+  const reduceMotion = usePrefersReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [intro, setIntro] = useState(true);
+
+  const rest = dip(DEPTH.rest);
+  const deep = dip(DEPTH.hover);
+  const peak = dip(DEPTH.peak);
+  const shape = (key) =>
+    hovered
+      ? {
+          animate: { d: deep[key] },
+          transition: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" },
+        }
+      : intro && !reduceMotion
+        ? {
+            animate: { d: [rest[key], peak[key], rest[key]] },
+            transition: {
+              duration: 1.2,
+              ease: "easeInOut",
+              repeat: 2,
+              delay: 1,
+            },
+          }
+        : {
+            animate: { d: rest[key] },
+            transition: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" },
+          };
 
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, (v) => -v);
@@ -58,11 +108,18 @@ const HeroPhoto = () => {
           <motion.div style={{ y }} className="relative h-full">
             <Tooltip
               label="View photo"
+              gap={TIP_GAP}
               className={`motion-safe:animate-hero-drop absolute top-0 right-0 [--hero-delay:200ms] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 ${away ? "invisible" : ""}`}
             >
               <button
                 type="button"
                 onClick={() => setOpen(true)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  setHovered(true);
+                  setIntro(false);
+                }}
+                onPointerLeave={() => setHovered(false)}
                 aria-label="View photo of Geoffrey Owuor"
                 aria-haspopup="dialog"
                 className="group/tab pointer-events-auto relative block h-12 w-32 cursor-pointer focus-visible:outline-none"
@@ -70,17 +127,17 @@ const HeroPhoto = () => {
                 <svg
                   viewBox="0 0 128 48"
                   aria-hidden="true"
-                  className="motion-safe:animate-hero-stretch absolute inset-0 h-full w-full origin-top overflow-visible transition-[scale] duration-300 ease-out [--hero-delay:200ms] group-hover/tab:scale-y-115"
+                  className="absolute inset-0 h-full w-full overflow-visible"
                 >
-                  {/* The fill covers the border's line across the dip; the
-                      stroke carries it down and around. */}
-                  <path
-                    d="M0 0 C32 0 34 48 64 48 C94 48 96 0 128 0 Z"
+                  <motion.path
+                    initial={{ d: rest.fill }}
+                    {...shape("fill")}
                     className="fill-surface"
                   />
-                  <path
-                    d="M0 0.5 C32 0.5 34 47.5 64 47.5 C94 47.5 96 0.5 128 0.5"
-                    vectorEffect="non-scaling-stroke"
+                  <motion.path
+                    initial={{ d: rest.stroke }}
+                    {...shape("stroke")}
+                    onAnimationComplete={() => setIntro(false)}
                     className="stroke-border-rule group-focus-visible/tab:stroke-accent fill-none transition-colors"
                   />
                 </svg>

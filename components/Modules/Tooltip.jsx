@@ -21,12 +21,22 @@ const isFocusVisible = (element) => {
 const canHover = () =>
   window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-// Where the tip sits, and the offset it fades in from. `right` is centred on
-// the control's height and ignores `align`.
+// Where the tip sits, the margin that holds it off the control, and the
+// offset it fades in from. `left` and `right` are centred on the control's
+// height and ignore `align`.
 const SIDES = {
-  bottom: { box: "top-full mt-2", from: { y: -4 } },
-  top: { box: "bottom-full mb-2", from: { y: 4 } },
-  right: { box: "left-full ml-2 top-1/2 -translate-y-1/2", from: { x: -4 } },
+  bottom: { box: "top-full", margin: "marginTop", from: { y: -4 } },
+  top: { box: "bottom-full", margin: "marginBottom", from: { y: 4 } },
+  right: {
+    box: "left-full top-1/2 -translate-y-1/2",
+    margin: "marginLeft",
+    from: { x: -4 },
+  },
+  left: {
+    box: "right-full top-1/2 -translate-y-1/2",
+    margin: "marginRight",
+    from: { x: 4 },
+  },
 };
 
 const ALIGNS = {
@@ -43,8 +53,9 @@ const ALIGNS = {
  *
  * It shows on hover with a fine pointer and on keyboard focus, never on touch
  * (the control's label covers screen readers), and hides on click. `shortcut`
- * adds a key chip. `side` and `align` place it; it hangs off the control, so an
- * ancestor with `overflow-hidden` will clip it.
+ * adds a key chip. `side` and `align` place it, and `gap` (px, 8 by default)
+ * holds it off the control, for a control that draws past its own box. It
+ * hangs off the control, so an ancestor with `overflow-hidden` will clip it.
  *
  * `className` goes on the wrapper, an `inline-flex` that is `relative` unless
  * the className positions it (`absolute top-3 right-3`).
@@ -54,6 +65,7 @@ const Tooltip = ({
   shortcut,
   side = "bottom",
   align = "center",
+  gap = 8,
   className = "",
   children,
 }) => {
@@ -62,7 +74,8 @@ const Tooltip = ({
   // A click hides the hint until the pointer leaves, so it doesn't come
   // straight back while the pointer is still over the control.
   const suppressed = useRef(false);
-  const { box, from } = SIDES[side];
+  const { box, margin, from } = SIDES[side];
+  const centredY = side === "left" || side === "right";
   const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className);
 
   return (
@@ -99,7 +112,8 @@ const Tooltip = ({
             animate={{ opacity: 1, x: 0, y: 0 }}
             exit={{ opacity: 0, ...from }}
             transition={{ duration: 0.15, ease: "easeOut" }}
-            className={`z-raised pointer-events-none absolute ${box} ${side === "right" ? "" : ALIGNS[align]}`}
+            style={{ [margin]: gap }}
+            className={`z-raised pointer-events-none absolute ${box} ${centredY ? "" : ALIGNS[align]}`}
           >
             <span className="bg-text-primary text-surface rounded-chip flex items-center px-3 py-1.5 text-[13px] font-normal tracking-normal whitespace-nowrap normal-case">
               {label}

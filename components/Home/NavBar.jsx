@@ -442,7 +442,7 @@ const NavBar = () => {
           </div>
 
           <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
-            <ThemeToggleCompact />
+            <ThemeToggleCompact tooltipSide="left" />
           </div>
 
           <a

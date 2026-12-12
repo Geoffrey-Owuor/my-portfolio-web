@@ -5,7 +5,9 @@ import { useTheme } from "next-themes";
 import Tooltip from "../Modules/Tooltip";
 import { useEffect } from "react";
 
-export default function ThemeToggleCompact() {
+// `tooltipSide`: the mobile header opens the tip to the left, clear of the
+// hero's photo tab hanging below it (components/Home/HeroPhoto.jsx).
+export default function ThemeToggleCompact({ tooltipSide = "bottom" }) {
   const { setTheme, resolvedTheme } = useTheme();
 
   // UseEffect for automatically switching (fast switch) a theme when D key is pressed
@@ -90,7 +92,7 @@ export default function ThemeToggleCompact() {
   // };
 
   return (
-    <Tooltip label="Toggle Mode" shortcut="D">
+    <Tooltip label="Toggle Mode" shortcut="D" side={tooltipSide}>
       <button
         type="button"
         onClick={toggleTheme}

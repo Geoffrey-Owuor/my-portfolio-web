@@ -516,17 +516,12 @@ html:not([data-theme="dark"]) .theme-inverse {
 }
 
 /* The hero's photo tab (components/Home/HeroPhoto.jsx) slides out from
-   under the navbar's border, then its dip stretches and its photo bobs three
-   times: under 5s in all, so it needs no pause control. */
+   under the navbar's border, then its photo bobs three times while its dip
+   stretches (framer-motion, in the component): under 5s in all, so it needs no
+   pause control. */
 @keyframes hero-drop {
   from {
     transform: translateY(-100%);
-  }
-}
-
-@keyframes hero-stretch {
-  50% {
-    transform: scaleY(1.12);
   }
 }
 
@@ -565,10 +560,6 @@ html:not([data-theme="dark"]) .theme-inverse {
 @utility animate-hero-drop {
   animation: hero-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1)
     var(--hero-delay, 0ms) backwards;
-}
-
-@utility animate-hero-stretch {
-  animation: hero-stretch 1.2s ease-in-out calc(var(--hero-delay, 0ms) + 0.8s) 3;
 }
 
 @utility animate-hero-bob {
