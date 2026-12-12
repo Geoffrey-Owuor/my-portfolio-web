@@ -211,6 +211,13 @@ export default function RootLayout({ children }) {
                 Skip to content
               </a>
               <NavBar />
+              {/* Hangs from the navbar's border, over it so it can cover the
+                  line: the hero's photo tab is portalled in here (see
+                  Home/HeroPhoto). Empty on other pages. */}
+              <div
+                id="header-tab"
+                className="z-header-tab pointer-events-none sticky top-(--header-h) h-0"
+              />
               {/* Everything below the navbar sits between two ruled rails
                   that hug the page column (see `page-rail` in
                   styles/globals.css). They only appear where the window

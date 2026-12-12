@@ -9,8 +9,8 @@ import { ProgressLink } from "../Modules/RouteProgress";
 import Tooltip from "../Modules/Tooltip";
 
 const buttonClass =
-  "border-border-subtle text-text-muted hover:border-accent hover:text-accent rounded-control flex h-9 w-9 cursor-pointer items-center justify-center border transition-colors";
-const iconClass = "h-4.5 w-4.5";
+  "text-text-muted hover:text-accent rounded-control flex h-10 w-10 cursor-pointer items-center justify-center transition-colors";
+const iconClass = "h-5.5 w-5.5";
 
 const openMail = () => {
   window.location.href = `mailto:${EMAIL}`;
@@ -63,7 +63,10 @@ const HeroLinks = ({ className = "" }) => {
   ];
 
   return (
-    <ul aria-label="Contact and profiles" className={`flex gap-2 ${className}`}>
+    <ul
+      aria-label="Contact and profiles"
+      className={`-mx-2 flex gap-1 ${className}`}
+    >
       {items.map(({ label, icon, onClick, href, external }) => (
         <li key={label} className="flex">
           <Tooltip label={label}>
