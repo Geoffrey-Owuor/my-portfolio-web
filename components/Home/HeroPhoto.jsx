@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import {
   AnimatePresence,
   motion,
@@ -17,6 +18,9 @@ import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import ClientPortal from "../Modules/ClientPortal";
 import Tooltip from "../Modules/Tooltip";
+
+// Fetched the first time the photo opens: nothing else on the page uses it.
+const SphereBg = dynamic(() => import("../Modules/SphereBg"), { ssr: false });
 
 // Past this much scroll the tab has gone under the navbar: hidden from
 // pointer and keyboard too.
@@ -57,6 +61,10 @@ const dip = (depth) => {
  *
  * It slides out on load and its dip stretches a few times (under 5s, so no
  * pause control); hovering deepens it and lifts the photo out.
+ *
+ * In the overlay a dot globe, about 1.3x the photo, sits behind it as a halo:
+ * it spins for a few seconds and settles (under 5s again), then tilts toward
+ * the pointer. It takes no clicks, so a click on it still closes the overlay.
  */
 const HeroPhoto = () => {
   const [open, setOpen] = useState(false);
@@ -168,8 +176,10 @@ const HeroPhoto = () => {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ paddingTop: `calc(var(--header-h) + ${DEPTH.rest + 24}px)` }}
-              className="z-modal fixed inset-0 flex items-start justify-center bg-black/60 px-6 dark:bg-black/70"
+              style={{
+                paddingTop: `calc(var(--header-h) + ${DEPTH.rest + 24}px)`,
+              }}
+              className="z-modal fixed inset-0 flex touch-none items-start justify-center bg-black/60 px-6 dark:bg-black/70"
               {...backdrop}
             >
               <motion.div
@@ -181,15 +191,24 @@ const HeroPhoto = () => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
                 transition={{ type: "spring", stiffness: 300, damping: 28 }}
-                className="relative"
+                // The halo's globe overhangs the photo by about 15% of its
+                // size (2.5rem, 3rem from sm): kept clear of the dip too.
+                className="relative mt-10 sm:mt-12"
               >
+                <SphereBg
+                  className="pointer-events-none absolute -inset-[20%] h-[140%] w-[140%]"
+                  radiusRatio={0.42}
+                  spinFor={3.2}
+                  trackWindow
+                  colorVar="--halo"
+                />
                 <Image
                   src={assets.profile_photo}
                   alt="Portrait of Geoffrey Owuor"
                   width={384}
                   height={384}
                   sizes="(min-width: 640px) 320px, 256px"
-                  className="h-64 max-h-[60svh] w-64 max-w-[60svh] rounded-full object-cover shadow-2xl sm:h-80 sm:w-80"
+                  className="relative h-64 max-h-[60svh] w-64 max-w-[60svh] rounded-full object-cover shadow-2xl sm:h-80 sm:w-80"
                 />
                 <button
                   type="button"

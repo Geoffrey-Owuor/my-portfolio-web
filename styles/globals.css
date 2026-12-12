@@ -181,6 +181,10 @@ html[data-theme="dark"] .theme-inverse {
   --rail-node: var(--color-gray-400);
   --accent: var(--color-blue-600); /* 5.15:1 on --surface */
   --accent-hover: var(--color-blue-700); /* 6.70:1 on --surface */
+  /* The dot globe behind the hero photo's overlay. It sits on the modal
+     scrim, which dims this white page to a neutral grey: the accent itself
+     looks electric there, so a lighter, softer blue. */
+  --halo: var(--color-blue-300);
   --success: var(--color-green-700); /* 5.01:1 on --surface */
   --danger: var(--color-red-600); /* 4.83:1 on --surface */
 
@@ -244,6 +248,7 @@ html:not([data-theme="dark"]) .theme-inverse {
   --rail-node: var(--color-gray-700);
   --accent: var(--color-blue-400); /* 7.92:1 on --surface */
   --accent-hover: var(--color-blue-300); /* 11.17:1 on --surface */
+  --halo: var(--accent);
   --success: var(--color-green-400); /* 11.58:1 on --surface */
   --danger: var(--color-red-400); /* 7.28:1 on --surface */
 
