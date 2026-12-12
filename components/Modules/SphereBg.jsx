@@ -10,11 +10,21 @@ import { useEffect, useRef } from "react";
 // it; when it's narrower the globe hugs the left edge and the right edge
 // crops the rest (dots past it are never drawn). So a column that grows with
 // the screen reveals more of the globe.
-// Currently unused: the hero swapped it for HeroEditor. Kept for future use.
+// The rest are opt-in, for the halo behind the hero photo's overlay:
+// `radiusRatio` sizes a centred globe against the canvas's shorter side;
+// `spinFor` (seconds) lets the idle spin ease to a stop instead of running
+// forever; `trackWindow` tilts toward the pointer anywhere on the page (and a
+// finger dragged on touch screens), for a canvas others cover; `colorVar`
+// (a CSS custom property, like "--halo") draws shades of that colour instead
+// of the fixed blues, and follows theme changes.
 export default function SphereBg({
   className = "absolute inline-flex h-90 w-90 md:h-115 md:w-115 lg:h-130 lg:w-130",
   dotCount = 900,
   anchor = "center",
+  radiusRatio = 0.36,
+  spinFor = Infinity,
+  trackWindow = false,
+  colorVar,
 }) {
   const canvasRef = useRef(null);
 
@@ -26,10 +36,15 @@ export default function SphereBg({
 
     const dpr = window.devicePixelRatio || 1;
     const isStart = anchor === "start";
-    // Reduced motion keeps the globe but stops the idle spin.
-    const spin = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : 0.0025;
+    // Reduced motion keeps the globe but stops the idle spin, and the
+    // window-wide tilt (a canvas of its own still follows the mouse).
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const spin = reduce ? 0 : 0.0025;
+    // The spin eases out over this long once `spinFor` has passed.
+    const SETTLE_MS = 800;
+    let startedAt = null;
     let animId;
     const rot = { x: 0.3, y: 0, z: 0, targetX: 0.3, targetY: 0 };
 
@@ -58,7 +73,7 @@ export default function SphereBg({
     // start anchor keeps that much clearance from the left edge.
     const geometry = (W, H) => {
       if (!isStart) {
-        return { cx: W / 2, cy: H / 2, radius: Math.min(W, H) * 0.36 };
+        return { cx: W / 2, cy: H / 2, radius: Math.min(W, H) * radiusRatio };
       }
       const radius = H * 0.44;
       const extent = radius * 1.12;
@@ -78,7 +93,10 @@ export default function SphereBg({
       rot.targetX = 0.3 + my * 0.45;
       rot.targetY = mx * 0.45;
     };
-    canvas.addEventListener("mousemove", handleMouseMove);
+    const tracker = trackWindow ? window : canvas;
+    const moveEvent = trackWindow ? "pointermove" : "mousemove";
+    if (!(trackWindow && reduce))
+      tracker.addEventListener(moveEvent, handleMouseMove);
 
     function rotatePoint(x, y, z, rx, ry) {
       const y1 = y * Math.cos(rx) - z * Math.sin(rx);
@@ -89,11 +107,38 @@ export default function SphereBg({
     }
 
     // Colour palette — adjust these stops to match your brand
-    const STOPS = [
+    const BLUES = [
       [191, 219, 254], // blue-200
       [96, 165, 250], // blue-400
       [29, 78, 216], // blue-700
     ];
+    let STOPS = BLUES;
+
+    // The colour as RGB: tokens are oklch, so it's painted on a 1px canvas and
+    // read back rather than parsed. Then a light, the colour and a dark stop.
+    const tokenStops = () => {
+      const value = getComputedStyle(canvas).getPropertyValue(colorVar);
+      const probe = document.createElement("canvas");
+      probe.width = probe.height = 1;
+      const pctx = probe.getContext("2d", { willReadFrequently: true });
+      if (!value || !pctx) return BLUES;
+      pctx.fillStyle = value.trim();
+      pctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = pctx.getImageData(0, 0, 1, 1).data;
+      const mix = (to, t) => [r, g, b].map((c) => Math.round(c + (to - c) * t));
+      return [mix(255, 0.6), [r, g, b], mix(0, 0.35)];
+    };
+    let themeObserver;
+    if (colorVar) {
+      STOPS = tokenStops();
+      themeObserver = new MutationObserver(() => {
+        STOPS = tokenStops();
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "class"],
+      });
+    }
 
     function dotColor(nx, ny, nz, alpha) {
       const t = Math.max(
@@ -119,7 +164,10 @@ export default function SphereBg({
       // Smooth lerp toward mouse target
       rot.x += (rot.targetX - rot.x) * 0.05;
       rot.y += (rot.targetY - rot.y) * 0.05;
-      rot.z += spin; // auto-spin speed
+      startedAt ??= performance.now();
+      const past = (performance.now() - startedAt) / 1000 - spinFor;
+      const ease = past <= 0 ? 1 : Math.max(0, 1 - (past * 1000) / SETTLE_MS);
+      rot.z += spin * ease; // auto-spin speed
 
       const { cx, cy, radius } = geometry(W, H);
 
@@ -168,10 +216,11 @@ export default function SphereBg({
     return () => {
       observer.disconnect();
       cancelAnimationFrame(animId);
-      canvas.removeEventListener("mousemove", handleMouseMove);
+      tracker.removeEventListener(moveEvent, handleMouseMove);
+      themeObserver?.disconnect();
       resizeObserver.disconnect();
     };
-  }, [dotCount, anchor]);
+  }, [dotCount, anchor, radiusRatio, spinFor, trackWindow, colorVar]);
 
   return <canvas ref={canvasRef} aria-hidden="true" className={className} />;
 }
