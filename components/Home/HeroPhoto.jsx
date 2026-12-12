@@ -179,16 +179,14 @@ const HeroPhoto = () => {
               style={{
                 paddingTop: `calc(var(--header-h) + ${DEPTH.rest + 24}px)`,
               }}
-              // The whole overlay is the dialog, so the focus trap holds the
-              // close button, which sits in the corner and not on the photo.
-              ref={dialogRef}
-              role="dialog"
-              aria-modal="true"
-              aria-label="Photo of Geoffrey Owuor"
               className="z-modal fixed inset-0 flex touch-none items-start justify-center bg-black/60 px-6 dark:bg-black/70"
               {...backdrop}
             >
               <motion.div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Photo of Geoffrey Owuor"
                 initial={{ opacity: 0, scale: 0.9, y: 12 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
@@ -212,24 +210,26 @@ const HeroPhoto = () => {
                   sizes="(min-width: 640px) 320px, 256px"
                   className="relative h-64 max-h-[60svh] w-64 max-w-[60svh] rounded-full object-cover shadow-2xl sm:h-80 sm:w-80"
                 />
+                {/* Just outside the halo's top right: its globe overhangs the
+                    photo by about 15%, so the button sits that far out, a
+                    little above the globe's top and past its right side.
+                    Percentages are of the photo, so it keeps that place at
+                    every size, but never closer than 8px to the screen's edge
+                    (a narrow phone). */}
+                <button
+                  type="button"
+                  onClick={close}
+                  aria-label="Close photo"
+                  style={{
+                    top: "calc(-15% - 0.875rem)",
+                    right:
+                      "calc(-1 * min(15% + 0.25rem, (100vw - 100%) / 2 - 0.5rem))",
+                  }}
+                  className="border-border-subtle bg-surface-raised text-text-muted hover:text-text-primary absolute cursor-pointer rounded-full border p-1.5 shadow-lg transition-colors"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </motion.div>
-              {/* Top right on the content edge, away from the navbar: below
-                  the hero's social links (below the dip on phones, where it
-                  hangs at the right). Clear of the photo and the halo, and on
-                  screen at any window height. The strip passes clicks to the
-                  backdrop. */}
-              <div className="pointer-events-none absolute inset-x-0 top-[calc(var(--header-h)+3.75rem)] sm:top-[calc(var(--header-h)+5.5rem)]">
-                <div className="container-page flex justify-end">
-                  <button
-                    type="button"
-                    onClick={close}
-                    aria-label="Close photo"
-                    className="border-border-subtle bg-surface-raised text-text-muted hover:text-text-primary pointer-events-auto cursor-pointer rounded-full border p-1.5 shadow-lg transition-colors"
-                  >
-                    <X className="h-5 w-5" />
-                  </button>
-                </div>
-              </div>
             </motion.div>
           </ClientPortal>
         )}
