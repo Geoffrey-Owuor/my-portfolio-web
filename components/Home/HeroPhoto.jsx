@@ -161,13 +161,15 @@ const HeroPhoto = () => {
         {open && (
           <ClientPortal>
             {/* Opens near the top, like the command palette, rather than
-                centred on tall screens. */}
+                centred on tall screens: just below the dip, so the photo
+                hangs under its trigger instead of covering it. */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              className="z-modal fixed inset-0 flex items-start justify-center bg-black/60 px-6 pt-[12vh] dark:bg-black/70"
+              style={{ paddingTop: `calc(var(--header-h) + ${DEPTH.rest + 24}px)` }}
+              className="z-modal fixed inset-0 flex items-start justify-center bg-black/60 px-6 dark:bg-black/70"
               {...backdrop}
             >
               <motion.div
