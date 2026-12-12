@@ -272,6 +272,8 @@ html:not([data-theme="dark"]) .theme-inverse {
    utility, never a raw z-*; a new layer goes here, in order.
      z-raised   : lifted within its own context (popover, sticky modal head)
      z-header   : sticky site header
+     z-header-tab : what hangs from the header's border (the hero's photo
+                  tab), over the header, under the drawer
      z-drawer   : mobile nav drawer and its scrim
      z-modal    : command palette, dialogs, edit modal
      z-overlay  : full-screen blocking overlays (loading, logging out)
@@ -280,6 +282,7 @@ html:not([data-theme="dark"]) .theme-inverse {
 :root {
   --z-raised: 10;
   --z-header: 50;
+  --z-header-tab: 60;
   --z-drawer: 80;
   --z-modal: 90;
   --z-overlay: 100;
@@ -292,6 +295,9 @@ html:not([data-theme="dark"]) .theme-inverse {
 }
 @utility z-header {
   z-index: var(--z-header);
+}
+@utility z-header-tab {
+  z-index: var(--z-header-tab);
 }
 @utility z-drawer {
   z-index: var(--z-drawer);
@@ -474,13 +480,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-@keyframes hero-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-}
-
 /* The headline is uncovered from the top down, so its lines arrive in
    reading order however they wrap. The negative end inset keeps descenders
    unclipped. */
@@ -516,6 +515,22 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
+/* The hero's photo tab (components/Home/HeroPhoto.jsx) slides out from
+   under the navbar's border, then its photo bobs three times while its dip
+   stretches (framer-motion, in the component): under 5s in all, so it needs no
+   pause control. */
+@keyframes hero-drop {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes hero-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 @keyframes hero-draw {
   from {
     transform: scaleX(0);
@@ -526,8 +541,8 @@ html:not([data-theme="dark"]) .theme-inverse {
   animation: hero-fade 0.6s ease-out var(--hero-delay, 0ms) backwards;
 }
 
-/* Client-only content replacing its skeleton (HeroClocks). Opacity only, so
-   it runs under reduced motion too, and no delay: it fades in as it lands. */
+/* Content that appears after load (FestiveControl). Opacity only, so it runs
+   under reduced motion too, and no delay: it fades in as it lands. */
 @utility animate-hero-settle {
   animation: hero-fade 0.2s ease-out;
 }
@@ -542,9 +557,13 @@ html:not([data-theme="dark"]) .theme-inverse {
     var(--hero-delay, 0ms) backwards;
 }
 
-@utility animate-hero-pop {
-  animation: hero-pop 0.6s cubic-bezier(0.34, 1.4, 0.64, 1)
+@utility animate-hero-drop {
+  animation: hero-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1)
     var(--hero-delay, 0ms) backwards;
+}
+
+@utility animate-hero-bob {
+  animation: hero-bob 1.2s ease-in-out calc(var(--hero-delay, 0ms) + 0.8s) 3;
 }
 
 @utility animate-hero-wipe {

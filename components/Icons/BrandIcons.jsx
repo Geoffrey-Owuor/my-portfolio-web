@@ -227,6 +227,20 @@ export const LinkedInIcon = (props) => (
   </svg>
 );
 
+// Bootstrap Icons' envelope-fill and file-earmark-person-fill: solid marks
+// drawn like the LinkedIn and GitHub ones, so they sit together in a row.
+export const MailIcon = (props) => (
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+    <path d="M.05 3.555A2 2 0 0 1 2 2h12a2 2 0 0 1 1.95 1.555L8 8.414zM0 4.697v7.104l5.803-3.558zM6.761 8.83l-6.57 4.027A2 2 0 0 0 2 14h12a2 2 0 0 0 1.808-1.144l-6.57-4.027L8 9.586zm3.436-.586L16 11.801V4.697z" />
+  </svg>
+);
+
+export const ResumeIcon = (props) => (
+  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+    <path d="M9.293 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.707A1 1 0 0 0 13.707 4L10 .293A1 1 0 0 0 9.293 0M9.5 3.5v-2l3 3h-2a1 1 0 0 1-1-1M11 8a3 3 0 1 1-6 0 3 3 0 0 1 6 0m2 5.755V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-.245S4 12 8 12s5 1.755 5 1.755" />
+  </svg>
+);
+
 export const FacebookIcon = (props) => (
   <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" {...props}>
     <path

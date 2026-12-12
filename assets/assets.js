@@ -22,6 +22,7 @@ import {
   WhatsAppIcon,
   XIcon,
 } from "@/components/Icons/BrandIcons";
+import { GITHUB_URL, LINKEDIN_URL } from "@/utils/links";
 
 export const assets = {
   profile_photo,
@@ -63,11 +64,11 @@ export const socials = {
     icon: InstagramIcon,
   },
   githubLogo: {
-    link: "https://github.com/Geoffrey-Owuor",
+    link: GITHUB_URL,
     icon: GitHubIcon,
   },
   linkedinLogo: {
-    link: "https://www.linkedin.com/in/owuor-geoffrey22",
+    link: LINKEDIN_URL,
     icon: LinkedInIcon,
   },
 };

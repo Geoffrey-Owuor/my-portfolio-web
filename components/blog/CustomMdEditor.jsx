@@ -16,7 +16,7 @@ import {
   PenLine,
   Glasses,
 } from "lucide-react";
-import TooltipUI, { isFocusVisible } from "../Theme/TooltipUI";
+import Tooltip from "../Modules/Tooltip";
 
 // --- 2. THE MAIN EDITOR COMPONENT ---
 // id and name default to the blog form's; other forms pass their own field's.
@@ -31,8 +31,6 @@ const CustomMdEditor = ({
   describedBy,
 }) => {
   const [showPreview, setShowPreview] = useState(false);
-  const [showToolTip, setShowToolTip] = useState(false);
-  const [suppressHover, setSuppressHover] = useState(false);
 
   // UseEffect which is a shortcut for toggling preview mode (alt + P)
   useEffect(() => {
@@ -51,11 +49,6 @@ const CustomMdEditor = ({
 
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  // Detect if current device supports hovering and has a pointer
-  const canHover =
-    typeof window !== "undefined" &&
-    window.matchMedia("(hover:hover) and (pointer:fine)").matches;
 
   // Helper to insert markdown characters
   const insertText = (before, after) => {
@@ -147,37 +140,6 @@ const CustomMdEditor = ({
     }, 0);
   };
 
-  const handleClick = () => {
-    setShowToolTip(false);
-    setSuppressHover(true);
-    setShowPreview(true);
-  };
-
-  const handleMouseEnter = () => {
-    if (canHover && !suppressHover) {
-      setShowToolTip(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (canHover) {
-      setSuppressHover(false);
-      setShowToolTip(false);
-    }
-  };
-
-  // Surface the shortcut on a keyboard tab-in too, but not on the focus left
-  // behind by a click.
-  const handleFocus = (e) => {
-    if (isFocusVisible(e.target)) {
-      setShowToolTip(true);
-    }
-  };
-
-  const handleBlur = () => {
-    setShowToolTip(false);
-  };
-
   return (
     <div className="border-border-subtle rounded-field focus-within:border-accent w-full border transition-colors">
       {/* Toolbar */}
@@ -198,22 +160,22 @@ const CustomMdEditor = ({
             <ToolbarButton
               icon={<Heading1 size={18} />}
               onClick={() => prefixLines("# ")}
-              label="Heading1"
+              label="Heading 1"
             />
             <ToolbarButton
               icon={<Heading2 size={18} />}
               onClick={() => prefixLines("## ")}
-              label="Heading2"
+              label="Heading 2"
             />
             <ToolbarButton
               icon={<Heading3 size={18} />}
               onClick={() => prefixLines("### ")}
-              label="Heading3"
+              label="Heading 3"
             />
             <ToolbarButton
               icon={<Heading4 size={18} />}
               onClick={() => prefixLines("#### ")}
-              label="Heading4"
+              label="Heading 4"
             />
             <div className="bg-border-subtle mx-2 h-4 w-px" />
             <ToolbarButton
@@ -254,28 +216,16 @@ const CustomMdEditor = ({
           <PenLine size={14} />
           Write
         </button>
-        <div className="relative">
+        <Tooltip label="Preview" shortcut="alt + P" className="mr-2">
           <button
             type="button"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-            onClick={handleClick}
-            aria-describedby={showToolTip ? "preview-toggle-tip" : undefined}
-            className={`rounded-control mr-2 flex items-center gap-2 ${showPreview ? "bg-text-primary text-surface hover:opacity-90" : "bg-surface-raised text-text-muted hover:text-text-primary"} px-3 py-1.5 text-xs font-semibold transition-colors`}
+            onClick={() => setShowPreview(true)}
+            className={`rounded-control flex items-center gap-2 ${showPreview ? "bg-text-primary text-surface hover:opacity-90" : "bg-surface-raised text-text-muted hover:text-text-primary"} px-3 py-1.5 text-xs font-semibold transition-colors`}
           >
             <Glasses size={14} />
             Preview
           </button>
-          {/* Tooltip div */}
-          <TooltipUI
-            id="preview-toggle-tip"
-            label="Preview"
-            shortcut="alt + P"
-            show={showToolTip}
-          />
-        </div>
+        </Tooltip>
       </div>
 
       {/* Text Area */}
@@ -301,15 +251,16 @@ const CustomMdEditor = ({
 
 // Helper for Toolbar Buttons
 const ToolbarButton = ({ icon, onClick, label }) => (
-  <button
-    type="button"
-    onClick={onClick}
-    title={label}
-    aria-label={label}
-    className="text-text-muted hover:bg-surface hover:text-text-primary rounded-control cursor-pointer p-1.5 transition-colors"
-  >
-    {icon}
-  </button>
+  <Tooltip label={label}>
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="text-text-muted hover:bg-surface hover:text-text-primary rounded-control cursor-pointer p-1.5 transition-colors"
+    >
+      {icon}
+    </button>
+  </Tooltip>
 );
 
 export default CustomMdEditor;

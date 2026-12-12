@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import Tooltip from "../Modules/Tooltip";
 
 // What the headline rotates through. The first is the one that arrives with
 // the hero's entrance, and the one screen readers and search engines get.
@@ -102,17 +103,22 @@ const HeroHeadline = ({ ref }) => {
           </span>
         ))}
       </h1>
-      <button
-        type="button"
-        onClick={() => setStopped((s) => !s)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-        aria-label={label}
-        title={label}
-        className="border-border-subtle bg-surface text-text-muted hover:border-accent hover:text-accent rounded-control motion-safe:animate-hero-fade absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors [--hero-delay:900ms]"
+      <Tooltip
+        label={label}
+        align="end"
+        className="motion-safe:animate-hero-fade absolute top-3 right-3 [--hero-delay:900ms]"
       >
-        <Icon className="h-4 w-4" aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          onClick={() => setStopped((s) => !s)}
+          onFocus={() => setHeld(true)}
+          onBlur={() => setHeld(false)}
+          aria-label={label}
+          className="border-border-subtle bg-surface text-text-muted hover:border-accent hover:text-accent rounded-control flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors"
+        >
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </Tooltip>
     </>
   );
 };

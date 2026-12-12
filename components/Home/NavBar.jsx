@@ -288,13 +288,11 @@ const NavBar = () => {
               <Wordmark />
             </Link>
 
-            <span
-              className="bg-border-subtle mr-1 ml-4 h-6 w-px shrink-0"
-              aria-hidden="true"
-            />
-
             {/* Tabs — the sliding pill tracks the section under the viewport midline */}
-            <ul ref={tabListRef} className="relative flex items-center gap-0.5">
+            <ul
+              ref={tabListRef}
+              className="relative ml-5 flex items-center gap-0.5"
+            >
               {pill && (
                 <motion.li
                   aria-hidden="true"
@@ -318,10 +316,6 @@ const NavBar = () => {
 
               {/* Blogs and Résumé need the room from xl up; below it they're
                   in the command palette. */}
-              <span
-                className="bg-border-subtle mx-0.5 hidden h-6 w-px shrink-0 xl:block"
-                aria-hidden="true"
-              />
 
               <Tab
                 as={ProgressLink}
@@ -442,7 +436,7 @@ const NavBar = () => {
           </div>
 
           <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
-            <ThemeToggleCompact />
+            <ThemeToggleCompact tooltipSide="left" />
           </div>
 
           <a

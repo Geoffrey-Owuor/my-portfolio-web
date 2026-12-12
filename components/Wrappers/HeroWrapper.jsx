@@ -2,21 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { assets } from "@/assets/assets";
-import Image from "next/image";
-import Link from "next/link";
 import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { scrollToId } from "@/utils/motion";
-import { ArrowDown, FileText, NotebookPen } from "lucide-react";
 import { useFestivity } from "@/hooks/useFestivity";
 import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
 import HeroBot from "../Home/HeroBot";
-import HeroClocks from "../Home/HeroClocks";
+import HeroLinks from "../Home/HeroLinks";
+import HeroPhoto from "../Home/HeroPhoto";
 import HeroHeadline from "../Home/HeroHeadline";
-import { RESUME_URL } from "@/utils/links";
-import { ProgressLink } from "../Modules/RouteProgress";
 
 // Loaded only when an effect is showing.
 const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
@@ -25,19 +19,13 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
 
 const STACK = ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS"];
 
-// Section links in the hero scroll smoothly rather than jumping, matching
-// the navbar (there is deliberately no CSS scroll-smooth).
-const scrollToSection = (e, id) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  scrollToId(id);
-};
-
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
- * by a section rule: who (portrait, name, role and local times, see
- * HeroClocks), then what (the rotating headline, see HeroHeadline), a short bio, calls to
- * action and the editor card, and a closing rule with the core stack.
+ * by a section rule: who (name, role, location and icon links, see
+ * HeroLinks, with the photo behind a tab, see HeroPhoto: kept short so the
+ * headline sits high), then what (the rotating
+ * headline, see HeroHeadline), a short bio and the editor card, and a
+ * closing rule with the core stack. The section links live in the navbar.
  * Content-height on every screen — it never stretches to fill the viewport.
  *
  * The copy (in a bordered card with no surface) and the editor card share a
@@ -100,47 +88,22 @@ const HeroWrapper = ({ festivity }) => {
 
   return (
     <section id="home" className="container-page pb-section relative isolate">
-      {/* Who: portrait, name and role, with my local time (and the visitor's
-          when it differs) beside them from lg, below them before. */}
-      <div className="flex flex-col gap-6 py-9 md:py-12 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex items-center gap-4 sm:gap-5">
-          <Image
-            src={assets.profile_photo}
-            alt="Portrait of Geoffrey Owuor"
-            className="ring-border-subtle motion-safe:animate-hero-pop h-24 w-24 shrink-0 rounded-full object-cover ring-1 [--hero-delay:60ms] sm:h-32 sm:w-32"
-            priority
-            width={256}
-            height={256}
-            sizes="(min-width: 640px) 128px, 96px"
-          />
-          <div className="motion-safe:animate-hero-slide min-w-0 [--hero-delay:140ms]">
-            <p className="text-text-primary text-xl font-semibold sm:text-2xl">
-              Geoffrey Owuor
-            </p>
-            <p className="text-text-muted mt-0.5 text-sm sm:text-base">
-              Full-stack developer
-            </p>
-            {/* Small cards on the clocks' surface, so the band reads as one
-                set. */}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              {[
-                // The command palette's icons for the same destinations.
-                { href: "/blogs", label: "Blogs", icon: NotebookPen },
-                { href: RESUME_URL, label: "Résumé", icon: FileText },
-              ].map(({ href, label, icon: Icon }) => (
-                <ProgressLink
-                  key={href}
-                  href={href}
-                  className="border-border-subtle bg-surface-raised text-text-muted hover:border-accent hover:text-accent rounded-chip inline-flex items-center gap-1.5 border px-2 py-1 text-xs font-medium transition-colors sm:px-2.5"
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  {label}
-                </ProgressLink>
-              ))}
-            </div>
-          </div>
+      {/* Who: name, role and where I am, with the contact and profile links
+          beside them from sm, below them before. The photo tab hangs from
+          the navbar's border above them (drawn in the header's layer, see
+          HeroPhoto). */}
+      <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between md:py-8">
+        <HeroPhoto />
+        <div className="motion-safe:animate-hero-slide min-w-0 [--hero-delay:60ms]">
+          <p className="text-text-primary text-xl font-semibold sm:text-2xl">
+            Geoffrey Owuor
+          </p>
+          <p className="text-text-muted mt-0.5 text-sm sm:text-base">
+            Full-stack developer <span aria-hidden="true">·</span> Nairobi,
+            Kenya
+          </p>
         </div>
-        <HeroClocks />
+        <HeroLinks className="motion-safe:animate-hero-rise [--hero-delay:160ms]" />
       </div>
 
       {/* Same rule as the section titles: to the rails' outer borders, with
@@ -159,7 +122,7 @@ const HeroWrapper = ({ festivity }) => {
 
       <div
         ref={gridRef}
-        className="custom-content:grid-cols-2 grid gap-6 pt-10 md:pt-14"
+        className="custom-content:grid-cols-2 grid gap-6 pt-8 md:pt-10"
       >
         {/* The copy's card: only the editor card's border and radius, no
             surface, so the copy stays on the page. Stretched to the row's
@@ -183,24 +146,6 @@ const HeroWrapper = ({ festivity }) => {
             with something simpler. I&apos;m curious by nature and always
             learning.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/#projects"
-              onClick={(e) => scrollToSection(e, "projects")}
-              className="bg-text-primary text-surface rounded-control motion-safe:animate-hero-rise inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-opacity [--hero-delay:540ms] hover:opacity-90"
-            >
-              See projects
-              <ArrowDown className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/#contact"
-              onClick={(e) => scrollToSection(e, "contact")}
-              className="border-border-subtle text-text-primary hover:border-accent hover:text-accent rounded-control motion-safe:animate-hero-rise inline-flex items-center border px-4 py-2.5 text-sm font-semibold transition-colors [--hero-delay:610ms]"
-            >
-              Get in touch
-            </Link>
-          </div>
         </motion.div>
 
         {/* Beside the copy from custom-content, stacked below it before.
