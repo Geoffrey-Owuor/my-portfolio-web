@@ -9,6 +9,7 @@ import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
 import HeroBot from "../Home/HeroBot";
 import HeroLinks from "../Home/HeroLinks";
+import HeroPhoto from "../Home/HeroPhoto";
 import HeroHeadline from "../Home/HeroHeadline";
 
 // Loaded only when an effect is showing.
@@ -21,7 +22,8 @@ const STACK = ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS"];
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
  * by a section rule: who (name, role, location and icon links, see
- * HeroLinks, kept short so the headline sits high), then what (the rotating
+ * HeroLinks, with the photo behind a pin, see HeroPhoto: kept short so the
+ * headline sits high), then what (the rotating
  * headline, see HeroHeadline), a short bio and the editor card, and a
  * closing rule with the core stack. The section links live in the navbar.
  * Content-height on every screen — it never stretches to fill the viewport.
@@ -87,9 +89,12 @@ const HeroWrapper = ({ festivity }) => {
   return (
     <section id="home" className="container-page pb-section relative isolate">
       {/* Who: name, role and where I am, with the contact and profile links
-          beside them from sm, below them before. */}
-      <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between md:py-8">
-        <div className="motion-safe:animate-hero-slide min-w-0 [--hero-delay:60ms]">
+          beside them from sm, below them before. The photo pin hangs from
+          the navbar's border between them (at the right on phones, where
+          the name keeps clear of it). */}
+      <div className="relative flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between md:py-8">
+        <HeroPhoto />
+        <div className="motion-safe:animate-hero-slide min-w-0 pr-16 [--hero-delay:60ms] sm:pr-0">
           <p className="text-text-primary text-xl font-semibold sm:text-2xl">
             Geoffrey Owuor
           </p>

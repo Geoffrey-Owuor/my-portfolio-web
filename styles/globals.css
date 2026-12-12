@@ -474,13 +474,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-@keyframes hero-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-}
-
 /* The headline is uncovered from the top down, so its lines arrive in
    reading order however they wrap. The negative end inset keeps descenders
    unclipped. */
@@ -516,6 +509,22 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
+/* The hero's photo pin (components/Home/HeroPhoto.jsx) drops from the
+   navbar's border, then bobs three times and settles: under 5s in all, so it
+   needs no pause control. */
+@keyframes hero-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@keyframes hero-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 @keyframes hero-draw {
   from {
     transform: scaleX(0);
@@ -526,8 +535,8 @@ html:not([data-theme="dark"]) .theme-inverse {
   animation: hero-fade 0.6s ease-out var(--hero-delay, 0ms) backwards;
 }
 
-/* Client-only content replacing its skeleton (HeroClocks). Opacity only, so
-   it runs under reduced motion too, and no delay: it fades in as it lands. */
+/* Content that appears after load (FestiveControl). Opacity only, so it runs
+   under reduced motion too, and no delay: it fades in as it lands. */
 @utility animate-hero-settle {
   animation: hero-fade 0.2s ease-out;
 }
@@ -542,9 +551,11 @@ html:not([data-theme="dark"]) .theme-inverse {
     var(--hero-delay, 0ms) backwards;
 }
 
-@utility animate-hero-pop {
-  animation: hero-pop 0.6s cubic-bezier(0.34, 1.4, 0.64, 1)
-    var(--hero-delay, 0ms) backwards;
+@utility animate-hero-drop {
+  animation:
+    hero-drop 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) var(--hero-delay, 0ms)
+      backwards,
+    hero-bob 1.2s ease-in-out calc(var(--hero-delay, 0ms) + 0.8s) 3;
 }
 
 @utility animate-hero-wipe {
