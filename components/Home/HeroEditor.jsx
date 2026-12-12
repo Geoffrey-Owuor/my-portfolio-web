@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Tooltip from "../Modules/Tooltip";
 import {
   Component,
   Database,
@@ -256,23 +257,23 @@ const HeroEditor = () => {
             const Icon = RAIL_ICONS[id];
             const selected = i === active;
             return (
-              <button
-                key={id}
-                type="button"
-                tabIndex={-1}
-                title={file}
-                onClick={() => setActive(i)}
-                className={`rounded-control relative flex h-8 w-8 items-center justify-center transition-colors ${
-                  selected
-                    ? "bg-surface text-accent"
-                    : "text-text-muted hover:text-text-primary"
-                }`}
-              >
-                {selected && (
-                  <span className="bg-accent absolute top-1.5 bottom-1.5 -left-1 w-0.5 rounded-full" />
-                )}
-                <Icon className="h-4 w-4" />
-              </button>
+              <Tooltip key={id} label={file} side="right">
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => setActive(i)}
+                  className={`rounded-control relative flex h-8 w-8 items-center justify-center transition-colors ${
+                    selected
+                      ? "bg-surface text-accent"
+                      : "text-text-muted hover:text-text-primary"
+                  }`}
+                >
+                  {selected && (
+                    <span className="bg-accent absolute top-1.5 bottom-1.5 -left-1 w-0.5 rounded-full" />
+                  )}
+                  <Icon className="h-4 w-4" />
+                </button>
+              </Tooltip>
             );
           })}
         </div>

@@ -6,6 +6,7 @@ import { ChevronDown, RefreshCw } from "lucide-react";
 import apiClient from "@/lib/AxiosClient";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { useToast } from "../Modules/Toaster";
+import Tooltip from "../Modules/Tooltip";
 import { SITE_CACHES } from "@/utils/siteCaches";
 
 const TOAST_ID = "refresh-site";
@@ -88,20 +89,21 @@ const RefreshSiteMenu = () => {
       ref={containerRef}
       className="border-border-subtle rounded-control relative flex shrink-0 border"
     >
-      <button
-        type="button"
-        onClick={() => refresh(null)}
-        disabled={pending}
-        aria-label="Refresh the live site"
-        title="Refresh every section of the live site"
-        className={`${halfClass} rounded-l-control gap-2 px-3`}
-      >
-        <RefreshCw
-          className={`h-4 w-4 ${pending ? "motion-safe:animate-spin" : ""}`}
-          aria-hidden="true"
-        />
-        <span className="hidden sm:inline">Refresh site</span>
-      </button>
+      <Tooltip label="Refresh every section of the live site" align="end">
+        <button
+          type="button"
+          onClick={() => refresh(null)}
+          disabled={pending}
+          aria-label="Refresh the live site"
+          className={`${halfClass} rounded-l-control gap-2 px-3`}
+        >
+          <RefreshCw
+            className={`h-4 w-4 ${pending ? "motion-safe:animate-spin" : ""}`}
+            aria-hidden="true"
+          />
+          <span className="hidden sm:inline">Refresh site</span>
+        </button>
+      </Tooltip>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}

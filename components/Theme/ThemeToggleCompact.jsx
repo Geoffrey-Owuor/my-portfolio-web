@@ -2,13 +2,11 @@
 
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
-import TooltipUI, { isFocusVisible } from "./TooltipUI";
-import { useEffect, useState } from "react";
+import Tooltip from "../Modules/Tooltip";
+import { useEffect } from "react";
 
 export default function ThemeToggleCompact() {
   const { setTheme, resolvedTheme } = useTheme();
-  const [showToolTip, setShowToolTip] = useState(false);
-  const [suppressHover, setSuppressHover] = useState(false);
 
   // UseEffect for automatically switching (fast switch) a theme when D key is pressed
   useEffect(() => {
@@ -29,11 +27,6 @@ export default function ThemeToggleCompact() {
     window.addEventListener("keydown", handleKeyPress);
     return () => window.removeEventListener("keydown", handleKeyPress);
   }, [setTheme, resolvedTheme]);
-
-  // Detect if current device supports hovering and has a pointer
-  const canHover =
-    typeof window !== "undefined" &&
-    window.matchMedia("(hover:hover) and (pointer:fine)").matches;
 
   // Check the resolved theme - to show correct theme on initial render
   const isDark = resolvedTheme === "dark";
@@ -96,63 +89,18 @@ export default function ThemeToggleCompact() {
   //   );
   // };
 
-  const handleClick = async () => {
-    setShowToolTip(false);
-    setSuppressHover(true);
-    toggleTheme();
-
-    // A timeout to reset suppress hover after 600 milliseconds
-    setTimeout(() => setSuppressHover(false), 600);
-  };
-
-  const handleMouseEnter = () => {
-    if (canHover && !suppressHover) {
-      setShowToolTip(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (canHover) {
-      setShowToolTip(false);
-    }
-  };
-
-  // Keyboard users are the ones who can actually use the shortcut, so the hint
-  // has to reach them too — but only on a real tab-in, not on the focus a
-  // click leaves behind.
-  const handleFocus = (e) => {
-    if (isFocusVisible(e.target)) {
-      setShowToolTip(true);
-    }
-  };
-
-  const handleBlur = () => {
-    setShowToolTip(false);
-  };
-
   return (
-    <div className="relative">
+    <Tooltip label="Toggle Mode" shortcut="D">
       <button
-        onClick={handleClick}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
+        type="button"
+        onClick={toggleTheme}
         aria-label="Toggle theme"
-        aria-describedby={showToolTip ? "theme-toggle-tip" : undefined}
         className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control p-2 transition-colors"
       >
         {/* Render BOTH icons. Use Tailwind's dark: modifier to let CSS handle visibility instantly */}
         <Sun className="block h-6 w-6 lg:h-5 lg:w-5 dark:hidden" />
         <Moon className="hidden h-6 w-6 lg:h-5 lg:w-5 dark:block" />
       </button>
-
-      <TooltipUI
-        id="theme-toggle-tip"
-        label="Toggle Mode"
-        shortcut="D"
-        show={showToolTip}
-      />
-    </div>
+    </Tooltip>
   );
 }
