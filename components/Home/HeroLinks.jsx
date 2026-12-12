@@ -1,15 +1,21 @@
 "use client";
 
-import { FileText, Mail } from "lucide-react";
-import { GitHubIcon, LinkedInIcon } from "../Icons/BrandIcons";
+import { Mail } from "lucide-react";
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+  ResumeIcon,
+} from "../Icons/BrandIcons";
 import { EMAIL, GITHUB_URL, LINKEDIN_URL, RESUME_URL } from "@/utils/links";
 import { copyText } from "@/utils/copyText";
 import { useToast } from "../Modules/Toaster";
 import { ProgressLink } from "../Modules/RouteProgress";
 import Tooltip from "../Modules/Tooltip";
 
+// Hovered like the footer's social links.
 const buttonClass =
-  "text-text-muted hover:text-accent rounded-control flex h-10 w-10 cursor-pointer items-center justify-center transition-colors";
+  "text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control flex h-10 w-10 cursor-pointer items-center justify-center transition-colors";
 const iconClass = "h-5.5 w-5.5";
 
 const openMail = () => {
@@ -40,12 +46,12 @@ const HeroLinks = ({ className = "" }) => {
   const items = [
     {
       label: "Copy email address",
-      icon: <Mail className={iconClass} aria-hidden="true" />,
+      icon: <MailIcon className={iconClass} />,
       onClick: copyEmail,
     },
     {
       label: "Résumé",
-      icon: <FileText className={iconClass} aria-hidden="true" />,
+      icon: <ResumeIcon className={iconClass} />,
       href: RESUME_URL,
     },
     {
