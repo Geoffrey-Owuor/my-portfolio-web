@@ -167,7 +167,7 @@ const HeroWrapper = ({ festivity }) => {
           overshoot); from lg it spans the page rails' outer borders, and its
           16px height matches their width. The top margin leaves the bot room
           under the card. */}
-      <div className="relative mt-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-8.5 font-mono text-xs">
+      <div className="relative mt-24 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-8.5 font-mono text-xs">
         <span
           aria-hidden="true"
           className="border-border-rule ruler-x rail-nodes-y motion-safe:animate-hero-draw absolute inset-x-[calc(50%-50vw)] top-0 h-4 origin-left border-y [--hero-delay:720ms] lg:inset-x-[calc(var(--rail-inset)*-1)]"
