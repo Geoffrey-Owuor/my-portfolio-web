@@ -90,6 +90,13 @@ $ vercel --prod
   },
 ];
 
+// The code area is as tall as the longest file, so switching tabs never
+// moves the page. Lines don't wrap (whitespace-pre, scrolls sideways), so
+// the height is exact: one leading-6 (1.5rem) per line plus py-3.
+const CODE_MIN_HEIGHT = `${
+  Math.max(...TABS.map(({ code }) => code.split("\n").length)) * 1.5 + 1.5
+}rem`;
+
 // The icon rail beside the code (VS Code-style): one file-type icon per tab,
 // so it stays ~40px wide where a full file tree wouldn't fit.
 const RAIL_ICONS = {
@@ -295,7 +302,8 @@ const HeroEditor = () => {
           </p>
           <pre
             key={tab.id}
-            className={`text-text-primary min-h-80 ${
+            style={{ minHeight: CODE_MIN_HEIGHT }}
+            className={`text-text-primary ${
               switched
                 ? "animate-hero-code"
                 : "motion-safe:animate-hero-wipe [--hero-delay:550ms]"
