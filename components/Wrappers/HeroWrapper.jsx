@@ -108,7 +108,7 @@ const HeroWrapper = ({ festivity }) => {
 
       {/* Same rule as the section titles: to the rails' outer borders, with
           their nodes, from lg; content width before. */}
-      <div className="bg-border-rule bleed-rails motion-safe:animate-hero-draw h-px origin-left [--hero-delay:260ms]" />
+      <div className="border-border-rule bleed-rails motion-safe:animate-hero-draw h-px origin-left border-t [--hero-delay:260ms]" />
 
       {/* Takes no space: particles fill the section behind everything else,
           and decorations dress the rule above. */}

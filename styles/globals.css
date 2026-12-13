@@ -378,6 +378,12 @@ html:not([data-theme="dark"]) .theme-inverse {
    page, navbar included, and everything is inset by `--rail-inset` (rail +
    gap) so it sits between them. Below lg there are no rails and no inset. */
 :root {
+  /* What a 1px border really draws: browsers round a border's width down to
+     whole device pixels, so at 150% scaling it's 1 device pixel (0.667px),
+     not 1.5. The head script in app/layout.js sets this from the screen's
+     pixel ratio; lines drawn with anything but a border (gradients, the
+     border-image below) use it so they match the borders beside them. */
+  --hairline: 1px;
   --rail-w: 1rem;
   --rail-gap: 1rem;
   --rail-inset: 0px;
@@ -387,12 +393,12 @@ html:not([data-theme="dark"]) .theme-inverse {
 
   /* Rail nodes (see `rail-node` below): a hollow diamond, a surface fill in
      a hairline node-coloured border, on each rail border a line crosses.
-     `--rail-node-off` centres one on a 1px line or border. `--rail-node-g`
+     `--rail-node-off` centres one on a hairline or 1px border. `--rail-node-g`
      is the outer-to-inner rail border distance, rotated into the diamond's
      own axes (÷√2), for the box-shadow twin that draws the second node. */
   --rail-node-size: 6px;
-  --rail-node-off: calc(0.5px - var(--rail-node-size) / 2);
-  --rail-node-g: calc((var(--rail-w) - 1px) * 0.7071068);
+  --rail-node-off: calc(var(--hairline) / 2 - var(--rail-node-size) / 2);
+  --rail-node-g: calc((var(--rail-w) - var(--hairline)) * 0.7071068);
 }
 
 /* The page measure: centred, max-w-7xl, with the shared side gutter (where
@@ -587,13 +593,13 @@ html:not([data-theme="dark"]) .theme-inverse {
   background-image:
     repeating-linear-gradient(
       to bottom,
-      var(--color-border-rule) 0 1px,
-      transparent 1px 64px
+      var(--color-border-rule) 0 var(--hairline),
+      transparent var(--hairline) 64px
     ),
     repeating-linear-gradient(
       to bottom,
-      var(--color-border-rule) 0 1px,
-      transparent 1px 8px
+      var(--color-border-rule) 0 var(--hairline),
+      transparent var(--hairline) 8px
     );
   background-size:
     7px 100%,
@@ -606,13 +612,13 @@ html:not([data-theme="dark"]) .theme-inverse {
   background-image:
     repeating-linear-gradient(
       to right,
-      var(--color-border-rule) 0 1px,
-      transparent 1px 64px
+      var(--color-border-rule) 0 var(--hairline),
+      transparent var(--hairline) 64px
     ),
     repeating-linear-gradient(
       to right,
-      var(--color-border-rule) 0 1px,
-      transparent 1px 8px
+      var(--color-border-rule) 0 var(--hairline),
+      transparent var(--hairline) 8px
     );
   background-size:
     100% 7px,
@@ -682,10 +688,14 @@ html:not([data-theme="dark"]) .theme-inverse {
 /* Hairlines that run to the rails' outer borders, with a node on each rail
    border they cross: from lg up they reach `--rail-inset` past the content
    on both sides; below lg (no rails) they stay at content width, plain.
-     bleed-rails : for a line element itself (an `h-px` div).
+     bleed-rails : for a line element itself (an `h-px border-t` div).
      rule-rails  : for a block whose bottom border is the line. From lg up a
                    border-image outset carries the border past the block's
-                   sides, so the block's own padding and text stay put. */
+                   sides, so the block's own padding and text stay put.
+   Draw the line as a border (`h-px border-t`), not a background: a border's
+   width snaps to whole device pixels and a 1px background doesn't, so at
+   fractional scaling a background line comes out 1 or 2 pixels thick
+   depending on where it lands. */
 @utility bleed-rails {
   @media (width >= 64rem) {
     position: relative;
@@ -705,12 +715,12 @@ html:not([data-theme="dark"]) .theme-inverse {
   position: relative;
   border-bottom: 1px solid var(--color-border-rule);
   @media (width >= 64rem) {
-    border-image: linear-gradient(var(--color-border-rule) 0 0) 0 0 1 0 / 0 0
-      1px 0 / 0 var(--rail-inset);
+    border-image: linear-gradient(var(--color-border-rule) 0 0) 0 0 1 0 / 0 0 1
+      0 / 0 var(--rail-inset);
     &::before,
     &::after {
       @apply rail-node;
-      bottom: calc(var(--rail-node-off) - 1px);
+      bottom: calc(var(--rail-node-off) - var(--hairline));
       z-index: 1;
     }
     &::before {
@@ -727,7 +737,7 @@ html:not([data-theme="dark"]) .theme-inverse {
 /* A strip from the left rail's outer border to the right one's, positioned
    against a full-width box (the navbar). From lg up it carries the nodes
    for a horizontal border it's laid on: give it the border's 1px height and
-   position. */
+   position (the nodes centre on the border's real, hairline width). */
 @utility rail-span {
   @apply pointer-events-none absolute hidden;
   left: calc((100% - min(100%, var(--container-7xl))) / 2 + --spacing(6));
@@ -754,7 +764,7 @@ html:not([data-theme="dark"]) .theme-inverse {
     &::before,
     &::after {
       @apply rail-node;
-      top: calc(var(--rail-node-off) - 1px);
+      top: calc(var(--rail-node-off) - var(--hairline));
     }
     &::before {
       left: var(--rail-node-off);

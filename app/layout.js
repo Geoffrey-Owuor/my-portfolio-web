@@ -119,6 +119,13 @@ const fontInitScript = `(function(){try{var raw=localStorage.getItem(${JSON.stri
   FONT_ORDER,
 )}.indexOf(font)!==-1)document.documentElement.setAttribute("data-font",font);}catch(e){}})();`;
 
+// Sets `--hairline` (styles/globals.css) to the width a 1px border really
+// draws: browsers round border widths down to whole device pixels, so at a
+// pixel ratio of 1.5 it's 1 device pixel (0.667px). Updated when the ratio
+// changes (browser zoom, moving the window to another screen). Below a ratio
+// of 1 the CSS default (1px) is kept.
+const hairlineInitScript = `(function(){function s(){var d=window.devicePixelRatio||1;document.documentElement.style.setProperty("--hairline",(d>=1?Math.floor(d)/d:1)+"px");try{matchMedia("(resolution: "+d+"dppx)").addEventListener("change",s,{once:true})}catch(e){}}s()})();`;
+
 // Browser/app title bar colour. These follow the OS until hydration;
 // components/Theme/ThemeColor then repoints them at the site's own theme.
 export const viewport = {
@@ -183,6 +190,7 @@ export default function RootLayout({ children }) {
       <head>
         <meta name="apple-mobile-web-app-title" content="Portfolio" />
         <script dangerouslySetInnerHTML={{ __html: fontInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: hairlineInitScript }} />
         {/* Scroll reveals are server-rendered at `opacity:0` and shown by
             framer once it hydrates. Without JavaScript nothing would ever
             reveal them, so show them outright. */}
