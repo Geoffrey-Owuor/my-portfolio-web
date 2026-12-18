@@ -1,5 +1,6 @@
 import { getGitHubData } from "@/cache/GitHubData";
 import GitHubWrapper from "../Wrappers/GitHubWrapper";
+import SectionBand from "@/components/Layout/SectionBand";
 
 const GitHub = async () => {
   const data = await getGitHubData();
@@ -9,6 +10,7 @@ const GitHub = async () => {
       id="activity" // For navbar link
       className="section-shell"
     >
+      <SectionBand />
       <GitHubWrapper data={data} />
     </section>
   );

@@ -1,6 +1,7 @@
 import { tools } from "@/assets/assets";
 import { getCachedToolNames } from "@/cache/CachedData";
 import StackWrapper from "../Wrappers/StackWrapper";
+import SectionBand from "@/components/Layout/SectionBand";
 
 const Stack = async () => {
   // Fetch dynamic data
@@ -18,6 +19,7 @@ const Stack = async () => {
 
   return (
     <section id="stack" className="section-shell">
+      <SectionBand />
       <StackWrapper toolNames={toolNames} toolIcons={toolIcons} />
     </section>
   );

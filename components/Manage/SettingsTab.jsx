@@ -57,7 +57,7 @@ const Stage = ({ effectId, emptyText }) => {
       </div>
       <div className="bg-border-rule h-px" />
       <RuleDecoration kind={effect?.decoration} />
-      <div className="border-border-rule ruler-x absolute inset-x-0 bottom-6 h-4 border-y">
+      <div className="border-border-rule bg-surface bg-hatch absolute inset-x-0 bottom-6 h-4 border-y">
         <HeroBot costume={getFestivity(effectId)?.costume} />
       </div>
       {effect?.duration && !prefersReducedMotion && (

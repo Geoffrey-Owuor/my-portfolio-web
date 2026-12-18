@@ -7,6 +7,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { useFestivity } from "@/hooks/useFestivity";
 import { getFestivity } from "@/utils/festivities";
 import HeroEditor from "../Home/HeroEditor";
+import SectionBand from "@/components/Layout/SectionBand";
 import HeroBot from "../Home/HeroBot";
 import HeroLinks from "../Home/HeroLinks";
 import HeroPhoto from "../Home/HeroPhoto";
@@ -87,7 +88,7 @@ const HeroWrapper = ({ festivity }) => {
   const exit = { y: exitY, opacity: exitOpacity };
 
   return (
-    <section id="home" className="container-page pb-section relative isolate">
+    <section id="home" className="container-page relative isolate">
       {/* Who: name, role and where I am, with the contact and profile links
           beside them from sm, below them before. The photo tab hangs from
           the navbar's border above them (drawn in the header's layer, see
@@ -106,9 +107,9 @@ const HeroWrapper = ({ festivity }) => {
         <HeroLinks className="motion-safe:animate-hero-rise [--hero-delay:160ms]" />
       </div>
 
-      {/* Same rule as the section titles: to the rails' outer borders, with
-          their nodes, from lg; content width before. */}
-      <div className="border-border-rule bleed-rails motion-safe:animate-hero-draw h-px origin-left border-t [--hero-delay:260ms]" />
+      {/* A page header's rule: to the window's edges, with nodes on the
+          rails from lg. */}
+      <div className="border-border-rule bleed-full motion-safe:animate-hero-draw h-px origin-left border-t [--hero-delay:260ms]" />
 
       {/* Takes no space: particles fill the section behind everything else,
           and decorations dress the rule above. */}
@@ -160,24 +161,9 @@ const HeroWrapper = ({ festivity }) => {
         </motion.div>
       </div>
 
-      {/* Closing band: a ruled strip the bot sits on, then the core stack
-          and where to find everything else. The band is its own element so
-          it can draw across. Below lg it bleeds to the screen's edges (the
-          page's overflow-x-hidden wrapper clips the scrollbar gutter's
-          overshoot); from lg it spans the page rails' outer borders, and its
-          16px height matches their width. The top margin leaves the bot room
-          under the card. */}
-      <div className="relative mt-24 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-8.5 font-mono text-xs">
-        <span
-          aria-hidden="true"
-          className="border-border-rule ruler-x rail-nodes-y motion-safe:animate-hero-draw absolute inset-x-[calc(50%-50vw)] top-0 h-4 origin-left border-y [--hero-delay:720ms] lg:inset-x-[calc(var(--rail-inset)*-1)]"
-        />
-        <HeroBot costume={getFestivity(festive)?.costume} />
-        {/* HeroFestivity puts the visitor's control here. */}
-        <div
-          id="festive-control"
-          className="absolute right-0 bottom-[calc(100%+0.75rem)]"
-        />
+      {/* The core stack and where to find everything else, under the
+          cards. */}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-xs">
         <p className="text-text-muted motion-safe:animate-hero-fade [--hero-delay:900ms]">
           <span className="text-accent">stack:</span> {STACK.join(" · ")}
         </p>
@@ -188,6 +174,22 @@ const HeroWrapper = ({ festivity }) => {
           </kbd>{" "}
           to search projects, posts and more
         </p>
+      </div>
+
+      {/* Closing band: the band between homepage sections, here closing the
+          hero, with the bot sitting on it. It draws across on load. The top
+          margin leaves the bot room above it. */}
+      <div className="relative mt-20">
+        <SectionBand
+          position="bottom"
+          className="motion-safe:animate-hero-draw origin-left [--hero-delay:720ms]"
+        />
+        <HeroBot costume={getFestivity(festive)?.costume} />
+        {/* HeroFestivity puts the visitor's control here. */}
+        <div
+          id="festive-control"
+          className="absolute right-0 bottom-[calc(100%+0.75rem)]"
+        />
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import { getCachedEducation } from "@/cache/CachedData";
 import Markdown from "../Modules/Markdown";
 import EducationWrapper from "../Wrappers/EducationWrapper";
+import SectionBand from "@/components/Layout/SectionBand";
 
 const Education = async () => {
   const educationData = await getCachedEducation();
@@ -15,6 +16,7 @@ const Education = async () => {
       id="education" // For navbar link
       className="section-shell"
     >
+      <SectionBand />
       <EducationWrapper educationData={entries ?? null} />
     </section>
   );

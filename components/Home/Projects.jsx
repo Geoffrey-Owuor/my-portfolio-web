@@ -1,6 +1,7 @@
 import { getCachedProjects } from "@/cache/CachedData";
 import ProjectsWrapper from "../Wrappers/ProjectsWrapper";
 import MarkdownPreview from "../Modules/MarkdownPreview";
+import SectionBand from "@/components/Layout/SectionBand";
 const Projects = async () => {
   const projects = await getCachedProjects();
 
@@ -23,6 +24,7 @@ const Projects = async () => {
       id="projects" // For navbar link
       className="section-shell"
     >
+      <SectionBand />
       <ProjectsWrapper projects={cards ?? null} />
     </section>
   );

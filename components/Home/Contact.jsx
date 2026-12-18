@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, SendHorizonal } from "lucide-react";
 import { useToast } from "../Modules/Toaster";
+import SectionBand from "@/components/Layout/SectionBand";
 import SectionTitle from "../Wrappers/SectionTitle";
 import IconPattern from "../Modules/IconPattern";
 import { RevealItem } from "../Modules/ScrollReveal";
@@ -132,6 +133,7 @@ const Contact = () => {
     <>
       <section id="contact">
         <div className="container-page pt-section">
+          <SectionBand />
           <SectionTitle
             sectionId="contact"
             title="Get in Touch"

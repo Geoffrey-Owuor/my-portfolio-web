@@ -1,4 +1,5 @@
 import SectionTitleSkeleton from "./SectionTitleSkeleton";
+import SectionBand from "@/components/Layout/SectionBand";
 /**
  * A loading skeleton component for the GitHub section.
  * It mimics the layout of the GitHub component and uses animate-pulse.
@@ -6,6 +7,7 @@ import SectionTitleSkeleton from "./SectionTitleSkeleton";
 const GitHubSkeleton = () => {
   return (
     <section id="activity-skeleton" className="section-shell">
+      <SectionBand />
       <div>
         <SectionTitleSkeleton />
 

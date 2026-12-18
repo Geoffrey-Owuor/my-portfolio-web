@@ -1,4 +1,5 @@
 import SectionTitleSkeleton from "./SectionTitleSkeleton";
+import SectionBand from "@/components/Layout/SectionBand";
 /**
  * A loading skeleton component for the Projects section.
  * It mimics the layout of the Projects component and uses animate-pulse.
@@ -9,6 +10,7 @@ const ProjectsSkeleton = () => {
 
   return (
     <section id="projects-skeleton" className="section-shell">
+      <SectionBand />
       <div>
         <SectionTitleSkeleton />
 

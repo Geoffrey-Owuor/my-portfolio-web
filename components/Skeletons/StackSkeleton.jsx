@@ -1,5 +1,6 @@
 import SectionTitleSkeleton from "./SectionTitleSkeleton";
 import { Layers2 } from "lucide-react";
+import SectionBand from "@/components/Layout/SectionBand";
 
 /**
  * A loading skeleton component for the Stack section.
@@ -8,6 +9,7 @@ import { Layers2 } from "lucide-react";
 const StackSkeleton = () => {
   return (
     <section id="stack-skeleton" className="section-shell">
+      <SectionBand />
       <div>
         <SectionTitleSkeleton />
 

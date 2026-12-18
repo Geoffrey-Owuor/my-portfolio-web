@@ -1,4 +1,5 @@
 import SectionTitleSkeleton from "./SectionTitleSkeleton";
+import SectionBand from "@/components/Layout/SectionBand";
 
 /**
  * Loading placeholder for the Experience and Education sections, matching
@@ -7,6 +8,7 @@ import SectionTitleSkeleton from "./SectionTitleSkeleton";
 const ExperienceSkeleton = () => {
   return (
     <section id="experience-skeleton" className="section-shell">
+      <SectionBand />
       <div>
         <SectionTitleSkeleton />
 

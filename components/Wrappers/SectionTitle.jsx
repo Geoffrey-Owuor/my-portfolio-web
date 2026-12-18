@@ -107,7 +107,7 @@ const SectionTitle = ({
         </div>
       </motion.div>
 
-      <div className="border-border-rule bleed-rails mt-5 h-px border-t" />
+      <div className="border-border-rule bleed-inner mt-section h-px border-t" />
     </header>
   );
 };

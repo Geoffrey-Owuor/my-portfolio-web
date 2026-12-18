@@ -27,9 +27,11 @@
   --text-h3--line-height: 1.4;
 
   /* ── Vertical rhythm ─────────────────────────────────────────────────
-     `py-section` is each page section's top/bottom padding (40px → 64px),
-     so adjacent sections sit 80–128px apart. Used via `section-shell`. */
-  --spacing-section: clamp(2.5rem, 1.9rem + 2.6vw, 4rem);
+     `py-section` is each page section's top/bottom padding (32px → 48px),
+     so content sits 32–48px from the band between sections (SectionBand),
+     and a section title sits the same distance from the band above it and
+     its own rule below. Used via `section-shell`. */
+  --spacing-section: clamp(2rem, 1.6rem + 1.7vw, 3rem);
 
   /* ── Corner radii, by role ───────────────────────────────────────────
      Pick by what the element *is*, not by the size it should look:
@@ -586,9 +588,7 @@ html:not([data-theme="dark"]) .theme-inverse {
    8px and a long one every 64px. Two layers, long ticks over short ones.
      ruler-y : ticks run down the strip, hanging off its left edge (or
                its right edge with `--ruler-side: right`, as the right rail
-               sets).
-     ruler-x : ticks run across the strip, hanging from its top edge (the
-               hero's closing band). */
+               sets). */
 @utility ruler-y {
   background-image:
     repeating-linear-gradient(
@@ -606,25 +606,6 @@ html:not([data-theme="dark"]) .theme-inverse {
     3px 100%;
   background-repeat: no-repeat;
   background-position: var(--ruler-side, left) top;
-}
-
-@utility ruler-x {
-  background-image:
-    repeating-linear-gradient(
-      to right,
-      var(--color-border-rule) 0 var(--hairline),
-      transparent var(--hairline) 64px
-    ),
-    repeating-linear-gradient(
-      to right,
-      var(--color-border-rule) 0 var(--hairline),
-      transparent var(--hairline) 8px
-    );
-  background-size:
-    100% 7px,
-    100% 3px;
-  background-repeat: no-repeat;
-  background-position: left top;
 }
 
 /* Page rails: a strip with hairline edges down each side of the page, and
@@ -734,6 +715,54 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
+/* Hairlines that run to the window's edges, like the navbar's bottom border,
+   with a node on each rail border they cross from lg up. The element stays
+   at content width and a border-image outset carries the line out; an
+   outset is ink overflow, so it never makes the page scroll sideways.
+     bleed-full : for a line element itself (an `h-px border-t` div): page
+                  header rules and the hero's rule.
+   For a band (two lines) see `SectionBand`. */
+@utility bleed-full {
+  position: relative;
+  border-image: linear-gradient(var(--color-border-rule) 0 0) 1 0 0 0 / 1 0 0
+    0 / 0 100vw;
+  @media (width >= 64rem) {
+    &::before,
+    &::after {
+      @apply rail-node;
+      top: calc(var(--rail-node-off) - var(--hairline));
+    }
+    &::before {
+      @apply rail-node-left;
+      left: calc(var(--rail-inset) * -1 + var(--rail-node-off));
+    }
+    &::after {
+      @apply rail-node-right;
+      right: calc(var(--rail-inset) * -1 + var(--rail-node-off));
+    }
+  }
+}
+
+/* A plain hairline to the rails' inner borders from lg up (content width
+   below): the homepage section titles' rule. It stays inside the rails, so
+   it has no nodes. */
+@utility bleed-inner {
+  @media (width >= 64rem) {
+    margin-inline: calc(var(--rail-gap) * -1);
+  }
+}
+
+/* The fill between a separator band's two lines (SectionBand): 45° hairlines
+   in the rule colour. Set a background colour beside it, so the rails' ticks
+   don't show through. */
+@utility bg-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-border-rule) 0 var(--hairline),
+    transparent var(--hairline) 6px
+  );
+}
+
 /* A strip from the left rail's outer border to the right one's, positioned
    against a full-width box (the navbar). From lg up it carries the nodes
    for a horizontal border it's laid on: give it the border's 1px height and
@@ -756,7 +785,7 @@ html:not([data-theme="dark"]) .theme-inverse {
 }
 
 /* Nodes on both borders of a bordered strip that spans the rails' outer
-   borders from lg up (the hero's closing band). The strip is as tall as a
+   borders from lg up (SectionBand). The strip is as tall as a
    rail is wide, so each pseudo draws a 2×2 block: one node on the top
    border and three twins, (g, 0), (0, g) and (g, g) away on screen. */
 @utility rail-nodes-y {

@@ -1,6 +1,7 @@
 import { BlogsData } from "@/cache/BlogsData";
 import WritingWrapper from "../Wrappers/WritingWrapper";
 import { stripMarkdown } from "@/utils/Helpers";
+import SectionBand from "@/components/Layout/SectionBand";
 
 const LATEST_COUNT = 3;
 
@@ -22,6 +23,7 @@ const Writing = async () => {
       id="writing" // For the command palette and scroll-spy
       className="section-shell"
     >
+      <SectionBand />
       <WritingWrapper posts={posts ?? null} />
     </section>
   );
