@@ -3,7 +3,12 @@ import { ExternalLink, ArrowLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { highlightPlugin } from "@/utils/rehypeHighlight";
+import { rehypeBlogAnchors } from "@/utils/markdownPlugins";
+import { extractHeadings } from "@/utils/blogHeadings";
 import { ProgressLink } from "../Modules/RouteProgress";
+import TableOfContents, {
+  MobileTableOfContents,
+} from "../Modules/TableOfContents";
 import ProjectStack from "../Wrappers/ProjectStack";
 import ProjectNav from "./ProjectNav";
 
@@ -15,10 +20,38 @@ const PREVIEW_HEIGHT = 830;
 // paint, so it must not wait for hydration to appear. Each block rises in turn.
 const rise = "motion-safe:animate-hero-rise";
 
+// The sidebar's headings, styled like the table of contents' own.
+const sidebarLabel =
+  "text-text-muted border-border-subtle mb-4 border-b-2 pb-2 text-sm font-bold tracking-wider uppercase";
+
+const RepoLink = ({ project }) => (
+  <a
+    href={project.project_link}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="border-border-subtle text-text-primary hover:border-accent hover:text-accent focus-visible:border-accent rounded-control inline-flex w-fit shrink-0 items-center gap-2 border px-4 py-2 font-mono text-sm font-medium transition-colors focus-visible:outline-none"
+  >
+    <span className="text-accent" aria-hidden="true">
+      $
+    </span>
+    open --repo
+    {/* The visible label stays the accessible name's start, so
+        voice control can target it. */}
+    <span className="sr-only">
+      : {project.project_name} repository, opens in a new tab
+    </span>
+    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+  </a>
+);
+
 // Rendered on the server, so readers don't download the markdown and syntax
 // highlighting libraries.
 const Project = ({ projectInfo }) => {
   const project = projectInfo[0];
+
+  // One set of ids for the README's headings and the table of contents.
+  const headings = extractHeadings(project.project_description);
+  const idsByOffset = new Map(headings.map((h) => [h.offset, h.id]));
 
   return (
     <section className="container-page py-8">
@@ -44,31 +77,13 @@ const Project = ({ projectInfo }) => {
           {project.project_name}
         </h1>
 
-        {/* Meta row: stack + repository link */}
+        {/* Stack + repository link. From lg up they move to the sidebar
+            beside the README. */}
         <div
-          className={`mt-5 flex flex-col gap-4 [--hero-delay:160ms] sm:flex-row sm:items-center sm:justify-between ${rise}`}
+          className={`mt-5 flex flex-col gap-4 [--hero-delay:160ms] sm:flex-row sm:items-center sm:justify-between lg:hidden ${rise}`}
         >
           <ProjectStack projectStack={project.project_stack} />
-
-          {project.project_link && (
-            <a
-              href={project.project_link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-border-subtle text-text-primary hover:border-accent hover:text-accent focus-visible:border-accent rounded-control inline-flex w-fit shrink-0 items-center gap-2 border px-4 py-2 font-mono text-sm font-medium transition-colors focus-visible:outline-none"
-            >
-              <span className="text-accent" aria-hidden="true">
-                $
-              </span>
-              open --repo
-              {/* The visible label stays the accessible name's start, so
-                  voice control can target it. */}
-              <span className="sr-only">
-                : {project.project_name} repository, opens in a new tab
-              </span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          )}
+          {project.project_link && <RepoLink project={project} />}
         </div>
 
         {/* Preview pane */}
@@ -94,24 +109,51 @@ const Project = ({ projectInfo }) => {
           </div>
         )}
 
-        {/* README pane */}
+        {/* The README at the blog's reading width (about 72 characters a
+            line), with a sidebar from lg up: the stack and repository link,
+            then the README's headings, which stay in view while reading. */}
         <div
-          className={`border-border-subtle bg-surface rounded-card mt-6 overflow-hidden border [--hero-delay:320ms] ${rise}`}
+          className={`mt-6 flex justify-between gap-10 [--hero-delay:320ms] xl:gap-16 ${rise}`}
         >
-          <div className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
-            <span className="text-accent" aria-hidden="true">
-              ●
-            </span>
-            README.md
+          <div className="w-full max-w-3xl min-w-0">
+            <MobileTableOfContents headings={headings} />
+
+            <div className="border-border-subtle bg-surface rounded-card overflow-hidden border">
+              <div className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
+                <span className="text-accent" aria-hidden="true">
+                  ●
+                </span>
+                README.md
+              </div>
+              <div className="prose dark:prose-invert prose-img:rounded-card prose-headings:font-semibold prose-headings:scroll-mt-6 prose-a:text-accent max-w-none px-6 py-8 wrap-break-word">
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm]}
+                  rehypePlugins={[
+                    highlightPlugin,
+                    [rehypeBlogAnchors, { idsByOffset }],
+                  ]}
+                >
+                  {project.project_description}
+                </ReactMarkdown>
+              </div>
+            </div>
           </div>
-          <div className="prose dark:prose-invert prose-img:rounded-card prose-headings:font-semibold prose-a:text-accent max-w-none px-6 py-8 wrap-break-word">
-            <ReactMarkdown
-              remarkPlugins={[remarkGfm]}
-              rehypePlugins={[highlightPlugin]}
-            >
-              {project.project_description}
-            </ReactMarkdown>
-          </div>
+
+          <aside
+            aria-label="Project details"
+            className="hidden w-70 shrink-0 flex-col gap-8 lg:flex"
+          >
+            <div>
+              <p className={sidebarLabel}>Built with</p>
+              <ProjectStack projectStack={project.project_stack} />
+              {project.project_link && (
+                <div className="mt-6">
+                  <RepoLink project={project} />
+                </div>
+              )}
+            </div>
+            <TableOfContents headings={headings} />
+          </aside>
         </div>
 
         {/* Neighbouring projects — keeps the reader inside the case studies
