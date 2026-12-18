@@ -37,7 +37,7 @@ const ProjectsSkeleton = () => {
                 <div className="bg-border-subtle rounded-chip h-4 w-2/5 animate-pulse"></div>
               </div>
               {/* Footer skeleton */}
-              <div className="border-border-subtle mt-4 border-t pt-4">
+              <div className="border-border-subtle -mx-6 mt-4 border-t px-6 pt-4">
                 <div className="bg-border-subtle rounded-chip h-4 w-28 animate-pulse"></div>
               </div>
             </div>

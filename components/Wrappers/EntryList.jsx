@@ -77,7 +77,7 @@ const EntryList = ({ entries, title, empty }) => {
               </p>
             </div>
 
-            <div className="prose prose-gray dark:prose-invert text-text-muted lg:border-border-subtle max-w-none text-base font-normal lg:border-l lg:pl-8">
+            <div className="prose prose-gray dark:prose-invert text-text-muted lg:border-border-subtle max-w-none text-base font-normal lg:-my-6 lg:border-l lg:py-6 lg:pl-8">
               {entry.description}
             </div>
           </RevealItem>

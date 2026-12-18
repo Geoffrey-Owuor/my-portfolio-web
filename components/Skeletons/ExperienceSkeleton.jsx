@@ -21,7 +21,7 @@ const ExperienceSkeleton = () => {
             <div className="bg-border-subtle rounded-chip h-5 w-1/3 animate-pulse lg:w-2/3"></div>
           </div>
           {/* Description */}
-          <div className="lg:border-border-subtle flex flex-col gap-3 lg:border-l lg:pl-8">
+          <div className="lg:border-border-subtle flex flex-col gap-3 lg:-my-6 lg:border-l lg:py-6 lg:pl-8">
             <div className="bg-border-subtle rounded-chip h-4 w-full animate-pulse"></div>
             <div className="bg-border-subtle rounded-chip h-4 w-full animate-pulse"></div>
             <div className="bg-border-subtle rounded-chip h-4 w-3/4 animate-pulse"></div>

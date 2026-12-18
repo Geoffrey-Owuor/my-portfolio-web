@@ -97,7 +97,7 @@ const ProjectsWrapper = ({ projects }) => {
                 {project.preview}
 
                 {/* Footer: says where the card goes */}
-                <span className="border-border-subtle text-accent mt-4 flex items-center gap-1.5 border-t pt-4 text-sm font-semibold underline-offset-4 group-hover:underline">
+                <span className="border-border-subtle text-accent -mx-6 mt-4 flex items-center gap-1.5 border-t px-6 pt-4 text-sm font-semibold underline-offset-4 group-hover:underline">
                   View case study
                   <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
                 </span>
