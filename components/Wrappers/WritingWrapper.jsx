@@ -39,7 +39,7 @@ const WritingWrapper = ({ posts }) => {
                     <span className="text-text-primary group-hover:text-accent block text-lg font-semibold transition-colors">
                       {post.title}
                     </span>
-                    <span className="text-text-muted mt-1.5 line-clamp-2 block text-sm leading-relaxed">
+                    <span className="text-text-muted mt-1.5 line-clamp-2 block max-w-3xl text-sm leading-relaxed">
                       {post.excerpt}
                     </span>
                   </span>
