@@ -79,7 +79,12 @@ const NavBar = () => {
 
   const [activeId, setActiveId] = useState("");
 
-  const pathname = usePathname();
+  // When the homepage is prerendered (at build time, and again whenever its
+  // cache is revalidated) usePathname() reports "/index", not "/". Anything
+  // rendered from it must treat the two alike, or the cached HTML carries a
+  // back button the browser doesn't render and hydration fails (React #418).
+  const rawPathname = usePathname();
+  const pathname = rawPathname === "/index" ? "/" : rawPathname;
   const router = useProgressRouter();
 
   // derived state to check if we are in the homepage
@@ -187,10 +192,10 @@ const NavBar = () => {
   // otherwise scroll instantly (there's deliberately no CSS scroll-smooth, so
   // Next's own hash-scroll after a route change stays instant) — and elsewhere it routes client-side to the section.
   //
-  // The markup must NOT branch on `isInHome`: the homepage is prerendered at
-  // build time where usePathname() reports "/index", not "/", so any
-  // home-only markup mismatches on hydration and React re-renders the whole
-  // document (a full white frame in Chrome).
+  // The markup still doesn't branch on `isInHome`: a home-only difference
+  // that slipped past the "/index" mapping above would mismatch on hydration
+  // and React would re-render the whole document (a full white frame in
+  // Chrome).
   const handleSectionLinkClick = (e, id) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
