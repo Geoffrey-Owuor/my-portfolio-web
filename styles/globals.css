@@ -759,7 +759,7 @@ html:not([data-theme="dark"]) .theme-inverse {
   background-image: repeating-linear-gradient(
     -45deg,
     var(--color-border-rule) 0 var(--hairline),
-    transparent var(--hairline) 6px
+    transparent var(--hairline) 4px
   );
 }
 
