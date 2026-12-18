@@ -12,7 +12,7 @@ const StackSkeleton = () => {
         <SectionTitleSkeleton />
 
         {/* Core Technologies marquee skeleton */}
-        <div className="border-border-subtle rounded-card mx-auto flex w-full max-w-4xl items-center justify-center gap-10 overflow-hidden border py-8">
+        <div className="border-border-subtle rounded-card flex w-full items-center justify-center gap-10 overflow-hidden border py-8">
           {Array.from({ length: 8 }).map((_, index) => (
             <div
               key={index}
@@ -22,8 +22,8 @@ const StackSkeleton = () => {
         </div>
 
         {/* Other Tools strip skeleton */}
-        <div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center gap-3 sm:flex-row sm:items-start">
-          <span className="text-text-muted flex shrink-0 items-center gap-1.5 pt-0.5 text-xs tracking-wide uppercase">
+        <div className="mt-8 flex w-full flex-col items-center gap-3 sm:flex-row sm:items-start">
+          <span className="text-text-muted flex shrink-0 items-center gap-1.5 pt-0.5 text-sm">
             <Layers2 className="h-3.5 w-3.5" />
             Also using
           </span>
@@ -31,7 +31,7 @@ const StackSkeleton = () => {
             {Array.from({ length: 6 }).map((_, index) => (
               <div
                 key={index}
-                className="bg-border-subtle h-6 w-20 animate-pulse rounded-full"
+                className="bg-border-subtle rounded-chip h-7 w-20 animate-pulse"
               ></div>
             ))}
           </div>

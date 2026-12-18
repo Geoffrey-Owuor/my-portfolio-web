@@ -72,7 +72,7 @@ const EntryList = ({ entries, title, empty }) => {
               {entry.place}
             </p>
 
-            <div className="prose prose-gray dark:prose-invert text-text-muted max-w-[75ch] text-base font-normal">
+            <div className="prose prose-gray dark:prose-invert text-text-muted max-w-none text-base font-normal">
               {entry.description}
             </div>
           </RevealItem>
