@@ -56,23 +56,28 @@ const EntryList = ({ entries, title, empty }) => {
             from="rise"
             className={
               index < visibleCount
-                ? "border-border-subtle hover:border-accent rounded-card flex flex-col border p-6 transition-colors duration-150"
+                ? "border-border-subtle hover:border-accent rounded-card grid grid-cols-1 border p-6 transition-colors duration-150 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-8"
                 : "hidden"
             }
           >
-            <time className="text-text-muted mb-2 block font-mono text-sm leading-none">
-              {entry.timeline}
-            </time>
+            {/* From lg up: when, what and where in a left column, and the
+                description beside it, so it fills the card at a readable
+                line length (about 90 characters). Stacked below lg. */}
+            <div className="min-w-0">
+              <time className="text-text-muted mb-2 block font-mono text-sm leading-none">
+                {entry.timeline}
+              </time>
 
-            <h3 className="text-text-primary text-h3 font-semibold">
-              {entry.title}
-            </h3>
+              <h3 className="text-text-primary text-h3 font-semibold">
+                {entry.title}
+              </h3>
 
-            <p className="text-text-muted mb-3 font-mono text-base italic">
-              {entry.place}
-            </p>
+              <p className="text-text-muted mb-3 font-mono text-base italic lg:mb-0">
+                {entry.place}
+              </p>
+            </div>
 
-            <div className="prose prose-gray dark:prose-invert text-text-muted max-w-none text-base font-normal">
+            <div className="prose prose-gray dark:prose-invert text-text-muted lg:border-border-subtle max-w-none text-base font-normal lg:border-l lg:pl-8">
               {entry.description}
             </div>
           </RevealItem>
