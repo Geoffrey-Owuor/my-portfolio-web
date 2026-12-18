@@ -45,7 +45,7 @@ const ViewBlog = ({ blogPost }) => {
 
   return (
     <div>
-      <div className="container-page flex justify-center gap-10 py-8 xl:gap-16">
+      <div className="container-page flex justify-between gap-10 py-8 xl:gap-16">
         {/* ~72 characters a line at the post's text size */}
         <article className="w-full max-w-3xl min-w-0">
           {/* Header Section */}
