@@ -151,7 +151,7 @@ const Contact = () => {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mx-auto flex w-full max-w-md flex-col gap-6"
+              className="mx-auto flex w-full max-w-xl flex-col gap-6"
             >
               {/* Honeypot: off-screen and out of the tab order, so only a bot
                 fills it in. Not display:none, which some bots skip. */}
@@ -231,7 +231,7 @@ const Contact = () => {
 
               {/* Submit Button. The entrance sits on a wrapper: the
                   button's own motion props are its hover and tap states. */}
-              <RevealItem index={2} step={0.08}>
+              <RevealItem index={2} step={0.08} className="sm:self-end">
                 <motion.button
                   variants={buttonVariants}
                   initial="rest"
@@ -239,7 +239,7 @@ const Contact = () => {
                   whileTap="tap"
                   type="submit"
                   disabled={sending}
-                  className="bg-text-primary text-surface rounded-field flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-base font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="bg-text-primary text-surface rounded-field flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-base font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   {sending ? (
                     <>
