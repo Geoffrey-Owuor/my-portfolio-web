@@ -86,36 +86,35 @@ const Project = ({ projectInfo }) => {
           {project.project_link && <RepoLink project={project} />}
         </div>
 
-        {/* Preview pane */}
-        {project.project_image && (
-          <div
-            className={`border-border-subtle bg-surface rounded-card mt-10 overflow-hidden border [--hero-delay:240ms] ${rise}`}
-          >
-            <div className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
-              <span className="text-accent" aria-hidden="true">
-                ●
-              </span>
-              preview.png
-            </div>
-            <Image
-              src={project.project_image}
-              alt={`${project.project_name} preview`}
-              width={PREVIEW_WIDTH}
-              height={PREVIEW_HEIGHT}
-              className="h-auto w-full object-cover"
-              sizes="(max-width: 1280px) 100vw, 1168px"
-              priority
-            />
-          </div>
-        )}
-
-        {/* The README at the blog's reading width (about 72 characters a
-            line), with a sidebar from lg up: the stack and repository link,
-            then the README's headings, which stay in view while reading. */}
+        {/* The preview and README at the blog's reading width (about 72
+            characters a line), with a sidebar from lg up: the stack and
+            repository link, then the README's headings, which stay in view
+            while reading. */}
         <div
-          className={`mt-6 flex justify-between gap-10 [--hero-delay:320ms] xl:gap-16 ${rise}`}
+          className={`mt-10 flex justify-between gap-10 [--hero-delay:240ms] xl:gap-16 ${rise}`}
         >
           <div className="w-full max-w-3xl min-w-0">
+            {/* Preview pane */}
+            {project.project_image && (
+              <div className="border-border-subtle bg-surface rounded-card mb-6 overflow-hidden border">
+                <div className="border-border-subtle text-text-muted flex items-center gap-2 border-b px-4 py-2.5 font-mono text-xs">
+                  <span className="text-accent" aria-hidden="true">
+                    ●
+                  </span>
+                  preview.png
+                </div>
+                <Image
+                  src={project.project_image}
+                  alt={`${project.project_name} preview`}
+                  width={PREVIEW_WIDTH}
+                  height={PREVIEW_HEIGHT}
+                  className="h-auto w-full object-cover"
+                  sizes="(max-width: 1023px) 100vw, 768px"
+                  priority
+                />
+              </div>
+            )}
+
             <MobileTableOfContents headings={headings} />
 
             <div className="border-border-subtle bg-surface rounded-card overflow-hidden border">
@@ -158,7 +157,7 @@ const Project = ({ projectInfo }) => {
 
         {/* Neighbouring projects — keeps the reader inside the case studies
             instead of bouncing back to the grid between each one. */}
-        <div className={`[--hero-delay:400ms] ${rise}`}>
+        <div className={`[--hero-delay:320ms] ${rise}`}>
           <div className="bg-border-subtle mt-10 h-px" />
           <ProjectNav project={project} />
         </div>
