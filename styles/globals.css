@@ -743,6 +743,31 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
+/* `bleed-full` for a block whose bottom border is the line (a page header),
+   so the block's own padding and text stay put. */
+@utility rule-full {
+  position: relative;
+  border-bottom: 1px solid var(--color-border-rule);
+  border-image: linear-gradient(var(--color-border-rule) 0 0) 0 0 1 0 / 0 0 1
+    0 / 0 100vw;
+  @media (width >= 64rem) {
+    &::before,
+    &::after {
+      @apply rail-node;
+      bottom: calc(var(--rail-node-off) - var(--hairline));
+      z-index: 1;
+    }
+    &::before {
+      @apply rail-node-left;
+      left: calc(var(--rail-inset) * -1 + var(--rail-node-off));
+    }
+    &::after {
+      @apply rail-node-right;
+      right: calc(var(--rail-inset) * -1 + var(--rail-node-off));
+    }
+  }
+}
+
 /* A plain hairline to the rails' inner borders from lg up (content width
    below): the homepage section titles' rule. It stays inside the rails, so
    it has no nodes. */

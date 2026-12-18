@@ -79,7 +79,7 @@ const ProjectNav = ({ project }) => {
   return (
     <nav
       aria-label="Project navigation"
-      className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       {hasPrevious && (
         <NeighbourCard
