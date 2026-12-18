@@ -55,10 +55,13 @@ const NeighbourCard = ({ id, name, stack, direction, isWrapping }) => {
         {name}
       </h2>
 
+      {/* justify-end keeps a wrapped second row on the right too */}
       {stack && (
-        <div className={isPrevious ? "" : "flex justify-end"}>
-          <ProjectStack projectStack={stack} limit={2} />
-        </div>
+        <ProjectStack
+          projectStack={stack}
+          limit={3}
+          className={isPrevious ? "" : "justify-end"}
+        />
       )}
     </ProgressLink>
   );
