@@ -45,13 +45,16 @@ const GitHubSkeleton = () => {
               </div>
               <div className="bg-border-subtle rounded-card mt-6 h-28 w-full animate-pulse"></div>
             </div>
-            <div className="border-border-subtle rounded-card grid grid-cols-1 gap-3 border p-6 sm:grid-cols-2">
-              {Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  key={index}
-                  className="bg-border-subtle rounded-card h-24 animate-pulse"
-                ></div>
-              ))}
+            <div>
+              <div className="bg-border-subtle rounded-chip mb-4 h-4 w-28 animate-pulse"></div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="bg-border-subtle rounded-card h-24 animate-pulse"
+                  ></div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
