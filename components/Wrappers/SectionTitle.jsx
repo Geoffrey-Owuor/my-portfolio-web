@@ -68,12 +68,14 @@ const SectionTitle = ({
 
         <div className="mt-1.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           {subtitle && <p className="text-text-muted text-base">{subtitle}</p>}
-          {/* The note's slot, right of the subtitle: the note fades in and
-              out of it, so it needs no space of its own and never overlaps
-              the section body. Fixed height, so it can't shift the layout.
+          {/* The note's slot, right of the subtitle from sm up: the note
+              fades in and out of it, so it needs no space of its own and
+              never overlaps the section body. Fixed height, so it can't
+              shift the layout. Phones don't get it: below sm it would need
+              a row of its own, empty most of the time.
               The note is hidden from assistive tech: it's a transient
               flourish, and a timed live region would only interrupt. */}
-          <div className="flex h-5 min-w-0 items-center sm:justify-end">
+          <div className="hidden h-5 min-w-0 items-center sm:flex sm:justify-end">
             <AnimatePresence initial={false}>
               {showAlert && (
                 <motion.span
