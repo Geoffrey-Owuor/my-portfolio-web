@@ -11,6 +11,7 @@ import TableOfContents, {
 } from "../Modules/TableOfContents";
 import ProjectStack from "../Wrappers/ProjectStack";
 import ProjectNav from "./ProjectNav";
+import { headingComponents } from "../blog/MarkdownContent";
 
 // The screenshots' shared shape; h-auto lets each keep its exact proportions.
 const PREVIEW_WIDTH = 1792;
@@ -131,6 +132,7 @@ const Project = ({ projectInfo }) => {
                     highlightPlugin,
                     [rehypeBlogAnchors, { idsByOffset }],
                   ]}
+                  components={headingComponents}
                 >
                   {project.project_description}
                 </ReactMarkdown>

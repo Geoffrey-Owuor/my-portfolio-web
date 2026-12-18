@@ -55,11 +55,13 @@ const SectionHeading = ({ as: Tag, node: _node, id, children, ...props }) =>
     </Tag>
   );
 
-const postComponents = {
-  ...baseComponents,
+// ## and ### with their self-link. Also used by project READMEs.
+export const headingComponents = {
   h2: (props) => <SectionHeading as="h2" {...props} />,
   h3: (props) => <SectionHeading as="h3" {...props} />,
 };
+
+const postComponents = { ...baseComponents, ...headingComponents };
 
 const SIZE_CLASSES = { lg: "prose-lg", sm: "prose-sm" };
 
