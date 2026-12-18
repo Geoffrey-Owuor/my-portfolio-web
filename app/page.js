@@ -31,7 +31,7 @@ export const metadata = pageMetadata({
 
 export default function Home() {
   return (
-    <div className="overflow-x-hidden">
+    <div className="overflow-x-clip">
       <JsonLd
         data={{
           "@context": "https://schema.org",

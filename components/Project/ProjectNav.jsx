@@ -55,10 +55,13 @@ const NeighbourCard = ({ id, name, stack, direction, isWrapping }) => {
         {name}
       </h2>
 
+      {/* justify-end keeps a wrapped second row on the right too */}
       {stack && (
-        <div className={isPrevious ? "" : "flex justify-end"}>
-          <ProjectStack projectStack={stack} limit={2} />
-        </div>
+        <ProjectStack
+          projectStack={stack}
+          limit={3}
+          className={isPrevious ? "" : "justify-end"}
+        />
       )}
     </ProgressLink>
   );
@@ -76,7 +79,7 @@ const ProjectNav = ({ project }) => {
   return (
     <nav
       aria-label="Project navigation"
-      className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
     >
       {hasPrevious && (
         <NeighbourCard

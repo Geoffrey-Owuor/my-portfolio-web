@@ -3,182 +3,75 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-} from "framer-motion";
-import { X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Expand, X } from "lucide-react";
 import { assets } from "@/assets/assets";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import ClientPortal from "../Modules/ClientPortal";
 import Tooltip from "../Modules/Tooltip";
 
 // Fetched the first time the photo opens: nothing else on the page uses it.
 const SphereBg = dynamic(() => import("../Modules/SphereBg"), { ssr: false });
 
-// Past this much scroll the tab has gone under the navbar: hidden from
-// pointer and keyboard too.
-const AWAY_AT = 64;
-
-// The dip's depth (px below the border) at rest, at the peak of its stretches
-// on load, and while hovered. The hover tooltip is held clear of the deepest.
-const DEPTH = { rest: 48, peak: 54, hover: 55 };
-const TIP_GAP = DEPTH.hover - DEPTH.rest + 8;
-
 /**
- * The dip's outline (1px) and its fill. The window starts 1px above the
- * navbar's bottom edge, on the border's line: the outline's flat ends run
- * along it, and the fill (closed above, and bounded by the outline's centre
- * below) covers it across the dip.
- *
- * The depth changes by reshaping the curve, never by scaling the svg: a scale
- * would move and thicken the flat ends off the border's line.
- */
-const dip = (depth) => {
-  const e = 0.5;
-  const d = depth - 0.5;
-  const curve = `C32 ${e} 34 ${d} 64 ${d} C94 ${d} 96 ${e} 128 ${e}`;
-  return { stroke: `M0 ${e} ${curve}`, fill: `M0 0 L0 ${e} ${curve} L128 0 Z` };
-};
-
-/**
- * My portrait, out of the hero's way: the navbar's border dips into the hero
- * (an upside-down hill, in the page's colour and the border's line) with a
- * thumbnail in the dip, centred from sm and at the right before. It opens the
- * photo, larger, in an overlay.
- *
- * The navbar stacks over the hero, so the tab can't be drawn in the hero and
- * still cover the border's line. It's portalled into #header-tab (app/
- * layout.js), a sticky strip at the navbar's bottom edge, inside a window that
- * clips at the border, and moved up as the page scrolls: it leaves with the
- * hero, sliding under the navbar.
- *
- * It slides out on load and its dip stretches a few times (under 5s, so no
- * pause control); hovering deepens it and lifts the photo out.
+ * My portrait, at the end of the hero's link icons: a round thumbnail in a
+ * ring like the controls beside it, with an expand badge on its corner so it
+ * reads as something that opens, on touch screens too. It opens the photo,
+ * larger, in an overlay.
  *
  * In the overlay a dot globe, about 1.3x the photo, sits behind it as a halo:
- * it spins for a few seconds and settles (under 5s again), then tilts toward
- * the pointer. It takes no clicks, so a click on it still closes the overlay.
+ * it spins for a few seconds and settles (under 5s, so no pause control),
+ * then tilts toward the pointer. It takes no clicks, so a click on it still
+ * closes the overlay.
  */
 const HeroPhoto = () => {
   const [open, setOpen] = useState(false);
-  const [away, setAway] = useState(false);
   const dialogRef = useRef(null);
   const close = () => setOpen(false);
   useFocusTrapping(dialogRef, open, close);
   useHideScrollbar(open);
   const backdrop = useBackdropClose(close);
 
-  const reduceMotion = usePrefersReducedMotion();
-  const [hovered, setHovered] = useState(false);
-  const [intro, setIntro] = useState(true);
-
-  const rest = dip(DEPTH.rest);
-  const deep = dip(DEPTH.hover);
-  const peak = dip(DEPTH.peak);
-  const shape = (key) =>
-    hovered
-      ? {
-          animate: { d: deep[key] },
-          transition: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" },
-        }
-      : intro && !reduceMotion
-        ? {
-            animate: { d: [rest[key], peak[key], rest[key]] },
-            transition: {
-              duration: 1.2,
-              ease: "easeInOut",
-              repeat: 2,
-              delay: 1,
-            },
-          }
-        : {
-            animate: { d: rest[key] },
-            transition: { duration: reduceMotion ? 0 : 0.3, ease: "easeOut" },
-          };
-
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, (v) => -v);
-  useMotionValueEvent(scrollY, "change", (v) => setAway(v > AWAY_AT));
-
   return (
     <>
-      <ClientPortal selector="#header-tab">
-        {/* The window: from the border's line down, clipping what scrolls
-            above it. */}
-        <div className="container-page -mt-px h-28 overflow-hidden">
-          <motion.div style={{ y }} className="relative h-full">
-            <Tooltip
-              label="View photo"
-              gap={TIP_GAP}
-              className={`motion-safe:animate-hero-drop absolute top-0 right-0 [--hero-delay:200ms] sm:right-auto sm:left-1/2 sm:-translate-x-1/2 ${away ? "invisible" : ""}`}
-            >
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== "mouse") return;
-                  setHovered(true);
-                  setIntro(false);
-                }}
-                onPointerLeave={() => setHovered(false)}
-                aria-label="View photo of Geoffrey Owuor"
-                aria-haspopup="dialog"
-                className="group/tab pointer-events-auto relative block h-12 w-32 cursor-pointer focus-visible:outline-none"
-              >
-                <svg
-                  viewBox="0 0 128 48"
-                  aria-hidden="true"
-                  className="absolute inset-0 h-full w-full overflow-visible"
-                >
-                  <motion.path
-                    initial={{ d: rest.fill }}
-                    {...shape("fill")}
-                    className="fill-surface"
-                  />
-                  <motion.path
-                    initial={{ d: rest.stroke }}
-                    {...shape("stroke")}
-                    onAnimationComplete={() => setIntro(false)}
-                    className="stroke-border-rule group-focus-visible/tab:stroke-accent fill-none transition-colors"
-                  />
-                </svg>
-                <span className="motion-safe:animate-hero-bob absolute top-1.5 left-1/2 -ml-4 block [--hero-delay:200ms]">
-                  <Image
-                    src={assets.profile_photo}
-                    alt=""
-                    width={64}
-                    height={64}
-                    sizes="32px"
-                    className="ring-border-rule block h-8 w-8 rounded-full object-cover ring-1 transition-[translate,scale] duration-300 ease-out group-hover/tab:translate-y-1 group-hover/tab:scale-110"
-                  />
-                </span>
-              </button>
-            </Tooltip>
-          </motion.div>
-        </div>
-      </ClientPortal>
+      <Tooltip label="View photo">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="View photo of Geoffrey Owuor"
+          aria-haspopup="dialog"
+          className="group relative block h-10 w-10 cursor-pointer rounded-full focus-visible:outline-none"
+        >
+          <Image
+            src={assets.profile_photo}
+            alt=""
+            width={80}
+            height={80}
+            sizes="40px"
+            className="ring-border-subtle group-hover:ring-accent group-focus-visible:ring-accent ring-offset-surface block h-10 w-10 rounded-full object-cover ring-1 ring-offset-2 transition-shadow"
+          />
+          <span
+            aria-hidden="true"
+            className="border-border-subtle bg-surface text-text-muted group-hover:text-accent group-focus-visible:text-accent absolute -right-1 -bottom-1 flex h-4.5 w-4.5 items-center justify-center rounded-full border transition-colors"
+          >
+            <Expand className="h-2.5 w-2.5" />
+          </span>
+        </button>
+      </Tooltip>
 
       <AnimatePresence>
         {open && (
           <ClientPortal>
             {/* Opens near the top, like the command palette, rather than
-                centred on tall screens: just below the dip, so the photo
-                hangs under its trigger instead of covering it. */}
+                centred on tall screens. */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{
-                paddingTop: `calc(var(--header-h) + ${DEPTH.rest + 24}px)`,
-              }}
+              style={{ paddingTop: "calc(var(--header-h) + 1.5rem)" }}
               className="z-modal fixed inset-0 flex touch-none items-start justify-center bg-black/60 px-6 dark:bg-black/70"
               {...backdrop}
             >
@@ -192,7 +85,7 @@ const HeroPhoto = () => {
                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
                 transition={{ type: "spring", stiffness: 300, damping: 28 }}
                 // The halo's globe overhangs the photo by about 15% of its
-                // size (2.5rem, 3rem from sm): kept clear of the dip too.
+                // size (2.5rem, 3rem from sm): kept clear of the navbar.
                 className="relative mt-10 sm:mt-12"
               >
                 <SphereBg

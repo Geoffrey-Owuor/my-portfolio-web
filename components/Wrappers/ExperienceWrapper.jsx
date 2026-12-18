@@ -16,7 +16,6 @@ const ExperienceWrapper = ({ experiences }) => (
       })) ?? null
     }
     title={{
-      sectionId: "experience",
       title: "My Experience",
       subtitle: "Where I've been",
       alertMessage: "Every role taught me something new",

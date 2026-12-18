@@ -1,6 +1,7 @@
 import { getCachedExperience } from "@/cache/CachedData";
 import Markdown from "../Modules/Markdown";
 import ExperienceWrapper from "../Wrappers/ExperienceWrapper";
+import SectionBand from "@/components/Layout/SectionBand";
 
 const Experience = async () => {
   const experiences = await getCachedExperience();
@@ -15,6 +16,7 @@ const Experience = async () => {
       id="experience" // For navbar link
       className="section-shell"
     >
+      <SectionBand />
       <ExperienceWrapper experiences={entries ?? null} />
     </section>
   );

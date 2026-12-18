@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/Icons/BrandIcons";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search, ChevronLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProgressLink, useProgressRouter } from "../Modules/RouteProgress";
 import ThemeToggleCompact from "../Theme/ThemeToggleCompact";
@@ -13,17 +13,25 @@ import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
 import { GITHUB_URL, RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import Tooltip from "../Modules/Tooltip";
+import { AnimatePresence, motion } from "framer-motion";
 import { scrollToId } from "@/utils/motion";
 
 // Section links double as scroll-spy targets (see components/Home/sections.js).
+// Where the navbar's back button leads from each page: the page above it,
+// not the browser's history, so it also works for someone who arrived from a
+// shared link. None on the homepage.
+const getBackTarget = (pathname) => {
+  if (pathname === "/") return null;
+  if (pathname.startsWith("/projects/")) {
+    return { href: "/#projects", label: "Back to projects" };
+  }
+  if (pathname.startsWith("/blog/")) {
+    return { href: "/blogs", label: "Back to blogs" };
+  }
+  return { href: "/", label: "Back home" };
+};
+
 // `blogs` is a route, not a section, so it is matched against the pathname
 // instead.
 const navLinks = sections.filter((section) => section.nav !== false);
@@ -61,33 +69,6 @@ const Tab = ({
   </li>
 );
 
-// Reading progress through the page, drawn along the header's bottom edge.
-const ScrollProgress = () => {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothed = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 40,
-    mass: 0.3,
-  });
-  // Progress can land a hair above 1 (fractional scroll offsets, spring
-  // settling), which pushes the full-width bar past the viewport and adds a
-  // horizontal scrollbar — and that scrollbar changes the scroll range, so
-  // the bar shrinks, the scrollbar goes, and it loops. Keep it within 0–1.
-  const clamp = (v) => Math.min(Math.max(v, 0), 1);
-  const eased = useTransform(smoothed, clamp);
-  // Reduced motion: the bar follows the scroll position exactly, no spring.
-  const direct = useTransform(scrollYProgress, clamp);
-
-  return (
-    <motion.span
-      aria-hidden="true"
-      style={{ scaleX: prefersReducedMotion ? direct : eased }}
-      className="bg-accent pointer-events-none absolute right-0 bottom-0 left-0 h-px origin-left"
-    />
-  );
-};
-
 const NavBar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -103,6 +84,7 @@ const NavBar = () => {
 
   // derived state to check if we are in the homepage
   const isInHome = pathname === "/";
+  const backTarget = getBackTarget(pathname);
 
   // On /blogs the pill parks on the Blogs tab; anywhere else off-home nothing
   // is active until the user navigates back to a section.
@@ -270,10 +252,7 @@ const NavBar = () => {
         <span aria-hidden="true" className="page-rail page-rail-left" />
         <span aria-hidden="true" className="page-rail page-rail-right" />
 
-        <ScrollProgress />
-
-        {/* Nodes where the bar's bottom border crosses the rails, above the
-            progress line so it runs through them. */}
+        {/* Nodes where the bar's bottom border crosses the rails. */}
         <span aria-hidden="true" className="rail-span -bottom-px h-px" />
 
         <div className="container-page flex h-full items-center justify-between gap-3">
@@ -314,12 +293,13 @@ const NavBar = () => {
                 </Tab>
               ))}
 
-              {/* Blogs and Résumé need the room from xl up; below it they're
-                  in the command palette. */}
+              {/* Blogs and Résumé fit from custom-content (1200px) up, in
+                  every font and with the back button; below it they're in
+                  the command palette. */}
 
               <Tab
                 as={ProgressLink}
-                className="hidden xl:block"
+                className="custom-content:block hidden"
                 isActive={activeKey === "blogs"}
                 href="/blogs"
                 onClick={(e) => {
@@ -331,7 +311,7 @@ const NavBar = () => {
 
               <Tab
                 as={ProgressLink}
-                className="hidden xl:block"
+                className="custom-content:block hidden"
                 isActive={activeKey === "resume"}
                 href={RESUME_URL}
                 onClick={(e) => {
@@ -345,18 +325,28 @@ const NavBar = () => {
 
           {/* Right cluster */}
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPaletteOpen(true)}
-              aria-label="Open command palette"
-              aria-haspopup="dialog"
-              className="border-border-subtle text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 cursor-pointer items-center gap-2 border px-2.5 text-sm transition-colors"
-            >
-              <Search className="h-4 w-4" />
-              <kbd className="hidden font-mono text-xs xl:inline">
-                {shortcutLabel}
-              </kbd>
-            </button>
+            {backTarget && (
+              <Tooltip label={backTarget.label}>
+                <ProgressLink
+                  href={backTarget.href}
+                  aria-label={backTarget.label}
+                  className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </ProgressLink>
+              </Tooltip>
+            )}
+            <Tooltip label="Search" shortcut={shortcutLabel}>
+              <button
+                type="button"
+                onClick={() => setIsPaletteOpen(true)}
+                aria-label="Open command palette"
+                aria-haspopup="dialog"
+                className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 cursor-pointer items-center justify-center transition-colors"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </Tooltip>
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <FontSwitcher />
             </div>
@@ -372,8 +362,8 @@ const NavBar = () => {
               className="bg-text-primary text-surface rounded-control flex items-center gap-2 px-3 py-2 text-sm transition-opacity hover:opacity-90"
             >
               <GitHubIcon className="h-4 w-4 shrink-0" />
-              {/* The tabs need the room between lg and xl. */}
-              <span className="hidden xl:inline">GitHub</span>
+              {/* Shown with Blogs and Résumé; below that the tabs need the room. */}
+              <span className="custom-content:inline hidden">GitHub</span>
             </a>
           </div>
         </div>
@@ -381,8 +371,6 @@ const NavBar = () => {
 
       {/* ── Mobile: the same sticky, blurred bar, without the tabs. ── */}
       <header className="border-border-rule bg-surface z-header sticky top-0 flex h-(--header-h) items-center justify-between border-b px-3 lg:hidden">
-        <ScrollProgress />
-
         {/* min-w-0 + truncate: a long section label ("05 Experience") used to
             push the icon cluster past the screen edge on narrow phones,
             widening the whole document. */}
@@ -422,6 +410,15 @@ const NavBar = () => {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {backTarget && (
+            <ProgressLink
+              href={backTarget.href}
+              aria-label={backTarget.label}
+              className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </ProgressLink>
+          )}
           <button
             type="button"
             onClick={() => setIsPaletteOpen(true)}

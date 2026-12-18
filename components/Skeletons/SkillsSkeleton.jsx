@@ -12,7 +12,7 @@ const SkillsSkeleton = () => {
         <SectionTitleSkeleton />
 
         {/* Technical Skills terminal panel skeleton */}
-        <div className="border-border-subtle rounded-card mx-auto w-full max-w-4xl overflow-hidden border">
+        <div className="border-border-subtle rounded-card w-full overflow-hidden border">
           <div className="border-border-subtle bg-surface-raised/50 flex items-center gap-2 border-b px-4 py-3">
             <span className="flex gap-1.5">
               <span className="bg-border-subtle h-2.5 w-2.5 rounded-full"></span>
@@ -39,8 +39,8 @@ const SkillsSkeleton = () => {
         </div>
 
         {/* Soft Skills strip skeleton */}
-        <div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center gap-3 sm:flex-row sm:items-start">
-          <span className="text-text-muted flex shrink-0 items-center gap-1.5 pt-0.5 text-xs tracking-wide uppercase">
+        <div className="mt-8 flex w-full flex-col items-center gap-3 sm:flex-row sm:items-start">
+          <span className="text-text-muted flex shrink-0 items-center gap-1.5 pt-0.5 text-sm">
             <HeartHandshake className="h-3.5 w-3.5" />
             Also brings
           </span>
@@ -48,7 +48,7 @@ const SkillsSkeleton = () => {
             {Array.from({ length: 5 }).map((_, index) => (
               <div
                 key={index}
-                className="bg-border-subtle h-6 w-20 animate-pulse rounded-full"
+                className="bg-border-subtle rounded-chip h-7 w-20 animate-pulse"
               ></div>
             ))}
           </div>

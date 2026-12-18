@@ -157,7 +157,7 @@ const AccountMenu = ({ user }) => {
             transition={{ duration: 0.15, ease: "easeOut" }}
             className="bg-surface border-border-subtle z-raised rounded-card absolute top-full right-0 mt-2 w-64 origin-top-right border p-1.5 shadow-lg"
           >
-            <div className="border-border-subtle mb-1.5 border-b px-3 pt-1.5 pb-2.5">
+            <div className="border-border-subtle -mx-1.5 mb-1.5 border-b px-4.5 pt-1.5 pb-2.5">
               <p className="text-text-primary truncate text-sm font-semibold">
                 {name}
               </p>

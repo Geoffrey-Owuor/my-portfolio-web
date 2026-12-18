@@ -340,8 +340,10 @@ const LanguagesCard = ({ languages }) => (
 
 // --- Recent repos -------------------------------------------------------
 
+// No card of its own: the repos are cards already, so a frame around them
+// would only nest one border inside another.
 const RecentReposCard = ({ repos }) => (
-  <div className={cardClass}>
+  <div>
     <h3 className="text-text-muted mb-4 font-mono text-xs font-semibold tracking-wide uppercase">
       Recently active
     </h3>
@@ -402,7 +404,6 @@ const GitHubWrapper = ({ data }) => {
   return (
     <div className="min-w-0">
       <SectionTitle
-        sectionId="activity"
         title="GitHub Activity"
         subtitle="Code in the open"
         alertMessage="A peek at what I've been working on"

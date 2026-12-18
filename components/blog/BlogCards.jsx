@@ -115,7 +115,6 @@ const BlogCards = ({ blogs }) => {
     return (
       <div className="container-page py-section">
         <PageHeader
-          path="blogs"
           title="Blog Space"
           subtitle="Thoughts and writing on software, security and emerging tech"
         />
@@ -132,7 +131,6 @@ const BlogCards = ({ blogs }) => {
     <>
       <div className="container-page py-section">
         <PageHeader
-          path="blogs"
           title="Blog Space"
           subtitle="Thoughts and writing on software, security and emerging tech"
         />

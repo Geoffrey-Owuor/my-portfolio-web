@@ -4,7 +4,7 @@ const SectionTitleSkeleton = () => (
   <div className="mb-8" aria-hidden="true">
     <div className="bg-border-subtle rounded-chip h-8 w-48 animate-pulse" />
     <div className="bg-border-subtle rounded-chip mt-2.5 h-4 w-40 animate-pulse" />
-    <div className="border-border-rule bleed-rails mt-5 h-px border-t" />
+    <div className="border-border-rule bleed-inner mt-section h-px border-t" />
   </div>
 );
 

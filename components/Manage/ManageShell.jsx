@@ -86,7 +86,6 @@ const ManageShell = ({ user, content }) => {
       <div className="relative">
         {/* The padding keeps the title clear of the account menu. */}
         <PageHeader
-          path="manage"
           title="Manage portfolio"
           subtitle="Everything visitors see, in one place"
           className="mb-0! pr-20"
@@ -97,7 +96,7 @@ const ManageShell = ({ user, content }) => {
       </div>
 
       {/* The tabs scroll on their own; the refresh control stays put. */}
-      <div className="rule-rails mb-8 flex items-center gap-3 py-3">
+      <div className="rule-full mb-8 flex items-center gap-3 py-3">
         <div
           role="tablist"
           aria-label="Content types"

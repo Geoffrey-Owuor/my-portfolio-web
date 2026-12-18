@@ -86,7 +86,7 @@ const BlogNav = ({ blogPost }) => {
       : null;
 
   const note = positionNote && (
-    <p className="text-text-muted mt-8 text-center font-mono text-xs">
+    <p className="text-text-muted text-center font-mono text-xs not-last:mb-8">
       {positionNote}
     </p>
   );
@@ -99,7 +99,7 @@ const BlogNav = ({ blogPost }) => {
       {note}
       <nav
         aria-label="Blog navigation"
-        className="mt-8 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
       >
         {hasPrevious && (
           <NeighbourCard

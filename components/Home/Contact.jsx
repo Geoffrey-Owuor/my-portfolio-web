@@ -4,7 +4,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Loader2, SendHorizonal } from "lucide-react";
 import { useToast } from "../Modules/Toaster";
+import SectionBand from "@/components/Layout/SectionBand";
 import SectionTitle from "../Wrappers/SectionTitle";
+import IconPattern from "../Modules/IconPattern";
 import { RevealItem } from "../Modules/ScrollReveal";
 import {
   CONTACT_INFO_MAX,
@@ -129,120 +131,131 @@ const Contact = () => {
 
   return (
     <>
-      <section id="contact" className="section-shell">
-        <div>
-          {/* Section Title */}
-          <SectionTitle
-            sectionId="contact"
-            title="Get in Touch"
-            subtitle="Don't be a stranger"
-          />
+      <section id="contact">
+        <div className="container-page pt-section">
+          <SectionBand />
+          <SectionTitle title="Get in Touch" subtitle="Don't be a stranger" />
+        </div>
 
-          {/* Header spans the shared measure; the form keeps a readable width */}
-          <form
-            onSubmit={handleSubmit}
-            noValidate
-            className="flex max-w-3xl flex-col gap-6"
-          >
-            {/* Honeypot: off-screen and out of the tab order, so only a bot
-                fills it in. Not display:none, which some bots skip. */}
-            <div
-              aria-hidden="true"
-              className="absolute -left-[10000px] h-px w-px overflow-hidden"
+        {/* The login page's icon pattern as a panel that fills the section
+            from the title's rule down to the footer's, between the rails.
+            -mt-8 cancels the title's bottom margin; -mb-8 runs through the
+            footer's top padding (its py-8) to its rule. The homepage clips
+            rather than hides horizontal overflow, so that overhang doesn't
+            make it a scroll container. */}
+        <div className="relative isolate -mt-8 -mb-8">
+          <IconPattern />
+          <div className="container-page py-section">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="mx-auto flex w-full max-w-xl flex-col gap-6"
             >
-              <label htmlFor="website">Website</label>
-              <input
-                type="text"
-                id="website"
-                name="website"
-                tabIndex={-1}
-                autoComplete="off"
-                value={formData.website}
-                onChange={handleChange}
-              />
-            </div>
-
-            {/* Email/Phone Input */}
-            <RevealItem className="flex flex-col">
-              <label
-                htmlFor="contactInfo"
-                className="text-text-muted mb-2 text-sm font-semibold"
+              {/* Honeypot: off-screen and out of the tab order, so only a bot
+                fills it in. Not display:none, which some bots skip. */}
+              <div
+                aria-hidden="true"
+                className="absolute -left-[10000px] h-px w-px overflow-hidden"
               >
-                Your Email or Mobile
-              </label>
-              <input
-                type="text"
-                id="contactInfo"
-                name="contactInfo"
-                value={formData.contactInfo}
-                onChange={handleChange}
-                disabled={sending}
-                required
-                maxLength={CONTACT_INFO_MAX}
-                autoComplete="email"
-                aria-invalid={errors.contactInfo ? "true" : undefined}
-                aria-describedby={
-                  errors.contactInfo ? "contactInfo-error" : undefined
-                }
-                placeholder="name@example.com or 07xx xxx xxx"
-                className={fieldClass(errors.contactInfo)}
-              />
-              <FieldError id="contactInfo-error" message={errors.contactInfo} />
-            </RevealItem>
+                <label htmlFor="website">Website</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={formData.website}
+                  onChange={handleChange}
+                />
+              </div>
 
-            {/* Message Textarea */}
-            <RevealItem index={1} step={0.08} className="flex flex-col">
-              <label
-                htmlFor="message"
-                className="text-text-muted mb-2 text-sm font-semibold"
-              >
-                Your Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                value={formData.message}
-                onChange={handleChange}
-                disabled={sending}
-                required
-                maxLength={CONTACT_MESSAGE_MAX}
-                aria-invalid={errors.message ? "true" : undefined}
-                aria-describedby={errors.message ? "message-error" : undefined}
-                placeholder="Hi Jeff, I'd like to talk about..."
-                className={fieldClass(errors.message)}
-              />
-              <FieldError id="message-error" message={errors.message} />
-            </RevealItem>
+              {/* Email/Phone Input */}
+              <RevealItem className="flex flex-col">
+                <label
+                  htmlFor="contactInfo"
+                  className="text-text-muted mb-2 text-sm font-semibold"
+                >
+                  Your Email or Mobile
+                </label>
+                <input
+                  type="text"
+                  id="contactInfo"
+                  name="contactInfo"
+                  value={formData.contactInfo}
+                  onChange={handleChange}
+                  disabled={sending}
+                  required
+                  maxLength={CONTACT_INFO_MAX}
+                  autoComplete="email"
+                  aria-invalid={errors.contactInfo ? "true" : undefined}
+                  aria-describedby={
+                    errors.contactInfo ? "contactInfo-error" : undefined
+                  }
+                  placeholder="name@example.com or 07xx xxx xxx"
+                  className={fieldClass(errors.contactInfo)}
+                />
+                <FieldError
+                  id="contactInfo-error"
+                  message={errors.contactInfo}
+                />
+              </RevealItem>
 
-            {/* Submit Button. The entrance sits on a wrapper: the
+              {/* Message Textarea */}
+              <RevealItem index={1} step={0.08} className="flex flex-col">
+                <label
+                  htmlFor="message"
+                  className="text-text-muted mb-2 text-sm font-semibold"
+                >
+                  Your Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={5}
+                  value={formData.message}
+                  onChange={handleChange}
+                  disabled={sending}
+                  required
+                  maxLength={CONTACT_MESSAGE_MAX}
+                  aria-invalid={errors.message ? "true" : undefined}
+                  aria-describedby={
+                    errors.message ? "message-error" : undefined
+                  }
+                  placeholder="Hi Jeff, I'd like to talk about..."
+                  className={fieldClass(errors.message)}
+                />
+                <FieldError id="message-error" message={errors.message} />
+              </RevealItem>
+
+              {/* Submit Button. The entrance sits on a wrapper: the
                   button's own motion props are its hover and tap states. */}
-            <RevealItem index={2} step={0.08} className="md:self-start">
-              <motion.button
-                variants={buttonVariants}
-                initial="rest"
-                whileHover="hover"
-                whileTap="tap"
-                type="submit"
-                disabled={sending}
-                className="bg-text-primary text-surface rounded-field flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-base font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto md:self-start"
-              >
-                {sending ? (
-                  <>
-                    <span>Sending...</span>
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                  </>
-                ) : (
-                  <>
-                    <span>Send Message</span>
-                    <motion.div variants={iconVariants}>
-                      <SendHorizonal className="h-5 w-5" />
-                    </motion.div>
-                  </>
-                )}
-              </motion.button>
-            </RevealItem>
-          </form>
+              <RevealItem index={2} step={0.08} className="sm:self-end">
+                <motion.button
+                  variants={buttonVariants}
+                  initial="rest"
+                  whileHover="hover"
+                  whileTap="tap"
+                  type="submit"
+                  disabled={sending}
+                  className="bg-text-primary text-surface rounded-field flex w-full cursor-pointer items-center justify-center gap-2 px-6 py-3 text-base font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                >
+                  {sending ? (
+                    <>
+                      <span>Sending...</span>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Send Message</span>
+                      <motion.div variants={iconVariants}>
+                        <SendHorizonal className="h-5 w-5" />
+                      </motion.div>
+                    </>
+                  )}
+                </motion.button>
+              </RevealItem>
+            </form>
+          </div>
         </div>
       </section>
     </>

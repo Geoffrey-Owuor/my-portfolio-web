@@ -10,7 +10,6 @@ const SkillsWrapper = ({ technicalSkills, softSkills }) => {
     <div className="min-w-0">
       {/* Section Title */}
       <SectionTitle
-        sectionId="skills"
         title="My Skills"
         subtitle="What I bring to the table"
         alertMessage="The things I reach for most"
