@@ -14,14 +14,7 @@ import { sections } from "./sections";
 import { GITHUB_URL, RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { AnimatePresence, motion } from "framer-motion";
 import { scrollToId } from "@/utils/motion";
 
 // Section links double as scroll-spy targets (see components/Home/sections.js).
@@ -75,33 +68,6 @@ const Tab = ({
     </Component>
   </li>
 );
-
-// Reading progress through the page, drawn along the header's bottom edge.
-const ScrollProgress = () => {
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothed = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 40,
-    mass: 0.3,
-  });
-  // Progress can land a hair above 1 (fractional scroll offsets, spring
-  // settling), which pushes the full-width bar past the viewport and adds a
-  // horizontal scrollbar — and that scrollbar changes the scroll range, so
-  // the bar shrinks, the scrollbar goes, and it loops. Keep it within 0–1.
-  const clamp = (v) => Math.min(Math.max(v, 0), 1);
-  const eased = useTransform(smoothed, clamp);
-  // Reduced motion: the bar follows the scroll position exactly, no spring.
-  const direct = useTransform(scrollYProgress, clamp);
-
-  return (
-    <motion.span
-      aria-hidden="true"
-      style={{ scaleX: prefersReducedMotion ? direct : eased }}
-      className="bg-accent pointer-events-none absolute right-0 bottom-0 left-0 h-px origin-left"
-    />
-  );
-};
 
 const NavBar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -286,10 +252,7 @@ const NavBar = () => {
         <span aria-hidden="true" className="page-rail page-rail-left" />
         <span aria-hidden="true" className="page-rail page-rail-right" />
 
-        <ScrollProgress />
-
-        {/* Nodes where the bar's bottom border crosses the rails, above the
-            progress line so it runs through them. */}
+        {/* Nodes where the bar's bottom border crosses the rails. */}
         <span aria-hidden="true" className="rail-span -bottom-px h-px" />
 
         <div className="container-page flex h-full items-center justify-between gap-3">
@@ -407,8 +370,6 @@ const NavBar = () => {
 
       {/* ── Mobile: the same sticky, blurred bar, without the tabs. ── */}
       <header className="border-border-rule bg-surface z-header sticky top-0 flex h-(--header-h) items-center justify-between border-b px-3 lg:hidden">
-        <ScrollProgress />
-
         {/* min-w-0 + truncate: a long section label ("05 Experience") used to
             push the icon cluster past the screen edge on narrow phones,
             widening the whole document. */}
