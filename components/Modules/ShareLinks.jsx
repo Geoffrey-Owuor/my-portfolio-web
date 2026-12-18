@@ -25,6 +25,9 @@ const ShareLinks = ({ url, title, className = "" }) => (
     aria-label="Share"
     className={`text-text-muted flex items-center gap-2 ${className}`}
   >
+    <span aria-hidden="true" className="mr-1 font-mono text-xs">
+      Share
+    </span>
     {Object.entries(shareIcons).map(([key, Icon]) => (
       <a
         key={key}

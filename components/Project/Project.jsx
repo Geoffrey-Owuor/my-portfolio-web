@@ -15,14 +15,15 @@ import MarkdownContent from "../blog/MarkdownContent";
 const PREVIEW_WIDTH = 1792;
 const PREVIEW_HEIGHT = 830;
 
-// A meta item in the header, so plain text like the post's date: the
-// prompt and the arrow mark it as the way out to the code.
+// A meta item in the header: a soft pill, without the border of the share
+// buttons, so it reads as part of the line; the prompt and the arrow mark it
+// as the way out to the code.
 const RepoLink = ({ project }) => (
   <a
     href={project.project_link}
     target="_blank"
     rel="noopener noreferrer"
-    className="text-text-primary hover:text-accent inline-flex items-center gap-1.5 font-mono text-sm font-medium transition-colors"
+    className="bg-surface-raised text-text-primary hover:text-accent focus-visible:outline-accent rounded-control inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-sm font-medium transition-colors"
   >
     <span className="text-accent" aria-hidden="true">
       $

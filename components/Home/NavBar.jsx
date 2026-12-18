@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/Icons/BrandIcons";
-import { Menu, X, ArrowUpRight, Search, ArrowLeft } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search, ChevronLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProgressLink, useProgressRouter } from "../Modules/RouteProgress";
 import ThemeToggleCompact from "../Theme/ThemeToggleCompact";
@@ -368,7 +368,7 @@ const NavBar = () => {
                   aria-label={backTarget.label}
                   className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ChevronLeft className="h-4 w-4" />
                 </ProgressLink>
               </Tooltip>
             )}
@@ -454,7 +454,7 @@ const NavBar = () => {
               aria-label={backTarget.label}
               className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5" />
             </ProgressLink>
           )}
           <button
