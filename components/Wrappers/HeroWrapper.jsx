@@ -23,8 +23,8 @@ const STACK = ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS"];
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
  * by a section rule: who (name, role, location and icon links, see
- * HeroLinks, with the photo behind a tab, see HeroPhoto: kept short so the
- * headline sits high), then what (the rotating
+ * HeroLinks, then my photo, see HeroPhoto: kept short so the headline
+ * sits high), then what (the rotating
  * headline, see HeroHeadline), a short bio and the editor card, and a
  * closing rule with the core stack. The section links live in the navbar.
  * Content-height on every screen — it never stretches to fill the viewport.
@@ -90,11 +90,8 @@ const HeroWrapper = ({ festivity }) => {
   return (
     <section id="home" className="container-page relative isolate">
       {/* Who: name, role and where I am, with the contact and profile links
-          beside them from sm, below them before. The photo tab hangs from
-          the navbar's border above them (drawn in the header's layer, see
-          HeroPhoto). */}
+          and then my photo beside them from sm, below them before. */}
       <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between md:py-8">
-        <HeroPhoto />
         <div className="motion-safe:animate-hero-slide min-w-0 [--hero-delay:60ms]">
           <p className="text-text-primary text-xl font-semibold sm:text-2xl">
             Geoffrey Owuor
@@ -104,7 +101,11 @@ const HeroWrapper = ({ festivity }) => {
             Kenya
           </p>
         </div>
-        <HeroLinks className="motion-safe:animate-hero-rise [--hero-delay:160ms]" />
+        <div className="motion-safe:animate-hero-rise flex items-center gap-3 [--hero-delay:160ms]">
+          <HeroLinks />
+          <span aria-hidden="true" className="bg-border-subtle h-6 w-px" />
+          <HeroPhoto />
+        </div>
       </div>
 
       {/* A page header's rule: to the window's edges, with nodes on the
