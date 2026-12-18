@@ -23,8 +23,8 @@ const Footer = () => {
       <div className="mx-auto flex flex-col items-center justify-between gap-6 md:flex-row">
         <div className="text-text-muted hover:text-text-primary font-mono text-sm font-medium transition-colors">
           <a href={`mailto:${EMAIL}`} className="hover:underline">
-            {/* The prompt is decoration: read as just "mail jeff". */}
-            <span aria-hidden="true">$ </span>mail jeff
+            {/* The prompt is decoration: read as just "mail-jeff". */}
+            <span aria-hidden="true">$ </span>mail-jeff
           </a>
         </div>
 

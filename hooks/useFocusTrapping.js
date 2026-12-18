@@ -70,7 +70,10 @@ export const useFocusTrapping = (modalRef, modalOpen, closeModal) => {
       clearTimeout(timer);
       document.removeEventListener("keydown", handleKeyDown);
       openTraps.splice(openTraps.indexOf(trap), 1);
-      previousFocus?.focus?.();
+      // preventScroll: a trap often closes because its own link started a
+      // smooth scroll (the mobile drawer's section links), and a plain
+      // focus() here cancels that scroll before it moves.
+      previousFocus?.focus?.({ preventScroll: true });
     };
   }, [modalOpen, modalRef]);
 };
