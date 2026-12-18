@@ -22,7 +22,7 @@ const Project = ({ projectInfo }) => {
 
   return (
     <section className="container-page py-8">
-      <div className="mx-auto max-w-4xl">
+      <div>
         {/* Breadcrumb + Back */}
         <div className={rise}>
           <p className="text-text-muted mb-3 font-mono text-xs">
@@ -88,7 +88,7 @@ const Project = ({ projectInfo }) => {
               width={PREVIEW_WIDTH}
               height={PREVIEW_HEIGHT}
               className="h-auto w-full object-cover"
-              sizes="(max-width: 896px) 100vw, 896px"
+              sizes="(max-width: 1280px) 100vw, 1168px"
               priority
             />
           </div>
