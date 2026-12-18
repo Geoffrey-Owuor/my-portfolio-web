@@ -15,12 +15,14 @@ import MarkdownContent from "../blog/MarkdownContent";
 const PREVIEW_WIDTH = 1792;
 const PREVIEW_HEIGHT = 830;
 
+// A meta item in the header, so plain text like the post's date: the
+// prompt and the arrow mark it as the way out to the code.
 const RepoLink = ({ project }) => (
   <a
     href={project.project_link}
     target="_blank"
     rel="noopener noreferrer"
-    className="border-border-subtle text-text-primary hover:border-accent hover:text-accent focus-visible:border-accent rounded-control inline-flex w-fit shrink-0 items-center gap-2 border px-4 py-2 font-mono text-sm font-medium transition-colors focus-visible:outline-none"
+    className="text-text-primary hover:text-accent inline-flex items-center gap-1.5 font-mono text-sm font-medium transition-colors"
   >
     <span className="text-accent" aria-hidden="true">
       $
@@ -48,18 +50,15 @@ const Project = ({ projectInfo }) => {
   return (
     <ArticleLayout
       title={project.project_name}
-      meta={
-        <>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <ProjectStack projectStack={project.project_stack} />
-            {project.project_link && <RepoLink project={project} />}
-          </div>
-          <ShareLinks
-            url={`${SITE_URL}/projects/${project.id}`}
-            title={project.project_name}
-            className="mt-6"
-          />
-        </>
+      meta={[
+        <ProjectStack key="stack" projectStack={project.project_stack} />,
+        project.project_link && <RepoLink key="repo" project={project} />,
+      ]}
+      actions={
+        <ShareLinks
+          url={`${SITE_URL}/projects/${project.id}`}
+          title={project.project_name}
+        />
       }
       aside={<TableOfContents headings={headings} />}
       // Neighbouring projects keep the reader inside the case studies

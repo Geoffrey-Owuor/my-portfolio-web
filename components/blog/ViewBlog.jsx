@@ -1,4 +1,4 @@
-import { Calendar, UserRound, Clock } from "lucide-react";
+import { Calendar, Clock } from "lucide-react";
 import { formatDate } from "@/utils/Helpers";
 import { extractHeadings } from "@/utils/blogHeadings";
 import { SITE_URL } from "@/utils/metadata";
@@ -28,44 +28,28 @@ const ViewBlog = ({ blogPost }) => {
   return (
     <ArticleLayout
       title={blogPost.blog_title}
-      meta={
-        <>
-          {/* The tagline reads as a standfirst under the title. */}
-          {blogPost.author_tagline && (
-            <p className="bg-accent/10 text-accent rounded-chip mb-6 w-fit px-3 py-1 font-mono text-xs text-nowrap">
-              {blogPost.author_tagline}
-            </p>
+      meta={[
+        blogPost.author_tagline && (
+          <span
+            key="tag"
+            className="bg-accent/10 text-accent rounded-chip px-2 py-0.5 font-mono text-xs text-nowrap"
+          >
+            {blogPost.author_tagline}
+          </span>
+        ),
+        <span key="date" className="flex items-center gap-1.5">
+          <Calendar className="h-4 w-4" aria-hidden="true" />
+          {publishedOn}
+          {updatedOn && (
+            <span className="text-text-muted/80">(updated {updatedOn})</span>
           )}
-
-          <div className="text-text-muted flex flex-wrap items-center gap-4 text-sm sm:gap-6 sm:text-base">
-            <div className="flex items-center gap-2">
-              <UserRound className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span className="font-medium">{blogPost.blog_author}</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>{publishedOn}</span>
-              {updatedOn && (
-                <span className="text-text-muted/80">
-                  (updated {updatedOn})
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Clock className="h-4 w-4 sm:h-5 sm:w-5" />
-              <span>{blogPost.read_time}</span>
-            </div>
-          </div>
-
-          <ShareLinks
-            url={shareUrl}
-            title={blogPost.blog_title}
-            className="mt-6"
-          />
-        </>
-      }
+        </span>,
+        <span key="read" className="flex items-center gap-1.5">
+          <Clock className="h-4 w-4" aria-hidden="true" />
+          {blogPost.read_time}
+        </span>,
+      ]}
+      actions={<ShareLinks url={shareUrl} title={blogPost.blog_title} />}
       aside={<TableOfContents headings={headings} />}
       // Neighbouring blogs keep the reader moving between posts and name
       // where each link lands before they commit to it.
