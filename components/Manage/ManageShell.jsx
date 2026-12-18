@@ -97,7 +97,7 @@ const ManageShell = ({ user, content }) => {
       </div>
 
       {/* The tabs scroll on their own; the refresh control stays put. */}
-      <div className="rule-rails mb-8 flex items-center gap-3 py-3">
+      <div className="rule-full mb-8 flex items-center gap-3 py-3">
         <div
           role="tablist"
           aria-label="Content types"

@@ -40,7 +40,7 @@ const ManageLoading = () => {
 
       <div aria-hidden="true">
         {/* Tabs + Refresh site */}
-        <div className="rule-rails mb-8 flex items-center gap-3 py-3">
+        <div className="rule-full mb-8 flex items-center gap-3 py-3">
           <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
             {TAB_WIDTHS.map((width, index) => (
               <div

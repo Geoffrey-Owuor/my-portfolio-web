@@ -4,7 +4,7 @@
 // SectionTitle, without its scroll-linked motion so it can render on the
 // server.
 const PageHeader = ({ path, title, subtitle, className = "" }) => (
-  <header className={`rule-rails mb-8 pb-6 ${className}`}>
+  <header className={`rule-full pb-section mb-8 ${className}`}>
     <p className="text-accent font-mono text-xs">~/{path}</p>
     <h1 className="text-text-primary text-h1 mt-2 font-semibold">{title}</h1>
     {subtitle && <p className="text-text-muted mt-2 text-base">{subtitle}</p>}
@@ -20,7 +20,7 @@ const pulse =
   "bg-border-subtle animate-pulse text-transparent box-decoration-clone";
 
 export const PageHeaderSkeleton = ({ title, subtitle, className = "" }) => (
-  <div className={`rule-rails mb-8 pb-6 ${className}`} aria-hidden="true">
+  <div className={`rule-full pb-section mb-8 ${className}`} aria-hidden="true">
     <div className="flex h-4 items-center">
       <div className="bg-border-subtle rounded-chip h-3 w-16 animate-pulse" />
     </div>

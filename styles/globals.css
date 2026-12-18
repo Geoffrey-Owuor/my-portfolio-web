@@ -666,54 +666,10 @@ html:not([data-theme="dark"]) .theme-inverse {
   --rail-node-dy: var(--rail-node-g);
 }
 
-/* Hairlines that run to the rails' outer borders, with a node on each rail
-   border they cross: from lg up they reach `--rail-inset` past the content
-   on both sides; below lg (no rails) they stay at content width, plain.
-     bleed-rails : for a line element itself (an `h-px border-t` div).
-     rule-rails  : for a block whose bottom border is the line. From lg up a
-                   border-image outset carries the border past the block's
-                   sides, so the block's own padding and text stay put.
-   Draw the line as a border (`h-px border-t`), not a background: a border's
+/* Draw a line as a border (`h-px border-t`), not a background: a border's
    width snaps to whole device pixels and a 1px background doesn't, so at
    fractional scaling a background line comes out 1 or 2 pixels thick
    depending on where it lands. */
-@utility bleed-rails {
-  @media (width >= 64rem) {
-    position: relative;
-    margin-inline: calc(var(--rail-inset) * -1);
-    &::before {
-      @apply rail-node rail-node-left;
-      top: var(--rail-node-off);
-    }
-    &::after {
-      @apply rail-node rail-node-right;
-      top: var(--rail-node-off);
-    }
-  }
-}
-
-@utility rule-rails {
-  position: relative;
-  border-bottom: 1px solid var(--color-border-rule);
-  @media (width >= 64rem) {
-    border-image: linear-gradient(var(--color-border-rule) 0 0) 0 0 1 0 / 0 0 1
-      0 / 0 var(--rail-inset);
-    &::before,
-    &::after {
-      @apply rail-node;
-      bottom: calc(var(--rail-node-off) - var(--hairline));
-      z-index: 1;
-    }
-    &::before {
-      @apply rail-node-left;
-      left: calc(var(--rail-inset) * -1 + var(--rail-node-off));
-    }
-    &::after {
-      @apply rail-node-right;
-      right: calc(var(--rail-inset) * -1 + var(--rail-node-off));
-    }
-  }
-}
 
 /* Hairlines that run to the window's edges, like the navbar's bottom border,
    with a node on each rail border they cross from lg up. The element stays
@@ -743,8 +699,8 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-/* `bleed-full` for a block whose bottom border is the line (a page header),
-   so the block's own padding and text stay put. */
+/* `bleed-full` for a block whose bottom border is the line (page headers,
+   the /manage tab bar), so the block's own padding and text stay put. */
 @utility rule-full {
   position: relative;
   border-bottom: 1px solid var(--color-border-rule);
