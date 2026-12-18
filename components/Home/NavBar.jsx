@@ -293,12 +293,13 @@ const NavBar = () => {
                 </Tab>
               ))}
 
-              {/* Blogs and Résumé need the room from xl up; below it they're
-                  in the command palette. */}
+              {/* Blogs and Résumé fit from custom-content (1200px) up, in
+                  every font and with the back button; below it they're in
+                  the command palette. */}
 
               <Tab
                 as={ProgressLink}
-                className="hidden xl:block"
+                className="custom-content:block hidden"
                 isActive={activeKey === "blogs"}
                 href="/blogs"
                 onClick={(e) => {
@@ -310,7 +311,7 @@ const NavBar = () => {
 
               <Tab
                 as={ProgressLink}
-                className="hidden xl:block"
+                className="custom-content:block hidden"
                 isActive={activeKey === "resume"}
                 href={RESUME_URL}
                 onClick={(e) => {
@@ -361,8 +362,8 @@ const NavBar = () => {
               className="bg-text-primary text-surface rounded-control flex items-center gap-2 px-3 py-2 text-sm transition-opacity hover:opacity-90"
             >
               <GitHubIcon className="h-4 w-4 shrink-0" />
-              {/* The tabs need the room between lg and xl. */}
-              <span className="hidden xl:inline">GitHub</span>
+              {/* Shown with Blogs and Résumé; below that the tabs need the room. */}
+              <span className="custom-content:inline hidden">GitHub</span>
             </a>
           </div>
         </div>
