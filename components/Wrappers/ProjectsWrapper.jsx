@@ -11,6 +11,7 @@ import EmptyState from "../Modules/EmptyState";
 import { RevealItem } from "../Modules/ScrollReveal";
 
 const ROW = 3;
+const COUNT_LABEL = ["project", "projects"];
 
 const ProjectsWrapper = ({ projects }) => {
   // Shown a row of three at a time.
@@ -111,6 +112,9 @@ const ProjectsWrapper = ({ projects }) => {
           canShowLess={canShowLess}
           handleShowLess={handleShowLess}
           handleShowMore={handleShowMore}
+          shown={visibleCount}
+          total={projects?.length}
+          label={COUNT_LABEL}
         />
 
         {!projects?.length && (

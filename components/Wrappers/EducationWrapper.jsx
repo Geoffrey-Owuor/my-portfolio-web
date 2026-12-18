@@ -21,6 +21,7 @@ const EducationWrapper = ({ educationData }) => (
       alertMessage: "Always learning, always figuring things out",
       alertIcon: School,
     }}
+    label={["entry", "entries"]}
     empty={{
       command: "cat education.md",
       emptyMessage: "No education entries yet.",
