@@ -21,6 +21,7 @@ const ExperienceWrapper = ({ experiences }) => (
       alertMessage: "Every role taught me something new",
       alertIcon: BriefcaseBusiness,
     }}
+    label={["role", "roles"]}
     empty={{
       command: "cat experience.md",
       emptyMessage: "No experience entries yet.",

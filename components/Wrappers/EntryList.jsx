@@ -14,7 +14,8 @@ import { RevealItem } from "../Modules/ScrollReveal";
  * `entries` is null when the read failed, so the empty state can say so.
  * Each entry is `{ id, timeline, title, place, description }`. `title` is
  * the SectionTitle props and `empty` the EmptyState's `command` and
- * `emptyMessage`.
+ * `emptyMessage`. `label` is the [singular, plural] noun for an entry, which
+ * the "Showing x of y" count beside the buttons is read with.
  *
  * Show more's card rises in (RevealItem); Show less's fades out and the
  * list closes up (useCollapseOut). An entry's key changes as it is shown or
@@ -22,7 +23,7 @@ import { RevealItem } from "../Modules/ScrollReveal";
  * again rather than snapping into place.
  */
 
-const EntryList = ({ entries, title, empty }) => {
+const EntryList = ({ entries, title, empty, label }) => {
   // Every entry is in the HTML; the ones past visibleCount are only hidden.
   const [visibleCount, setVisibleCount] = useState(1);
   const canShowMore = visibleCount < (entries?.length ?? 0);
@@ -97,6 +98,9 @@ const EntryList = ({ entries, title, empty }) => {
         canShowMore={canShowMore}
         handleShowMore={handleShowMore}
         handleShowLess={handleShowLess}
+        shown={visibleCount}
+        total={entries?.length}
+        label={label}
       />
     </div>
   );
