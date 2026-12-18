@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/Icons/BrandIcons";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { Menu, X, ArrowUpRight, Search, ArrowLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProgressLink, useProgressRouter } from "../Modules/RouteProgress";
 import ThemeToggleCompact from "../Theme/ThemeToggleCompact";
@@ -13,6 +13,7 @@ import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
 import { GITHUB_URL, RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
+import Tooltip from "../Modules/Tooltip";
 import {
   AnimatePresence,
   motion,
@@ -24,6 +25,20 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { scrollToId } from "@/utils/motion";
 
 // Section links double as scroll-spy targets (see components/Home/sections.js).
+// Where the navbar's back button leads from each page: the page above it,
+// not the browser's history, so it also works for someone who arrived from a
+// shared link. None on the homepage.
+const getBackTarget = (pathname) => {
+  if (pathname === "/") return null;
+  if (pathname.startsWith("/projects/")) {
+    return { href: "/#projects", label: "Back to projects" };
+  }
+  if (pathname.startsWith("/blog/")) {
+    return { href: "/blogs", label: "Back to blogs" };
+  }
+  return { href: "/", label: "Back home" };
+};
+
 // `blogs` is a route, not a section, so it is matched against the pathname
 // instead.
 const navLinks = sections.filter((section) => section.nav !== false);
@@ -103,6 +118,7 @@ const NavBar = () => {
 
   // derived state to check if we are in the homepage
   const isInHome = pathname === "/";
+  const backTarget = getBackTarget(pathname);
 
   // On /blogs the pill parks on the Blogs tab; anywhere else off-home nothing
   // is active until the user navigates back to a section.
@@ -345,18 +361,28 @@ const NavBar = () => {
 
           {/* Right cluster */}
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsPaletteOpen(true)}
-              aria-label="Open command palette"
-              aria-haspopup="dialog"
-              className="border-border-subtle text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 cursor-pointer items-center gap-2 border px-2.5 text-sm transition-colors"
-            >
-              <Search className="h-4 w-4" />
-              <kbd className="hidden font-mono text-xs xl:inline">
-                {shortcutLabel}
-              </kbd>
-            </button>
+            {backTarget && (
+              <Tooltip label={backTarget.label}>
+                <ProgressLink
+                  href={backTarget.href}
+                  aria-label={backTarget.label}
+                  className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </ProgressLink>
+              </Tooltip>
+            )}
+            <Tooltip label="Search" shortcut={shortcutLabel}>
+              <button
+                type="button"
+                onClick={() => setIsPaletteOpen(true)}
+                aria-label="Open command palette"
+                aria-haspopup="dialog"
+                className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 cursor-pointer items-center justify-center transition-colors"
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </Tooltip>
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <FontSwitcher />
             </div>
@@ -422,6 +448,15 @@ const NavBar = () => {
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {backTarget && (
+            <ProgressLink
+              href={backTarget.href}
+              aria-label={backTarget.label}
+              className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </ProgressLink>
+          )}
           <button
             type="button"
             onClick={() => setIsPaletteOpen(true)}

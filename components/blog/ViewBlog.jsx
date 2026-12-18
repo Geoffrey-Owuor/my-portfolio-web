@@ -27,8 +27,6 @@ const ViewBlog = ({ blogPost }) => {
 
   return (
     <ArticleLayout
-      backHref="/blogs"
-      backLabel="back to blogs"
       title={blogPost.blog_title}
       meta={
         <>

@@ -47,8 +47,6 @@ const Project = ({ projectInfo }) => {
 
   return (
     <ArticleLayout
-      backHref="/#projects"
-      backLabel="back to projects"
       title={project.project_name}
       meta={
         <>
