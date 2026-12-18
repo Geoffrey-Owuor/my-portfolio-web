@@ -1,12 +1,10 @@
-// Header for a standalone route page (/blogs, /manage, 404 …): the
-// page's `~/path`, an h1 on the shared `text-h1` step, an optional one-line
-// subtitle, and a hairline — the route-level counterpart of the homepage's
-// SectionTitle, without its scroll-linked motion so it can render on the
-// server.
-const PageHeader = ({ path, title, subtitle, className = "" }) => (
+// Header for a standalone route page (/blogs, /manage, 404 …): an h1 on
+// the shared `text-h1` step, an optional one-line subtitle, and a hairline,
+// the route-level counterpart of the homepage's SectionTitle, without its
+// scroll-linked motion so it can render on the server.
+const PageHeader = ({ title, subtitle, className = "" }) => (
   <header className={`rule-full pb-section mb-8 ${className}`}>
-    <p className="text-accent font-mono text-xs">~/{path}</p>
-    <h1 className="text-text-primary text-h1 mt-2 font-semibold">{title}</h1>
+    <h1 className="text-text-primary text-h1 font-semibold">{title}</h1>
     {subtitle && <p className="text-text-muted mt-2 text-base">{subtitle}</p>}
   </header>
 );
@@ -21,15 +19,12 @@ const pulse =
 
 export const PageHeaderSkeleton = ({ title, subtitle, className = "" }) => (
   <div className={`rule-full pb-section mb-8 ${className}`} aria-hidden="true">
-    <div className="flex h-4 items-center">
-      <div className="bg-border-subtle rounded-chip h-3 w-16 animate-pulse" />
-    </div>
     {title ? (
-      <p className="text-h1 mt-2 font-semibold">
+      <p className="text-h1 font-semibold">
         <span className={`${pulse} rounded-control`}>{title}</span>
       </p>
     ) : (
-      <div className="text-h1 mt-2 flex h-[1.2em] items-center">
+      <div className="text-h1 flex h-[1.2em] items-center">
         <div className="bg-border-subtle rounded-control h-[0.8em] w-56 animate-pulse" />
       </div>
     )}

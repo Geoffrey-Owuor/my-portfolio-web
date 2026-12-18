@@ -8,7 +8,7 @@ const rise = "motion-safe:animate-hero-rise";
 /**
  * The shared frame of a blog post and a project page, three areas between
  * full-width rules:
- *   - the header: `~/path`, a back link, the title and its `meta`, centred
+ *   - the header: a back link, the title and its `meta`, centred
  *     between the navbar's border and its own rule;
  *   - the body: the article at the reading width (about 72 characters a
  *     line), with the `aside` (the table of contents) beside it from lg up,
@@ -17,7 +17,6 @@ const rise = "motion-safe:animate-hero-rise";
  *     footer's (whose own py-8 puts its rule 2rem down).
  */
 const ArticleLayout = ({
-  path,
   backHref,
   backLabel,
   title,
@@ -29,10 +28,9 @@ const ArticleLayout = ({
   <div className="container-page">
     <header className="rule-full py-section">
       <div className={rise}>
-        <p className="text-text-muted truncate font-mono text-xs">~/{path}</p>
         <ProgressLink
           href={backHref}
-          className="group text-text-muted hover:text-text-primary mt-3 inline-flex items-center gap-1.5 font-mono text-sm transition-colors duration-150"
+          className="group text-text-muted hover:text-text-primary inline-flex items-center gap-1.5 font-mono text-sm transition-colors duration-150"
         >
           <ArrowLeft
             className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-1"

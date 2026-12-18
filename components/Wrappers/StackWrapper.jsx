@@ -14,7 +14,6 @@ const StackWrapper = ({ toolNames, toolIcons }) => {
     <div className="min-w-0">
       {/* Section Title  */}
       <SectionTitle
-        sectionId="stack"
         title="My Tech Stack"
         subtitle="Tools & tech I work with"
         alertMessage="Libraries and tools I use day to day"

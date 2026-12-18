@@ -47,7 +47,6 @@ const ProjectsWrapper = ({ projects }) => {
       <div className="min-w-0">
         {/* Section Title */}
         <SectionTitle
-          sectionId="projects"
           title="My Projects"
           subtitle="Things I've built"
           alertMessage="Open any card for the full story"

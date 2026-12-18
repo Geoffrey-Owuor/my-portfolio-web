@@ -27,7 +27,6 @@ const ViewBlog = ({ blogPost }) => {
 
   return (
     <ArticleLayout
-      path={`blog/${blogPost.slug}`}
       backHref="/blogs"
       backLabel="back to blogs"
       title={blogPost.blog_title}

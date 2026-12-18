@@ -134,11 +134,7 @@ const Contact = () => {
       <section id="contact">
         <div className="container-page pt-section">
           <SectionBand />
-          <SectionTitle
-            sectionId="contact"
-            title="Get in Touch"
-            subtitle="Don't be a stranger"
-          />
+          <SectionTitle title="Get in Touch" subtitle="Don't be a stranger" />
         </div>
 
         {/* The login page's icon pattern as a panel that fills the section

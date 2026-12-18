@@ -86,7 +86,6 @@ const ManageShell = ({ user, content }) => {
       <div className="relative">
         {/* The padding keeps the title clear of the account menu. */}
         <PageHeader
-          path="manage"
           title="Manage portfolio"
           subtitle="Everything visitors see, in one place"
           className="mb-0! pr-20"

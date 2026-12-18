@@ -44,7 +44,6 @@ const ResumePage = async () => {
   return (
     <div className="container-page py-section">
       <PageHeader
-        path="resume"
         title="Résumé"
         subtitle={
           resume

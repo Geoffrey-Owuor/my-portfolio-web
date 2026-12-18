@@ -404,7 +404,6 @@ const GitHubWrapper = ({ data }) => {
   return (
     <div className="min-w-0">
       <SectionTitle
-        sectionId="activity"
         title="GitHub Activity"
         subtitle="Code in the open"
         alertMessage="A peek at what I've been working on"

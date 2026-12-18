@@ -16,7 +16,6 @@ const EducationWrapper = ({ educationData }) => (
       })) ?? null
     }
     title={{
-      sectionId: "education",
       title: "My Education",
       subtitle: "How I got here",
       alertMessage: "Always learning, always figuring things out",

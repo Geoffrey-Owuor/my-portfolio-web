@@ -47,7 +47,6 @@ const Project = ({ projectInfo }) => {
 
   return (
     <ArticleLayout
-      path={`projects/${project.id}`}
       backHref="/#projects"
       backLabel="back to projects"
       title={project.project_name}

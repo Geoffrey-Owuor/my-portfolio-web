@@ -14,7 +14,6 @@ const WritingWrapper = ({ posts }) => {
   return (
     <div className="min-w-0">
       <SectionTitle
-        sectionId="writing"
         title="Latest Writing"
         subtitle="Notes from building things"
         alertMessage="Fresh from the blog"

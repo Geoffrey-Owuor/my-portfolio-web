@@ -10,11 +10,10 @@ const APPEAR_DELAY_MS = 900;
 const VISIBLE_MS = 4500;
 
 /**
- * Editorial section header: title, a one-line subtitle, the section's
- * `~/path`, and a hairline rule beneath.
+ * Editorial section header: title, a one-line subtitle, an optional timed
+ * note, and a hairline rule beneath.
  */
 const SectionTitle = ({
-  sectionId,
   title,
   subtitle,
   alertMessage,
@@ -69,15 +68,14 @@ const SectionTitle = ({
 
         <div className="mt-1.5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           {subtitle && <p className="text-text-muted text-base">{subtitle}</p>}
-          {/* The note borrows the ~/path slot: the path cross-fades into
-              it and back once it retires, so the note needs no space of its
-              own and never overlaps the section body. Fixed height, so the
-              swap can't shift the layout. The note is hidden from assistive
-              tech: it's a transient flourish, and a timed live region would
-              only interrupt. */}
+          {/* The note's slot, right of the subtitle: the note fades in and
+              out of it, so it needs no space of its own and never overlaps
+              the section body. Fixed height, so it can't shift the layout.
+              The note is hidden from assistive tech: it's a transient
+              flourish, and a timed live region would only interrupt. */}
           <div className="flex h-5 min-w-0 items-center sm:justify-end">
-            <AnimatePresence mode="wait" initial={false}>
-              {showAlert ? (
+            <AnimatePresence initial={false}>
+              {showAlert && (
                 <motion.span
                   key="note"
                   aria-hidden="true"
@@ -89,17 +87,6 @@ const SectionTitle = ({
                 >
                   <AlertIcon className="text-accent h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">{alertMessage}</span>
-                </motion.span>
-              ) : (
-                <motion.span
-                  key="path"
-                  initial={entering}
-                  animate={visible}
-                  exit={leaving}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="text-text-muted/80 font-mono text-xs"
-                >
-                  ~/{sectionId}
                 </motion.span>
               )}
             </AnimatePresence>
