@@ -3,7 +3,7 @@ import WritingWrapper from "../Wrappers/WritingWrapper";
 import { stripMarkdown } from "@/utils/Helpers";
 import SectionBand from "@/components/Layout/SectionBand";
 
-const LATEST_COUNT = 3;
+const LATEST_COUNT = 5;
 
 const Writing = async () => {
   const blogs = await BlogsData(); // newest first; null if the read failed

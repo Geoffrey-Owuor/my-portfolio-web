@@ -63,7 +63,7 @@ CREATE TABLE blogs (
   const blogs = await BlogsData(); // cached by tag
 
   // Only a short excerpt crosses to the client
-  const posts = blogs?.slice(0, 3).map((blog) => ({
+  const posts = blogs?.slice(0, 5).map((blog) => ({
     id: blog.id,
     title: blog.blog_title,
     excerpt: stripMarkdown(blog.content_head, 180),
