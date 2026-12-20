@@ -64,15 +64,14 @@ const HeroPhoto = () => {
       <AnimatePresence>
         {open && (
           <ClientPortal>
-            {/* Opens near the top, like the command palette, rather than
-                centred on tall screens. */}
+            {/* Centred in the viewport. The photo is capped at 60svh, so its
+                halo (140% of it) still fits a short landscape screen. */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ paddingTop: "calc(var(--header-h) + 1.5rem)" }}
-              className="z-modal fixed inset-0 flex touch-none items-start justify-center bg-black/60 px-6 dark:bg-black/70"
+              className="z-modal fixed inset-0 flex touch-none items-center justify-center bg-black/60 px-6 dark:bg-black/70"
               {...backdrop}
             >
               <motion.div
@@ -84,9 +83,7 @@ const HeroPhoto = () => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 8 }}
                 transition={{ type: "spring", stiffness: 300, damping: 28 }}
-                // The halo's globe overhangs the photo by about 15% of its
-                // size (2.5rem, 3rem from sm): kept clear of the navbar.
-                className="relative mt-10 sm:mt-12"
+                className="relative"
               >
                 <SphereBg
                   className="pointer-events-none absolute -inset-[20%] h-[140%] w-[140%]"
