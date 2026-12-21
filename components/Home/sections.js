@@ -4,7 +4,6 @@
 // section out of the navbar tabs (it's still in the palette).
 export const sections = [
   { id: "skills", label: "Skills" },
-  { id: "stack", label: "Stack" },
   { id: "projects", label: "Projects" },
   { id: "activity", label: "Activity" },
   { id: "experience", label: "Experience" },
