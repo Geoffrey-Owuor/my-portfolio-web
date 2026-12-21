@@ -480,13 +480,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-@keyframes hero-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-}
-
 /* The headline is uncovered from the top down, so its lines arrive in
    reading order however they wrap. The negative end inset keeps descenders
    unclipped. */
@@ -540,11 +533,6 @@ html:not([data-theme="dark"]) .theme-inverse {
 
 @utility animate-hero-rise {
   animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1)
-    var(--hero-delay, 0ms) backwards;
-}
-
-@utility animate-hero-slide {
-  animation: hero-slide 0.6s cubic-bezier(0.22, 1, 0.36, 1)
     var(--hero-delay, 0ms) backwards;
 }
 
