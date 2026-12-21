@@ -17,7 +17,6 @@ const TABS = [
   { id: "experience", label: "Experience" },
   { id: "education", label: "Education" },
   { id: "skills", label: "Skills" },
-  { id: "stack", label: "Stack" },
   { id: "blogs", label: "Blogs" },
   { id: "resume", label: "Résumé" },
   { id: "inbox", label: "Inbox" },
@@ -46,7 +45,9 @@ const ManageShell = ({ user, content }) => {
     };
   }, []);
 
-  const requested = searchParams.get("tab");
+  // The Stack tab merged into Skills; old links still land there.
+  const requested =
+    searchParams.get("tab") === "stack" ? "skills" : searchParams.get("tab");
   const activeTab = TABS.some((tab) => tab.id === requested)
     ? requested
     : TABS[0].id;
@@ -161,23 +162,18 @@ const ManageShell = ({ user, content }) => {
         {activeTab === "skills" && (
           <div className="space-y-10">
             <ResourceList
-              resource="technical-skills"
-              rows={content["technical-skills"]}
-              heading="Technical skills"
+              resource="skills"
+              rows={content.skills}
+              heading="Skills"
+              note="Grouped as on the homepage. A skill with a logo gets its own row; the rest are listed after the rows."
             />
             <ResourceList
               resource="soft-skills"
               rows={content["soft-skills"]}
-              heading="Soft skills"
+              heading="How I work"
+              note="Short phrases, shown on one line under the skills."
             />
           </div>
-        )}
-        {activeTab === "stack" && (
-          <ResourceList
-            resource="tools"
-            rows={content.tools}
-            note="Shown alphabetically in the “Also using” list."
-          />
         )}
         {activeTab === "blogs" && (
           <BlogsTab rows={content.blogs} author={user.name} />

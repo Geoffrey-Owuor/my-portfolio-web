@@ -7,7 +7,6 @@ export const SITE_CACHES = [
   { id: "experience", label: "Experience", tags: ["experiences"] },
   { id: "education", label: "Education", tags: ["education"] },
   { id: "skills", label: "Skills", tags: ["skills"] },
-  { id: "stack", label: "Stack", tags: ["toolNames"] },
   { id: "blogs", label: "Blogs", tags: ["BlogsData"] },
   { id: "resume", label: "Résumé", tags: ["resume"] },
   { id: "github", label: "GitHub activity", tags: ["GitHubData"] },
