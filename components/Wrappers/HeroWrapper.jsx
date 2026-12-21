@@ -22,9 +22,9 @@ const STACK = ["Next.js", "React", "Node.js", "PostgreSQL", "Tailwind CSS"];
 
 /**
  * Editorial, text-led intro in the shared page measure, in two bands split
- * by a section rule: who (name, role, location and icon links, see
- * HeroLinks, then my photo, see HeroPhoto: kept short so the headline
- * sits high), then what (the rotating
+ * by a section rule: who (one centred line with name, role and location,
+ * over the icon links, see HeroLinks, and my photo, see HeroPhoto: kept
+ * short so the headline sits high), then what (the rotating
  * headline, see HeroHeadline), a short bio and the editor card, and a
  * closing rule with the core stack. The section links live in the navbar.
  * Content-height on every screen — it never stretches to fill the viewport.
@@ -89,18 +89,21 @@ const HeroWrapper = ({ festivity }) => {
 
   return (
     <section id="home" className="container-page relative isolate">
-      {/* Who: name, role and where I am, with the contact and profile links
-          and then my photo beside them from sm, below them before. */}
-      <div className="flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between md:py-8">
-        <div className="motion-safe:animate-hero-slide min-w-0 [--hero-delay:60ms]">
-          <p className="text-text-primary text-xl font-semibold sm:text-2xl">
+      {/* Who, centred: name, role and where I am on one mono line (the name
+          on a line of its own on phones), then the contact and profile
+          links and my photo. */}
+      <div className="flex flex-col items-center gap-3 py-6 text-center">
+        <p className="text-text-muted motion-safe:animate-hero-rise font-mono text-xs text-balance [--hero-delay:60ms] sm:text-sm">
+          <span className="text-text-primary block whitespace-nowrap sm:inline">
             Geoffrey Owuor
-          </p>
-          <p className="text-text-muted mt-0.5 text-sm sm:text-base">
-            Full-stack developer <span aria-hidden="true">·</span> Nairobi,
-            Kenya
-          </p>
-        </div>
+          </span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            {" · "}
+          </span>
+          <span className="whitespace-nowrap">Full-stack developer</span>
+          <span aria-hidden="true"> · </span>
+          <span className="whitespace-nowrap">Nairobi, Kenya</span>
+        </p>
         <div className="motion-safe:animate-hero-rise flex items-center gap-3 [--hero-delay:160ms]">
           <HeroLinks />
           <span aria-hidden="true" className="bg-border-subtle h-6 w-px" />

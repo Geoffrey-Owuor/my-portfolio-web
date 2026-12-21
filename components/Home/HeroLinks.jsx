@@ -69,10 +69,7 @@ const HeroLinks = ({ className = "" }) => {
   ];
 
   return (
-    <ul
-      aria-label="Contact and profiles"
-      className={`-mx-2 flex gap-1 ${className}`}
-    >
+    <ul aria-label="Contact and profiles" className={`flex gap-1 ${className}`}>
       {items.map(({ label, icon, onClick, href, external }) => (
         <li key={label} className="flex">
           <Tooltip label={label}>
