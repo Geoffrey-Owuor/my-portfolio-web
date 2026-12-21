@@ -135,13 +135,6 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
 
-  /* Syntax colours for the hero's editor card (components/Home/HeroEditor). */
-  --color-code-keyword: var(--code-keyword);
-  --color-code-string: var(--code-string);
-  --color-code-function: var(--code-function);
-  --color-code-number: var(--code-number);
-  --color-code-comment: var(--code-comment);
-
   /* The hero mascot (components/Home/HeroBot): a dark screen in both themes,
      so its glowing eyes read the same either way. */
   --color-bot-screen: var(--bot-screen);
@@ -430,37 +423,6 @@ html:not([data-theme="dark"]) .theme-inverse {
 
 @utility animate-toast-countdown {
   animation: toast-countdown linear forwards;
-}
-
-/* Hero editor card (components/Home/HeroEditor.jsx): the active tab's bar is
-   also its timer (animationend advances the tab), and each file fades in.
-   The first bar waits out the entrance (--hero-delay), empty meanwhile. */
-@keyframes hero-tab {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@utility animate-hero-tab {
-  animation: hero-tab 5s linear var(--hero-delay, 0ms) both;
-}
-
-@keyframes hero-code {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@utility animate-hero-code {
-  animation: hero-code 0.35s ease-out;
 }
 
 /* Hero entrance (components/Wrappers/HeroWrapper.jsx). CSS rather than JS so it starts
@@ -817,11 +779,6 @@ html:not([data-theme="dark"]) .theme-inverse {
       color, background-color, border-color, outline-color,
       text-decoration-color, fill, stroke, opacity, box-shadow;
   }
-
-  /* The hero editor's file swap: the fade without the 4px rise. */
-  .animate-hero-code {
-    animation-name: hero-fade;
-  }
 }
 
 @layer base {
@@ -909,7 +866,7 @@ html {
    Blocks sit on --surface-raised (not the plugin's fixed near-black) because
    the --code-* tokens are contrast-checked against it in both themes.
    Token classes come from rehype-highlight (utils/rehypeHighlight.js) and
-   reuse the hero editor's palette. Unlayered for the same reason as above. */
+   use the same --code-* palette. Unlayered for the same reason as above. */
 .prose :where(pre):not(:where([class~="not-prose"] *)) {
   background-color: var(--surface-raised);
   color: var(--text-primary);
