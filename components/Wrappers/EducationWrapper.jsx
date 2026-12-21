@@ -1,5 +1,4 @@
 "use client";
-import { School } from "lucide-react";
 import EntryList from "./EntryList";
 
 // Client-side so it can hand EntryList its icon (components can't cross
@@ -19,7 +18,6 @@ const EducationWrapper = ({ educationData }) => (
       title: "My Education",
       subtitle: "How I got here",
       alertMessage: "Always learning, always figuring things out",
-      alertIcon: School,
     }}
     label={["entry", "entries"]}
     empty={{

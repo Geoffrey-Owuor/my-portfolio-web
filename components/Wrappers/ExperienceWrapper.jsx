@@ -1,5 +1,4 @@
 "use client";
-import { BriefcaseBusiness } from "lucide-react";
 import EntryList from "./EntryList";
 
 // Client-side so it can hand EntryList its icon (components can't cross
@@ -19,7 +18,6 @@ const ExperienceWrapper = ({ experiences }) => (
       title: "My Experience",
       subtitle: "Where I've been",
       alertMessage: "Every role taught me something new",
-      alertIcon: BriefcaseBusiness,
     }}
     label={["role", "roles"]}
     empty={{

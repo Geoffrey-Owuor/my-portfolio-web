@@ -1,6 +1,6 @@
 "use client";
 
-import { HeartHandshake, Sparkle } from "lucide-react";
+import { HeartHandshake } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import EmptyState from "../Modules/EmptyState";
 import ScrollReveal, { RevealItem } from "../Modules/ScrollReveal";
@@ -13,7 +13,6 @@ const SkillsWrapper = ({ technicalSkills, softSkills }) => {
         title="My Skills"
         subtitle="What I bring to the table"
         alertMessage="The things I reach for most"
-        alertIcon={Sparkle}
       />
 
       <ScrollReveal>

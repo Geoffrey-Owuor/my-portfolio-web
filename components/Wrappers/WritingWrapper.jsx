@@ -2,12 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  NotebookPen,
-} from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { formatDate } from "@/utils/Helpers";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import SectionTitle from "./SectionTitle";
@@ -220,7 +215,6 @@ const WritingWrapper = ({ posts }) => {
         title="Latest Writing"
         subtitle="Notes from building things"
         alertMessage="Fresh from the blog"
-        alertIcon={NotebookPen}
       />
 
       <ScrollReveal>

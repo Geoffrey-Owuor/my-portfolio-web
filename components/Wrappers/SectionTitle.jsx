@@ -13,12 +13,7 @@ const VISIBLE_MS = 4500;
  * Editorial section header: title, a one-line subtitle, an optional timed
  * note, and a hairline rule beneath.
  */
-const SectionTitle = ({
-  title,
-  subtitle,
-  alertMessage,
-  alertIcon: AlertIcon,
-}) => {
+const SectionTitle = ({ title, subtitle, alertMessage }) => {
   const titleRef = useRef(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -27,7 +22,7 @@ const SectionTitle = ({
   const isInView = useInView(titleRef, { once: true, amount: 0.5 });
 
   const [showAlert, setShowAlert] = useState(false);
-  const hasAlert = Boolean(alertMessage && AlertIcon);
+  const hasAlert = Boolean(alertMessage);
 
   useEffect(() => {
     if (!hasAlert || !isInView) return;
@@ -87,10 +82,9 @@ const SectionTitle = ({
                   animate={visible}
                   exit={leaving}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="text-text-muted flex min-w-0 items-center gap-1.5 font-mono text-xs"
+                  className="text-text-muted min-w-0 truncate font-mono text-xs"
                 >
-                  <AlertIcon className="text-accent h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{alertMessage}</span>
+                  {alertMessage}
                 </motion.span>
               )}
             </AnimatePresence>

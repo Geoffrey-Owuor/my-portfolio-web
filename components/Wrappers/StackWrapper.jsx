@@ -1,5 +1,5 @@
 "use client";
-import { Layers2, MessageCircleCode } from "lucide-react";
+import { Layers2 } from "lucide-react";
 import SectionTitle from "./SectionTitle";
 import EmptyState from "../Modules/EmptyState";
 import ScrollReveal, { RevealItem } from "../Modules/ScrollReveal";
@@ -17,7 +17,6 @@ const StackWrapper = ({ toolNames, toolIcons }) => {
         title="My Tech Stack"
         subtitle="Tools & tech I work with"
         alertMessage="Libraries and tools I use day to day"
-        alertIcon={MessageCircleCode}
       />
 
       <ScrollReveal>

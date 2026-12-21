@@ -407,7 +407,6 @@ const GitHubWrapper = ({ data }) => {
         title="GitHub Activity"
         subtitle="Code in the open"
         alertMessage="A peek at what I've been working on"
-        alertIcon={GitCommitHorizontal}
       />
 
       {!data && (
