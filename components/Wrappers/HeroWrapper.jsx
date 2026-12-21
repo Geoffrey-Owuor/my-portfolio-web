@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import dynamic from "next/dynamic";
 import { useFestivity } from "@/hooks/useFestivity";
 import { getFestivity } from "@/utils/festivities";
@@ -8,7 +8,7 @@ import SectionBand from "@/components/Layout/SectionBand";
 import HeroBot from "../Home/HeroBot";
 import HeroLinks from "../Home/HeroLinks";
 import HeroPhoto from "../Home/HeroPhoto";
-import HeroHeadline, { HeadlinePause } from "../Home/HeroHeadline";
+import HeroHeadline from "../Home/HeroHeadline";
 
 // Loaded only when an effect is showing.
 const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
@@ -34,9 +34,6 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
 const HeroWrapper = ({ festivity }) => {
   const festive = useFestivity(festivity);
   const headlineRef = useRef(null);
-  // The headline's pause button lives in the bot's band, away from it.
-  const [headlineStopped, setHeadlineStopped] = useState(false);
-  const [headlineHeld, setHeadlineHeld] = useState(false);
 
   return (
     <section id="home" className="container-page relative isolate">
@@ -77,11 +74,8 @@ const HeroWrapper = ({ festivity }) => {
       )}
 
       {/* What: the headline and the bio, centred in a reading measure. */}
-      <div className="mx-auto flex max-w-3xl flex-col items-center pt-10 text-center md:pt-14">
-        <HeroHeadline
-          ref={headlineRef}
-          paused={headlineStopped || headlineHeld}
-        />
+      <div className="mx-auto flex max-w-3xl flex-col items-center pt-8 text-center md:pt-10">
+        <HeroHeadline ref={headlineRef} />
         <p className="text-text-muted motion-safe:animate-hero-rise mt-5 max-w-2xl text-base leading-relaxed [--hero-delay:460ms] md:text-lg">
           I enjoy every part of the job, from designing the database and writing
           the code behind it to shaping what people see and getting it live.
@@ -99,14 +93,6 @@ const HeroWrapper = ({ festivity }) => {
           className="motion-safe:animate-hero-draw origin-left [--hero-delay:720ms]"
         />
         <HeroBot costume={getFestivity(festive)?.costume} />
-        {/* The headline's pause, mirroring the festive control: the bot
-            keeps the middle. */}
-        <HeadlinePause
-          stopped={headlineStopped}
-          onToggle={() => setHeadlineStopped((s) => !s)}
-          onHold={setHeadlineHeld}
-          className="motion-safe:animate-hero-fade absolute bottom-[calc(100%+0.75rem)] left-0 [--hero-delay:900ms]"
-        />
         {/* HeroFestivity puts the visitor's control here. */}
         <div
           id="festive-control"

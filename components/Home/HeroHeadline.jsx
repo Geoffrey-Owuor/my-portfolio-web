@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import Tooltip from "../Modules/Tooltip";
 
 // What the headline rotates through. The first is the one that arrives with
 // the hero's entrance, and the one screen readers and search engines get.
@@ -30,15 +29,17 @@ const INTERVAL = 6500;
  *
  * It's visual only: the h1's accessible text is title 1, so screen readers
  * aren't interrupted. Rotation pauses while the headline is hovered, while
- * the tab is hidden and while the hero is off screen, and while `paused`:
- * HeadlinePause, below, which the hero places in the bot's band, stops it
- * until pressed again (WCAG 2.2.2), and holds it while focused.
+ * the pause button has focus, while the tab is hidden and while the hero is
+ * off screen, and the button stops it until pressed again (WCAG 2.2.2).
+ * The button is a small mono text line just above the headline, so it says
+ * what it does without a tooltip.
  *
  * `ref` is the h1, which HeroFestivity watches for the entrance to finish.
  */
-const HeroHeadline = ({ ref, paused = false }) => {
+const HeroHeadline = ({ ref }) => {
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [held, setHeld] = useState(false); // hover or focus
   const [onScreen, setOnScreen] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
   const headingRef = useRef(null);
@@ -62,7 +63,7 @@ const HeroHeadline = ({ ref, paused = false }) => {
     };
   }, []);
 
-  const running = !paused && !hovered && onScreen && tabVisible;
+  const running = !stopped && !held && onScreen && tabVisible;
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(
@@ -73,60 +74,44 @@ const HeroHeadline = ({ ref, paused = false }) => {
   }, [running, index]);
 
   const previous = (index - 1 + TITLES.length) % TITLES.length;
-
-  return (
-    <h1
-      ref={setRefs}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      className="text-text-primary text-display motion-safe:animate-hero-wipe grid font-mono font-semibold [--hero-delay:320ms]"
-    >
-      <span className="sr-only">{TITLES[0]}</span>
-      {TITLES.map((title, i) => (
-        <span
-          key={title}
-          aria-hidden="true"
-          className={`col-start-1 row-start-1 text-balance transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            i === index
-              ? "translate-y-0 opacity-100"
-              : i === previous
-                ? "-translate-y-[0.4em] opacity-0 select-none"
-                : "translate-y-[0.4em] opacity-0 select-none"
-          }`}
-        >
-          {title}
-        </span>
-      ))}
-    </h1>
-  );
-};
-
-/**
- * The headline's pause control: `stopped` is whether it's stopped, `onToggle`
- * flips that, and `onHold` says whether the button has focus.
- */
-export const HeadlinePause = ({
-  stopped,
-  onToggle,
-  onHold,
-  className = "",
-}) => {
-  const label = stopped ? "Play rotating headline" : "Pause rotating headline";
   const Icon = stopped ? Play : Pause;
 
   return (
-    <Tooltip label={label} align="start" className={className}>
+    <>
       <button
         type="button"
-        onClick={onToggle}
-        onFocus={() => onHold(true)}
-        onBlur={() => onHold(false)}
-        aria-label={label}
-        className="border-border-subtle bg-surface text-text-muted hover:border-accent hover:text-accent rounded-control flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors"
+        onClick={() => setStopped((s) => !s)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+        className="text-text-muted hover:text-accent motion-safe:animate-hero-fade rounded-chip mb-3 inline-flex cursor-pointer items-center gap-1.5 px-1.5 py-0.5 font-mono text-xs transition-colors [--hero-delay:900ms]"
       >
-        <Icon className="h-4 w-4" aria-hidden="true" />
+        <Icon className="h-3 w-3" aria-hidden="true" />
+        {stopped ? "Play headline" : "Pause headline"}
       </button>
-    </Tooltip>
+      <h1
+        ref={setRefs}
+        onPointerEnter={() => setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        className="text-text-primary text-display motion-safe:animate-hero-wipe grid font-mono font-semibold [--hero-delay:320ms]"
+      >
+        <span className="sr-only">{TITLES[0]}</span>
+        {TITLES.map((title, i) => (
+          <span
+            key={title}
+            aria-hidden="true"
+            className={`col-start-1 row-start-1 text-balance transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              i === index
+                ? "translate-y-0 opacity-100"
+                : i === previous
+                  ? "-translate-y-[0.4em] opacity-0 select-none"
+                  : "translate-y-[0.4em] opacity-0 select-none"
+            }`}
+          >
+            {title}
+          </span>
+        ))}
+      </h1>
+    </>
   );
 };
 
