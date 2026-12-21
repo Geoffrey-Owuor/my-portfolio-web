@@ -1,22 +1,20 @@
 import profile_photo from "../public/profile3.webp";
 import github_avatar from "../public/profile1.webp";
 import {
-  AwsIcon,
   AzureIcon,
-  DockerIcon,
   FacebookIcon,
-  FigmaIcon,
   GitHubIcon,
   GitIcon,
   InstagramIcon,
   JavaScriptIcon,
   LinkedInIcon,
-  MongoDBIcon,
   MySQLIcon,
   NextjsIcon,
+  NodejsIcon,
   PostgreSQLIcon,
   PythonIcon,
   ReactIcon,
+  TailwindIcon,
   TypeScriptIcon,
   VercelIcon,
   WhatsAppIcon,
@@ -29,22 +27,21 @@ export const assets = {
   github_avatar,
 };
 
-export const tools = {
-  awsLogo: AwsIcon,
-  azureLogo: AzureIcon,
-  dockerLogo: DockerIcon,
-  figmaLogo: FigmaIcon,
-  gitLogo: GitIcon,
-  githubLogo: GitHubIcon,
-  javascriptLogo: JavaScriptIcon,
-  mongodbLogo: MongoDBIcon,
-  mysqlLogo: MySQLIcon,
-  nextjsLogo: NextjsIcon,
-  postgresqlLogo: PostgreSQLIcon,
-  typescriptLogo: TypeScriptIcon,
-  pythonLogo: PythonIcon,
-  reactLogo: ReactIcon,
-  vercelLogo: VercelIcon,
+// The Skills section's logos, keyed by the ids in utils/skills.js (stored in
+// skills.icon).
+export const skillIcons = {
+  react: ReactIcon,
+  nextjs: NextjsIcon,
+  typescript: TypeScriptIcon,
+  javascript: JavaScriptIcon,
+  tailwind: TailwindIcon,
+  nodejs: NodejsIcon,
+  postgresql: PostgreSQLIcon,
+  mysql: MySQLIcon,
+  azure: AzureIcon,
+  vercel: VercelIcon,
+  git: GitIcon,
+  python: PythonIcon,
 };
 
 export const shareIcons = {

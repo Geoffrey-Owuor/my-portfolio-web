@@ -748,21 +748,6 @@ html:not([data-theme="dark"]) .theme-inverse {
     var(--hero-delay, 0ms) backwards;
 }
 
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Declared with @utility (not a plain .class in @layer utilities) so that
-   Tailwind variants like motion-safe:/hover: can compose with it. */
-@utility animate-marquee {
-  animation: marquee 26s linear infinite;
-}
-
 /* Reduced motion: keep fades, drop movement. Transitions are limited to
    properties that don't move anything, so transforms and sizes (hover nudges,
    the mobile drawer, the route progress bar) change at once while colours and

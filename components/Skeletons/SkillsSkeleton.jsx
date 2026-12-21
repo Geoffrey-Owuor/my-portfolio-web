@@ -1,57 +1,46 @@
 import SectionTitleSkeleton from "./SectionTitleSkeleton";
-import { HeartHandshake } from "lucide-react";
 
-/**
- * A loading skeleton component for the Skills section.
- * It mimics the layout of the Skills component and uses animate-pulse.
- */
+// Mirrors the Skills section: three category cards (logo rows, then a line
+// of text) and the "How I work" line.
+const ROWS = [5, 4, 3];
+
 const SkillsSkeleton = () => {
   return (
     <section id="skills-skeleton" className="section-shell">
       <div>
         <SectionTitleSkeleton />
 
-        {/* Technical Skills terminal panel skeleton */}
-        <div className="border-border-subtle rounded-card w-full overflow-hidden border">
-          <div className="border-border-subtle bg-surface-raised/50 flex items-center gap-2 border-b px-4 py-3">
-            <span className="flex gap-1.5">
-              <span className="bg-border-subtle h-2.5 w-2.5 rounded-full"></span>
-              <span className="bg-border-subtle h-2.5 w-2.5 rounded-full"></span>
-              <span className="bg-border-subtle h-2.5 w-2.5 rounded-full"></span>
-            </span>
-            <div className="bg-border-subtle rounded-chip ml-2 h-3 w-32 animate-pulse"></div>
-          </div>
-          <div className="divide-border-subtle grid grid-cols-1 divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-            {[0, 1].map((col) => (
-              <div key={col} className="divide-border-subtle divide-y">
-                {Array.from({ length: 4 }).map((_, index) => (
+        <div className="grid gap-4 md:grid-cols-3">
+          {ROWS.map((rows, card) => (
+            <div
+              key={card}
+              className="border-border-subtle bg-surface rounded-card overflow-hidden border"
+            >
+              <div className="border-border-subtle border-b px-5 py-3">
+                <div className="bg-border-subtle rounded-chip h-3 w-24 animate-pulse" />
+              </div>
+              <div className="divide-border-subtle divide-y">
+                {Array.from({ length: rows }).map((_, row) => (
                   <div
-                    key={index}
-                    className="flex items-center gap-3 px-5 py-3"
+                    key={row}
+                    className="flex items-center gap-3 px-5 py-2.5"
                   >
-                    <div className="bg-border-subtle rounded-chip h-3 w-4 animate-pulse"></div>
-                    <div className="bg-border-subtle rounded-chip h-4 w-full animate-pulse"></div>
+                    <div className="bg-border-subtle rounded-chip size-5 animate-pulse" />
+                    <div className="bg-border-subtle rounded-chip h-3.5 w-28 animate-pulse" />
                   </div>
                 ))}
               </div>
-            ))}
-          </div>
+              <div className="border-border-subtle space-y-2 border-t px-5 py-4">
+                <div className="bg-border-subtle rounded-chip h-3.5 w-full animate-pulse" />
+                <div className="bg-border-subtle rounded-chip h-3.5 w-2/3 animate-pulse" />
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Soft Skills strip skeleton */}
-        <div className="mt-8 flex w-full flex-col items-center gap-3 sm:flex-row sm:items-start">
-          <span className="text-text-muted flex shrink-0 items-center gap-1.5 pt-0.5 text-sm">
-            <HeartHandshake className="h-3.5 w-3.5" />
-            Also brings
-          </span>
-          <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <div
-                key={index}
-                className="bg-border-subtle rounded-chip h-7 w-20 animate-pulse"
-              ></div>
-            ))}
-          </div>
+        <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-3">
+          <div className="bg-border-subtle rounded-chip h-3.5 w-24 animate-pulse" />
+          <div className="bg-border-subtle rounded-chip h-3.5 w-full max-w-xl animate-pulse" />
         </div>
       </div>
     </section>

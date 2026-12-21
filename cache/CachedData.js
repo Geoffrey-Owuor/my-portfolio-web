@@ -17,27 +17,18 @@ const safely = (cachedReader, label) => async () => {
   }
 };
 
-// Getting stack data
-const getToolNames = async () => {
-  const selectQuery = `SELECT id, tool_name FROM tools ORDER BY tool_name`;
-  const toolNames = await query(selectQuery);
-  return toolNames;
-};
-
-// Getting skills data
+// Getting skills data: the categorised list and the "How I work" phrases.
 const getSkills = async () => {
-  const query1 = `SELECT id, skill_description FROM soft_skills ORDER BY sort_order, id DESC`;
-  const query2 = `SELECT id, skill_description FROM technical_skills ORDER BY sort_order, id DESC`;
-
-  const [softResult, techResult] = await Promise.all([
-    query(query1),
-    query(query2),
+  const [skills, softSkills] = await Promise.all([
+    query(
+      `SELECT id, name, category, icon FROM skills ORDER BY sort_order, id DESC`,
+    ),
+    query(
+      `SELECT id, skill_description FROM soft_skills ORDER BY sort_order, id DESC`,
+    ),
   ]);
 
-  return {
-    technicalSkills: techResult,
-    softSkills: softResult,
-  };
+  return { skills, softSkills };
 };
 
 // Getting projects data
@@ -71,11 +62,6 @@ const getEducation = async () => {
 };
 
 // Caching function calls with unstable cache
-export const getCachedToolNames = safely(
-  unstable_cache(getToolNames, ["toolNames"], { tags: ["toolNames"] }),
-  "tool names",
-);
-
 export const getCachedSkills = safely(
   unstable_cache(getSkills, ["skills"], { tags: ["skills"] }),
   "skills",
