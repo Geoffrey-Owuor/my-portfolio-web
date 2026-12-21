@@ -17,7 +17,6 @@ const EducationWrapper = ({ educationData }) => (
     title={{
       title: "My Education",
       subtitle: "How I got here",
-      alertMessage: "Always learning, always figuring things out",
     }}
     label={["entry", "entries"]}
     empty={{

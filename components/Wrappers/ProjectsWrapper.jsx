@@ -47,11 +47,7 @@ const ProjectsWrapper = ({ projects }) => {
     <>
       <div className="min-w-0">
         {/* Section Title */}
-        <SectionTitle
-          title="My Projects"
-          subtitle="Things I've built"
-          alertMessage="Open any card for the full story"
-        />
+        <SectionTitle title="My Projects" subtitle="Things I've built" />
         {/* Responsive Projects Grid */}
         <div
           ref={gridRef}

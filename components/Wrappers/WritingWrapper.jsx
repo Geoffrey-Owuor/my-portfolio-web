@@ -214,7 +214,6 @@ const WritingWrapper = ({ posts }) => {
       <SectionTitle
         title="Latest Writing"
         subtitle="Notes from building things"
-        alertMessage="Fresh from the blog"
       />
 
       <ScrollReveal>

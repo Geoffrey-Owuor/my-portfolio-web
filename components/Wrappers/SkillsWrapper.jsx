@@ -9,11 +9,7 @@ const SkillsWrapper = ({ technicalSkills, softSkills }) => {
   return (
     <div className="min-w-0">
       {/* Section Title */}
-      <SectionTitle
-        title="My Skills"
-        subtitle="What I bring to the table"
-        alertMessage="The things I reach for most"
-      />
+      <SectionTitle title="My Skills" subtitle="What I bring to the table" />
 
       <ScrollReveal>
         {/* --- Technical Skills: dominant terminal panel --- */}

@@ -17,7 +17,6 @@ const ExperienceWrapper = ({ experiences }) => (
     title={{
       title: "My Experience",
       subtitle: "Where I've been",
-      alertMessage: "Every role taught me something new",
     }}
     label={["role", "roles"]}
     empty={{

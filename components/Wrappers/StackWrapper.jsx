@@ -13,11 +13,7 @@ const StackWrapper = ({ toolNames, toolIcons }) => {
   return (
     <div className="min-w-0">
       {/* Section Title  */}
-      <SectionTitle
-        title="My Tech Stack"
-        subtitle="Tools & tech I work with"
-        alertMessage="Libraries and tools I use day to day"
-      />
+      <SectionTitle title="My Tech Stack" subtitle="Tools & tech I work with" />
 
       <ScrollReveal>
         {/* --- Core Technologies: dominant scrolling marquee --- */}
