@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { extractHeadings } from "@/utils/blogHeadings";
 import { SITE_URL } from "@/utils/metadata";
@@ -8,10 +7,11 @@ import TableOfContents, {
   MobileTableOfContents,
 } from "../Modules/TableOfContents";
 import ProjectStack from "../Wrappers/ProjectStack";
+import ProjectImage from "./ProjectImage";
 import ProjectNav from "./ProjectNav";
 import MarkdownContent from "../blog/MarkdownContent";
 
-// The screenshots' shared shape; h-auto lets each keep its exact proportions.
+// The usual screenshot's shape, for an image whose own size isn't recorded.
 const PREVIEW_WIDTH = 1792;
 const PREVIEW_HEIGHT = 830;
 
@@ -67,15 +67,22 @@ const Project = ({ projectInfo }) => {
       footer={<ProjectNav project={project} />}
     >
       {project.project_image && (
-        <Image
-          src={project.project_image}
-          alt={`${project.project_name} preview`}
-          width={PREVIEW_WIDTH}
-          height={PREVIEW_HEIGHT}
-          className="rounded-card mb-8 h-auto w-full object-cover sm:mb-12"
-          sizes="(max-width: 1023px) 100vw, 768px"
-          priority
-        />
+        // Holds the screenshot's exact shape, so the text below never moves.
+        <div
+          className="rounded-card bg-surface-raised relative mb-8 overflow-hidden sm:mb-12"
+          style={{
+            aspectRatio: `${project.image_width ?? PREVIEW_WIDTH} / ${project.image_height ?? PREVIEW_HEIGHT}`,
+          }}
+        >
+          <ProjectImage
+            src={project.project_image}
+            blur={project.image_blur}
+            slug={project.slug}
+            alt={`${project.project_name} preview`}
+            sizes="(max-width: 1023px) 100vw, 768px"
+            priority
+          />
+        </div>
       )}
 
       <MobileTableOfContents headings={headings} />

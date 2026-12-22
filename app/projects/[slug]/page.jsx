@@ -40,6 +40,7 @@ const readProjectInfo = async (slug) => {
     )
     SELECT
       p.id, p.slug, p.project_name, p.project_link, p.project_description, p.project_stack, p.project_image,
+      p.image_blur, p.image_width, p.image_height,
 
       n.is_first_project,
       n.is_last_project,

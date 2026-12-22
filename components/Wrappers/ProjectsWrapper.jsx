@@ -74,6 +74,7 @@ const ProjectsWrapper = ({ projects }) => {
                 <ProjectThumb
                   slug={project.slug}
                   image={project.project_image}
+                  blur={project.image_blur}
                   name={project.project_name}
                 />
 
