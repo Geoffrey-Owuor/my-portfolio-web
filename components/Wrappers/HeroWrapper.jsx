@@ -61,7 +61,7 @@ const HeroWrapper = ({ festivity }) => {
 
       {/* A page header's rule: to the window's edges, with nodes on the
           rails from lg. */}
-      <div className="border-border-rule bleed-full motion-safe:animate-hero-draw h-px origin-left border-t [--hero-delay:260ms]" />
+      <div className="border-border-rule bleed-full h-px border-t" />
 
       {/* Takes no space: particles fill the section behind everything else,
           and decorations dress the rule above. */}
@@ -85,13 +85,10 @@ const HeroWrapper = ({ festivity }) => {
       </div>
 
       {/* Closing band: the band between homepage sections, here closing the
-          hero, with the bot sitting on it. It draws across on load. The top
-          margin leaves the bot room above it. */}
+          hero, with the bot sitting on it. It is in place from the start; only
+          the bot moves. The top margin leaves the bot room above it. */}
       <div className="relative mt-20">
-        <SectionBand
-          position="bottom"
-          className="motion-safe:animate-hero-draw origin-left [--hero-delay:720ms]"
-        />
+        <SectionBand position="bottom" />
         <HeroBot costume={getFestivity(festive)?.costume} />
         {/* HeroFestivity puts the visitor's control here. */}
         <div
