@@ -43,7 +43,7 @@ const FontSwitcher = () => {
   };
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div className="relative flex" ref={containerRef}>
       <Tooltip label="Change font" disabled={isOpen}>
         <button
           type="button"
