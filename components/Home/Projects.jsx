@@ -9,14 +9,10 @@ const Projects = async () => {
   // the markdown libraries on the client.
   const cards = projects?.map(({ project_description, ...project }) => ({
     ...project,
-    // The wrapper takes the card's spare height, not the clamped box: a
-    // line-clamp box stretched past 3 lines shows the text below its ellipsis.
     preview: (
-      <div className="flex-1">
-        <MarkdownPreview className="text-text-muted mt-3 line-clamp-3 leading-relaxed">
-          {project_description}
-        </MarkdownPreview>
-      </div>
+      <MarkdownPreview className="text-text-muted mt-3 line-clamp-3 leading-relaxed">
+        {project_description}
+      </MarkdownPreview>
     ),
   }));
   return (
