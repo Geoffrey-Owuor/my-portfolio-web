@@ -119,6 +119,13 @@ const CommandPalette = ({ isOpen, onClose }) => {
         icon: NotebookPen,
         run: () => router.push("/blogs"),
       },
+      {
+        id: "page-resume",
+        group: "Sections",
+        label: "Résumé",
+        icon: FileText,
+        run: () => router.push(RESUME_URL),
+      },
       ...index.projects.map((project) => ({
         id: `project-${project.id}`,
         group: "Case studies",
@@ -150,13 +157,6 @@ const CommandPalette = ({ isOpen, onClose }) => {
         label: `Switch to ${resolvedTheme === "dark" ? "light" : "dark"} theme`,
         icon: SunMoon,
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
-      },
-      {
-        id: "action-resume",
-        group: "Actions",
-        label: "View résumé",
-        icon: FileText,
-        run: () => router.push(RESUME_URL),
       },
       {
         id: "action-github",
