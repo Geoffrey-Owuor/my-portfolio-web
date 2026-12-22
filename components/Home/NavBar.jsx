@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import { GitHubIcon } from "@/components/Icons/BrandIcons";
 import Wordmark from "@/components/Icons/Wordmark";
-import { Menu, X, ArrowUpRight, Search, ChevronLeft } from "lucide-react";
+import { Menu, X, Search, ChevronLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProgressLink, useProgressRouter } from "../Modules/RouteProgress";
 import ThemeToggleCompact from "../Theme/ThemeToggleCompact";
@@ -12,7 +11,7 @@ import FontSwitcher from "../Modules/FontSwitcher";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
-import { GITHUB_URL, RESUME_URL } from "@/utils/links";
+import { RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
 import { AnimatePresence, motion } from "framer-motion";
@@ -336,35 +335,25 @@ const NavBar = () => {
                 </ProgressLink>
               </Tooltip>
             )}
-            <Tooltip label="Search" shortcut={shortcutLabel}>
-              <button
-                type="button"
-                onClick={() => setIsPaletteOpen(true)}
-                aria-label="Open command palette"
-                aria-haspopup="dialog"
-                className="text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 w-9 cursor-pointer items-center justify-center transition-colors"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            </Tooltip>
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <FontSwitcher />
             </div>
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <ThemeToggleCompact />
             </div>
-
-            <a
-              href={GITHUB_URL}
-              aria-label="GitHub Portfolio"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-text-primary text-surface rounded-control flex items-center gap-2 px-3 py-2 text-sm transition-opacity hover:opacity-90"
+            <button
+              type="button"
+              onClick={() => setIsPaletteOpen(true)}
+              aria-label="Open command palette"
+              aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K"
+              className="border-border-subtle text-text-muted hover:text-text-primary hover:bg-surface-raised rounded-control flex h-9 cursor-pointer items-center gap-2 border px-2.5 text-sm transition-colors"
             >
-              <GitHubIcon className="h-4 w-4 shrink-0" />
-              {/* Shown with Blogs and Résumé; below that the tabs need the room. */}
-              <span className="custom-content:inline hidden">GitHub</span>
-            </a>
+              <Search className="h-4 w-4 shrink-0" />
+              <kbd className="font-mono text-xs whitespace-nowrap">
+                {shortcutLabel}
+              </kbd>
+            </button>
           </div>
         </div>
       </nav>
@@ -419,6 +408,14 @@ const NavBar = () => {
               <ChevronLeft className="h-5 w-5" />
             </ProgressLink>
           )}
+          <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
+            <FontSwitcher />
+          </div>
+
+          <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
+            <ThemeToggleCompact />
+          </div>
+
           <button
             type="button"
             onClick={() => setIsPaletteOpen(true)}
@@ -428,23 +425,6 @@ const NavBar = () => {
           >
             <Search className="h-5 w-5" />
           </button>
-          <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
-            <FontSwitcher />
-          </div>
-
-          <div className="text-text-muted hover:bg-surface-raised rounded-control flex size-9 items-center justify-center transition-colors sm:size-10">
-            <ThemeToggleCompact tooltipSide="left" />
-          </div>
-
-          <a
-            href={GITHUB_URL}
-            aria-label="GitHub Portfolio"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control flex size-9 items-center justify-center transition-colors sm:size-10"
-          >
-            <GitHubIcon className="h-5 w-5 shrink-0" />
-          </a>
         </div>
       </header>
 
@@ -465,8 +445,8 @@ const NavBar = () => {
         aria-label="Menu"
         // Off-screen isn't enough: its links would stay in the tab order.
         inert={!isMenuOpen}
-        // A column: the header and the GitHub link keep their height and the
-        // links take what is left, scrolling when a short screen can't fit them.
+        // A column: the header keeps its height and the links take what is
+        // left, scrolling when a short screen can't fit them.
         className={`bg-surface z-drawer fixed top-0 bottom-0 left-0 flex w-72 transform flex-col shadow-2xl transition-all duration-200 ease-in-out lg:hidden ${
           isMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
@@ -487,7 +467,7 @@ const NavBar = () => {
         </div>
 
         {/* Mobile Navigation Links */}
-        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6">
+        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link
@@ -537,20 +517,6 @@ const NavBar = () => {
             )}
           </li>
         </ul>
-
-        {/* Mobile GitHub Link (In mobile sidebar) */}
-        <div className="border-border-subtle shrink-0 border-t px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={closeMenu}
-            className="bg-text-primary text-surface rounded-control flex items-center justify-center gap-1.5 px-4 py-3 transition-opacity hover:opacity-90"
-          >
-            GitHub Portfolio
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
-        </div>
       </div>
 
       <CommandPalette

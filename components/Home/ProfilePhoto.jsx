@@ -16,7 +16,7 @@ import Tooltip from "../Modules/Tooltip";
 const SphereBg = dynamic(() => import("../Modules/SphereBg"), { ssr: false });
 
 /**
- * My portrait, at the end of the hero's link icons: a round thumbnail in a
+ * My portrait, at the end of the link icons (ProfileLinks): a round thumbnail in a
  * ring like the controls beside it, with an expand badge on its corner so it
  * reads as something that opens, on touch screens too. It opens the photo,
  * larger, in an overlay.
@@ -26,7 +26,7 @@ const SphereBg = dynamic(() => import("../Modules/SphereBg"), { ssr: false });
  * then tilts toward the pointer. It takes no clicks, so a click on it still
  * closes the overlay.
  */
-const HeroPhoto = () => {
+const ProfilePhoto = ({ tooltipSide = "bottom" }) => {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
   const close = () => setOpen(false);
@@ -36,7 +36,7 @@ const HeroPhoto = () => {
 
   return (
     <>
-      <Tooltip label="View photo">
+      <Tooltip label="View photo" side={tooltipSide}>
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -128,4 +128,4 @@ const HeroPhoto = () => {
   );
 };
 
-export default HeroPhoto;
+export default ProfilePhoto;

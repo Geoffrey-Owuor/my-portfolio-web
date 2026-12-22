@@ -56,6 +56,7 @@ const ALIGNS = {
  * adds a key chip. `side` and `align` place it, and `gap` (px, 8 by default)
  * holds it off the control, for a control that draws past its own box. It
  * hangs off the control, so an ancestor with `overflow-hidden` will clip it.
+ * `disabled` holds it back, for a control whose open menu takes its place.
  *
  * `className` goes on the wrapper, an `inline-flex` that is `relative` unless
  * the className positions it (`absolute top-3 right-3`).
@@ -66,11 +67,13 @@ const Tooltip = ({
   side = "bottom",
   align = "center",
   gap = 8,
+  disabled = false,
   className = "",
   children,
 }) => {
   const id = useId();
-  const [show, setShow] = useState(false);
+  const [active, setActive] = useState(false);
+  const show = active && !disabled;
   // A click hides the hint until the pointer leaves, so it doesn't come
   // straight back while the pointer is still over the control.
   const suppressed = useRef(false);
@@ -82,22 +85,22 @@ const Tooltip = ({
     <span
       className={`${positioned ? "" : "relative"} inline-flex ${className}`}
       onMouseEnter={() => {
-        if (!suppressed.current && canHover()) setShow(true);
+        if (!suppressed.current && canHover()) setActive(true);
       }}
       onMouseLeave={() => {
         suppressed.current = false;
-        setShow(false);
+        setActive(false);
       }}
       onFocus={(e) => {
-        if (isFocusVisible(e.target)) setShow(true);
+        if (isFocusVisible(e.target)) setActive(true);
       }}
-      onBlur={() => setShow(false)}
+      onBlur={() => setActive(false)}
       onClick={() => {
         suppressed.current = true;
-        setShow(false);
+        setActive(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") setShow(false);
+        if (e.key === "Escape") setActive(false);
       }}
     >
       {cloneElement(children, {

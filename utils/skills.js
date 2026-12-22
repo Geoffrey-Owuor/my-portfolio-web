@@ -21,6 +21,3 @@ export const SKILL_ICONS = [
   { id: "git", label: "Git" },
   { id: "python", label: "Python" },
 ];
-
-export const getSkillCategory = (id) =>
-  SKILL_CATEGORIES.find((category) => category.id === id);

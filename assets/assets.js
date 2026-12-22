@@ -5,7 +5,6 @@ import {
   FacebookIcon,
   GitHubIcon,
   GitIcon,
-  InstagramIcon,
   JavaScriptIcon,
   LinkedInIcon,
   MySQLIcon,
@@ -20,7 +19,6 @@ import {
   WhatsAppIcon,
   XIcon,
 } from "@/components/Icons/BrandIcons";
-import { GITHUB_URL, LINKEDIN_URL } from "@/utils/links";
 
 export const assets = {
   profile_photo,
@@ -49,23 +47,4 @@ export const shareIcons = {
   linkedinLink: LinkedInIcon,
   facebookLink: FacebookIcon,
   whatsappLink: WhatsAppIcon,
-};
-
-export const socials = {
-  twitterLogo: {
-    link: "https://x.com/OwuorOkinyi22?t=MJ00GFR3LOn0aZi1zCO6wQ&s=08",
-    icon: XIcon,
-  },
-  instagramLogo: {
-    link: "https://www.instagram.com/geoffreyowuor22?igsh=MWF4MTF4Y2FubDR1dg==",
-    icon: InstagramIcon,
-  },
-  githubLogo: {
-    link: GITHUB_URL,
-    icon: GitHubIcon,
-  },
-  linkedinLogo: {
-    link: LINKEDIN_URL,
-    icon: LinkedInIcon,
-  },
 };

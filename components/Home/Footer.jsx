@@ -1,13 +1,10 @@
-import { socials } from "@/assets/assets";
-import { EMAIL } from "@/utils/links";
+import FooterNav from "./FooterNav";
+import FooterSocials from "./FooterSocials";
+import ProfileLinks from "./ProfileLinks";
 
 const Footer = () => {
   // Get the current year for the copyright
   const currentYear = new Date().getFullYear();
-
-  // Convert the socials object into an array to map over it
-  // e.g., [['twitterLogo', { link: '...', icon: '...' }], ...]
-  const socialEntries = Object.entries(socials);
 
   return (
     <footer
@@ -18,37 +15,26 @@ const Footer = () => {
       {/* Border div */}
       <div className="border-border-rule bleed-full mb-6 h-px border-t" />
 
-      {/* Mail to me */}
-      <div className="mx-auto flex flex-col items-center justify-between gap-6 md:flex-row">
-        <div className="text-text-muted hover:text-text-primary font-mono text-sm font-medium transition-colors">
-          <a href={`mailto:${EMAIL}`} className="hover:underline">
-            {/* The prompt is decoration: read as just "mail-jeff". */}
-            <span aria-hidden="true">$ </span>mail-jeff
-          </a>
+      {/* Equal outer columns keep the middle centred over the name below;
+          on phones it goes last. */}
+      <div className="flex flex-col items-center gap-4 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
+        <FooterNav />
+
+        {/* Copyright notice and personal accounts */}
+        <div className="text-text-muted order-last flex items-center text-sm md:order-none">
+          <p>
+            &copy; <span className="font-mono">{currentYear}</span>
+            <span aria-hidden="true"> · </span>
+            <span className="font-mono">Jeff</span>
+          </p>
+          <span aria-hidden="true" className="ml-2">
+            ·
+          </span>
+          <FooterSocials />
         </div>
 
-        {/* Copyright Notice */}
-        <p className="text-text-muted text-sm">
-          &copy; <span className="font-mono">{currentYear}</span>
-          <span aria-hidden="true"> · </span>
-          <span className="font-mono">Jeff</span>
-        </p>
-
-        {/* Social Icons */}
-        <div className="flex items-center gap-4">
-          {socialEntries.map(([key, { link, icon: Icon }]) => (
-            <a
-              key={key}
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Follow me on ${key.replace("Logo", "")}`} // for accessibility
-              className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control p-2 transition-colors"
-            >
-              <Icon className="h-6 w-6" />
-            </a>
-          ))}
-        </div>
+        {/* The same links and photo as the hero. */}
+        <ProfileLinks tooltipSide="top" className="md:justify-self-end" />
       </div>
       {/* Large display name */}
       <div className="mt-6 overflow-hidden">

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { CaseSensitive, Check } from "lucide-react";
 import { FONT_ORDER, FONTS, useFontStore } from "@/store/useFontStore";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
+import Tooltip from "./Tooltip";
 
 // Accessibility control: lets a visitor swap the site's reading font (Inter
 // by default) for one of four alternates — see store/useFontStore.js for
@@ -42,17 +43,19 @@ const FontSwitcher = () => {
   };
 
   return (
-    <div className="relative" ref={containerRef}>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        aria-label={`Change site font, currently ${FONTS[font].label}`}
-        className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control p-2 transition-colors"
-      >
-        <CaseSensitive className="h-6 w-6 lg:h-5 lg:w-5" aria-hidden="true" />
-      </button>
+    <div className="relative flex" ref={containerRef}>
+      <Tooltip label="Change font" disabled={isOpen}>
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-haspopup="menu"
+          aria-expanded={isOpen}
+          aria-label={`Change site font, currently ${FONTS[font].label}`}
+          className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control p-2 transition-colors"
+        >
+          <CaseSensitive className="h-6 w-6 lg:h-5 lg:w-5" aria-hidden="true" />
+        </button>
+      </Tooltip>
 
       <AnimatePresence>
         {isOpen && (
