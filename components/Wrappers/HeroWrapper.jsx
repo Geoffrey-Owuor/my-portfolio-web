@@ -6,8 +6,7 @@ import { useFestivity } from "@/hooks/useFestivity";
 import { getFestivity } from "@/utils/festivities";
 import SectionBand from "@/components/Layout/SectionBand";
 import HeroBot from "../Home/HeroBot";
-import HeroLinks from "../Home/HeroLinks";
-import HeroPhoto from "../Home/HeroPhoto";
+import ProfileLinks from "../Home/ProfileLinks";
 import HeroHeadline from "../Home/HeroHeadline";
 
 // Loaded only when an effect is showing.
@@ -18,10 +17,9 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
 /**
  * Editorial, text-led intro in the shared page measure, centred, in two
  * bands split by a section rule: who (one line with name, role and
- * location, over the icon links, see HeroLinks, and my photo, see
- * HeroPhoto: kept short so the headline sits high), then what (the rotating
- * headline, see HeroHeadline, and a short bio), then the closing band
- * with the bot on it. The section links live in the navbar.
+ * location, over the icon links and my photo, see ProfileLinks: kept short
+ * so the headline sits high), then what (the rotating headline, see
+ * HeroHeadline, and a short bio), then the closing band with the bot on it. The section links live in the navbar.
  * Content-height on every screen — it never stretches to fill the viewport.
  *
  * The entrance is CSS (the hero-* animations in globals.css), one motion per
@@ -52,11 +50,7 @@ const HeroWrapper = ({ festivity }) => {
           <span aria-hidden="true"> · </span>
           <span className="whitespace-nowrap">Nairobi, Kenya</span>
         </p>
-        <div className="motion-safe:animate-hero-rise flex items-center gap-3 [--hero-delay:160ms]">
-          <HeroLinks />
-          <span aria-hidden="true" className="bg-border-subtle h-6 w-px" />
-          <HeroPhoto />
-        </div>
+        <ProfileLinks className="motion-safe:animate-hero-rise [--hero-delay:160ms]" />
       </div>
 
       {/* A page header's rule: to the window's edges, with nodes on the

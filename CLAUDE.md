@@ -77,7 +77,7 @@ One effect at a time, in the homepage hero, chosen in /manage's Settings tab: Of
 
 ### Component organization (`components/`)
 
-- `Home/` — one component per homepage section (Hero, Skills, Projects, Experience, Education, Contact, NavBar, Footer); these are Server Components that fetch their own data.
+- `Home/` — one component per homepage section (Hero, Skills, Projects, Experience, Education, Contact, NavBar, Footer); these are Server Components that fetch their own data. `ProfileLinks` (icon links and photo button) is shared by the hero and the footer.
 - `Wrappers/` — presentational/client wrapper components that receive fetched data as props from their `Home/` counterpart (e.g. `HeroWrapper`, `SkillsWrapper`, `ProjectsWrapper`) — this is the seam between server data-fetching and client interactivity/animation. `SectionTitle` is the heading every section shares (title, subtitle, rule).
 - `Manage/` — the `/manage` page: `ManageShell` (tabs), `AccountMenu` (avatar menu: who is signed in, View live site, Sign out), `ResourceList` + `ResourceFormModal` (the shared list and form, configured by `manageLists.js`), `ProjectImageField`, `BlogsTab`, `ResumeTab`, `InboxTab`, `SettingsTab` (the festive effect, with previews).
 - `blog/` — blog authoring/viewing pipeline: `BlogModal` (new and edit, opened from `/manage`) → `BlogForm` → `CustomMdEditor` (markdown editing, also used by the `/manage` forms through its `id` and `name` props) → `PreviewModal`; `ViewBlog` is a Server Component that renders the article (`react-markdown` + `remark-gfm`) with the table of contents as the client piece. `BlogCardView`/`BlogTableView` are the listing layouts.
