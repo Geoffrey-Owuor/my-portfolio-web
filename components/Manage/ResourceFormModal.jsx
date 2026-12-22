@@ -22,11 +22,11 @@ import ProjectImageField from "./ProjectImageField";
 const inputClass =
   "border-border-subtle bg-surface text-text-primary placeholder:text-text-muted focus:border-accent rounded-field w-full border px-4 py-3 text-base transition-colors focus:outline-none aria-invalid:border-danger";
 
-// Add or edit one row. `row` is null when adding. Mounted only while open, so
-// each opening starts from the row's saved values plus any draft.
-const ResourceFormModal = ({ resource, row, onClose }) => {
+// Add or edit one row of `rows`. `row` is null when adding. Mounted only while
+// open, so each opening starts from the row's saved values plus any draft.
+const ResourceFormModal = ({ resource, row, rows, onClose }) => {
   const fields = MANAGE_FIELDS[resource];
-  const { noun, optionIcons } = MANAGE_LISTS[resource];
+  const { noun, optionIcons, markUsedOptions } = MANAGE_LISTS[resource];
 
   const router = useRouter();
   const toast = useToast();
@@ -146,6 +146,17 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
     }
   };
 
+  // A hint, not a rule: sharing a logo is allowed.
+  const usedElsewhere = (fieldName) => {
+    if (!markUsedOptions?.includes(fieldName)) return undefined;
+    const used = new Set(
+      rows
+        .filter((other) => other.id !== row?.id)
+        .map((other) => other[fieldName]),
+    );
+    return (id) => (id && used.has(id) ? "In use" : null);
+  };
+
   const renderField = (field) => {
     const id = `${baseId}-${field.name}`;
     const errorId = `${id}-error`;
@@ -198,6 +209,7 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
             emptyLabel={field.emptyLabel}
             placeholder={`Choose a ${field.label.toLowerCase()}`}
             renderIcon={optionIcons?.[field.name]}
+            noteFor={usedElsewhere(field.name)}
             className={inputClass}
           />
         ) : field.type === "textarea" ? (

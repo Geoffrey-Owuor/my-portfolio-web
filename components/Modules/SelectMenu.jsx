@@ -32,7 +32,7 @@ const placeList = (trigger, list) => {
 // The app's form drop-down, used instead of a native <select>. `options` are
 // { id, label }; `emptyLabel` adds a first choice that clears the value, and
 // `placeholder` shows when nothing is chosen. `renderIcon(id)` puts an icon
-// before each label. `onChange` gets the same { target: { name, value } } as a
+// before each label, and `noteFor(id)` a short note after it in the list. `onChange` gets the same { target: { name, value } } as a
 // native control's event. `className` styles the closed field.
 //
 // Focus stays on the field while the list is open (aria-activedescendant), so
@@ -48,6 +48,7 @@ const SelectMenu = ({
   emptyLabel,
   placeholder,
   renderIcon,
+  noteFor,
   className = "",
   ...aria
 }) => {
@@ -286,6 +287,7 @@ const SelectMenu = ({
           >
             {items.map((item, index) => {
               const isSelected = index === selectedIndex;
+              const note = noteFor?.(item.id);
               return (
                 <div
                   key={item.id}
@@ -304,6 +306,11 @@ const SelectMenu = ({
                 >
                   {iconSlot(item.id)}
                   <span className="min-w-0 flex-1">{item.label}</span>
+                  {note && (
+                    <span className="text-text-muted shrink-0 text-xs">
+                      {note}
+                    </span>
+                  )}
                   {isSelected && (
                     <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                   )}

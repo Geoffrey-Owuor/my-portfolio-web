@@ -5,7 +5,8 @@ import { SKILL_CATEGORIES, SKILL_ICONS } from "@/utils/skills";
 // How each list reads on /manage. Field rules live in utils/manageFields.js.
 // `groups` splits a list under headings, in that order, by `groupBy`; rows
 // move only within their group. `optionIcons` draws the icons in a select
-// field's menu, keyed by field name.
+// field's menu, keyed by field name, and `markUsedOptions` names the select
+// fields whose menu marks a choice another row already has as "In use".
 export const MANAGE_LISTS = {
   projects: {
     noun: "project",
@@ -35,6 +36,7 @@ export const MANAGE_LISTS = {
     reorderable: true,
     groupBy: "category",
     groups: SKILL_CATEGORIES,
+    markUsedOptions: ["icon"],
     optionIcons: {
       icon: (id) =>
         skillIcons[id] &&
