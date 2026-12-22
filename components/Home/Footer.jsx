@@ -29,7 +29,8 @@ const Footer = () => {
 
         {/* Copyright Notice */}
         <p className="text-text-muted text-sm">
-          &copy; <span className="font-mono">{currentYear}</span>{" "}
+          &copy; <span className="font-mono">{currentYear}</span>
+          <span aria-hidden="true"> · </span>
           <span className="font-mono">Jeff</span>
         </p>
 
