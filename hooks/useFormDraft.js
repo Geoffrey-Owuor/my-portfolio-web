@@ -25,6 +25,11 @@ const storage = {
   },
 };
 
+// For lists that act on an item without opening its form: whether this browser
+// holds unsaved edits to it, and dropping them once the item is gone.
+export const hasStoredDraft = (key) => storage.read(key) !== null;
+export const clearStoredDraft = (key) => storage.remove(key);
+
 // Keeps a form's unsaved values in localStorage, so an expired session's
 // redirect to /login or a closed tab doesn't lose the writing. Restores them on
 // mount and calls `onRestore`. A form back at its starting values has no draft.

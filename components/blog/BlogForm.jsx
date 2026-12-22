@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import {
   Send,
+  Save,
   ArrowUpRight,
   UserRound,
   Highlighter,
@@ -38,6 +39,7 @@ const BlogForm = ({
   IsUpdating,
   canDiscard,
   onDiscard,
+  onSaveDraft,
 }) => {
   // Counted like the read time: rendered words, not Markdown syntax
   const wordCount = useMemo(
@@ -143,7 +145,7 @@ const BlogForm = ({
           </div>
 
           {/* Actions */}
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <button
               type="submit"
               disabled={isSubmitting}
@@ -160,6 +162,17 @@ const BlogForm = ({
                 </>
               )}
             </button>
+            {onSaveDraft && (
+              <button
+                type="button"
+                onClick={onSaveDraft}
+                disabled={isSubmitting}
+                className="border-border-subtle text-text-primary hover:bg-surface-raised rounded-field flex items-center gap-2 border px-6 py-3 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Save className="h-4 w-4" />
+                Save draft
+              </button>
+            )}
             <ProgressLink
               href="/blogs"
               className="bg-surface-raised text-text-primary hover:bg-border-subtle/50 rounded-field flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-colors duration-150"

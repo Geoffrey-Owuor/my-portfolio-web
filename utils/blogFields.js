@@ -15,9 +15,21 @@ const FIELDS = [
   { name: "content", label: "Some content", required: true },
 ];
 
+// A draft published or discarded in another tab.
+export const DRAFT_GONE_MESSAGE =
+  "This draft no longer exists. It may have been published or discarded already.";
+
+// Where the editor keeps unsaved typing in this browser (useFormDraft). `kind`
+// is "new", "draft" (one saved in blog_drafts) or "post" (a published one).
+export const blogFormKey = (kind, id) => {
+  if (kind === "new") return "blog-draft:new";
+  return kind === "draft" ? `blog-draft:draft-${id}` : `blog-draft:${id}`;
+};
+
 // Returns { values, errors }. `values` holds every field, trimmed, with an
-// empty tagline as null. An empty `errors` means the post can be saved.
-export const validateBlog = (input) => {
+// empty one as null. An empty `errors` means the post can be saved. A draft
+// needs only its title.
+export const validateBlog = (input, { draft = false } = {}) => {
   const values = {};
   const errors = {};
 
@@ -27,7 +39,8 @@ export const validateBlog = (input) => {
 
     if (!value) {
       values[name] = null;
-      if (required) errors[name] = `${label} is required.`;
+      if (required && (!draft || name === "title"))
+        errors[name] = `${label} is required.`;
       continue;
     }
 
