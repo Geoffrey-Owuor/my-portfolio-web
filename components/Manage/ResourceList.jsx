@@ -66,22 +66,45 @@ const ResourceList = ({ resource, rows, heading, note }) => {
   }
 
   const byId = new Map(rows.map((row) => [row.id, row]));
-  const display = pendingOrder
+  const ordered = pendingOrder
     ? pendingOrder.map((id) => byId.get(id)).filter(Boolean)
     : rows;
 
+  // A grouped list shows its groups in config order, each in the rows' own
+  // order (sort is stable), and a reorder submits that whole sequence.
+  const groupOf = (row) => (config.groups ? row[config.groupBy] : null);
+  const groupRank = (row) =>
+    config.groups.findIndex((group) => group.id === groupOf(row));
+  const display = config.groups
+    ? [...ordered].sort((a, b) => groupRank(a) - groupRank(b))
+    : ordered;
+
+  const canMove = (index, direction) => {
+    const target = direction === "up" ? index - 1 : index + 1;
+    return (
+      target >= 0 &&
+      target < display.length &&
+      groupOf(display[target]) === groupOf(display[index])
+    );
+  };
+
   const handleMove = async (index, direction) => {
-    if (moving) return;
+    if (moving || !canMove(index, direction)) return;
 
     const target = direction === "up" ? index - 1 : index + 1;
     const ids = display.map((row) => row.id);
     [ids[index], ids[target]] = [ids[target], ids[index]];
 
+    const peers = display.filter(
+      (row) => groupOf(row) === groupOf(display[index]),
+    );
+    const position = peers.indexOf(display[target]) + 1;
+
     focusAfterMove.current = { id: display[index].id, direction };
     setPendingOrder(ids);
     setMoving(true);
     setAnnouncement(
-      `Moved ${shortLabel(config.title(display[index]))} to position ${target + 1} of ${ids.length}.`,
+      `Moved ${shortLabel(config.title(display[index]))} to position ${position} of ${peers.length}.`,
     );
 
     try {
@@ -119,6 +142,71 @@ const ResourceList = ({ resource, rows, heading, note }) => {
     }
   };
 
+  const renderRow = (row, index) => {
+    const label = shortLabel(config.title(row));
+    return (
+      <li
+        key={row.id}
+        data-row={row.id}
+        className="border-border-subtle bg-surface rounded-card flex flex-col gap-2 border p-4 sm:flex-row sm:items-center sm:gap-4"
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-text-primary line-clamp-2 text-sm font-medium wrap-anywhere">
+            {config.title(row)}
+          </p>
+          {config.detail && (
+            <p className="text-text-muted mt-1 truncate text-sm">
+              {config.detail(row)}
+            </p>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center justify-end gap-1">
+          {config.reorderable && (
+            <>
+              <button
+                type="button"
+                data-move="up"
+                onClick={() => handleMove(index, "up")}
+                disabled={!canMove(index, "up")}
+                aria-label={`Move ${label} up`}
+                className={iconButtonClass}
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                data-move="down"
+                onClick={() => handleMove(index, "down")}
+                disabled={!canMove(index, "down")}
+                aria-label={`Move ${label} down`}
+                className={iconButtonClass}
+              >
+                <ArrowDown className="h-4 w-4" />
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setEditing({ row })}
+            aria-label={`Edit ${label}`}
+            className={iconButtonClass}
+          >
+            <PenLine className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmingDelete(row)}
+            aria-label={`Delete ${label}`}
+            className={`${iconButtonClass} hover:text-danger`}
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      </li>
+    );
+  };
+
   return (
     <section>
       <div className="mb-4 flex items-center justify-between gap-4">
@@ -146,72 +234,30 @@ const ResourceList = ({ resource, rows, heading, note }) => {
           emptyMessage={`No ${config.noun}s yet.`}
         />
       ) : (
-        <ul ref={listRef} className="space-y-2">
-          {display.map((row, index) => {
-            const label = shortLabel(config.title(row));
+        <div ref={listRef} className="space-y-6">
+          {(config.groups ?? [null]).map((group) => {
+            const items = display
+              .map((row, index) => ({ row, index }))
+              .filter(({ row }) => !group || groupOf(row) === group.id);
             return (
-              <li
-                key={row.id}
-                data-row={row.id}
-                className="border-border-subtle bg-surface rounded-card flex flex-col gap-2 border p-4 sm:flex-row sm:items-center sm:gap-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-text-primary line-clamp-2 text-sm font-medium wrap-anywhere">
-                    {config.title(row)}
-                  </p>
-                  {config.detail && (
-                    <p className="text-text-muted mt-1 truncate text-sm">
-                      {config.detail(row)}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex shrink-0 items-center justify-end gap-1">
-                  {config.reorderable && (
-                    <>
-                      <button
-                        type="button"
-                        data-move="up"
-                        onClick={() => handleMove(index, "up")}
-                        disabled={index === 0}
-                        aria-label={`Move ${label} up`}
-                        className={iconButtonClass}
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        data-move="down"
-                        onClick={() => handleMove(index, "down")}
-                        disabled={index === display.length - 1}
-                        aria-label={`Move ${label} down`}
-                        className={iconButtonClass}
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </button>
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setEditing({ row })}
-                    aria-label={`Edit ${label}`}
-                    className={iconButtonClass}
-                  >
-                    <PenLine className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingDelete(row)}
-                    aria-label={`Delete ${label}`}
-                    className={`${iconButtonClass} hover:text-danger`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </li>
+              <div key={group?.id ?? "all"}>
+                {group && (
+                  <h3 className="text-text-muted mb-2 font-mono text-xs tracking-wider uppercase">
+                    {group.label}
+                    <span className="ml-2 tabular-nums">{items.length}</span>
+                  </h3>
+                )}
+                {items.length === 0 ? (
+                  <p className="text-text-muted text-sm">None yet.</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {items.map(({ row, index }) => renderRow(row, index))}
+                  </ul>
+                )}
+              </div>
             );
           })}
-        </ul>
+        </div>
       )}
 
       <p className="sr-only" role="status">

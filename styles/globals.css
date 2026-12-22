@@ -135,13 +135,6 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
 
-  /* Syntax colours for the hero's editor card (components/Home/HeroEditor). */
-  --color-code-keyword: var(--code-keyword);
-  --color-code-string: var(--code-string);
-  --color-code-function: var(--code-function);
-  --color-code-number: var(--code-number);
-  --color-code-comment: var(--code-comment);
-
   /* The hero mascot (components/Home/HeroBot): a dark screen in both themes,
      so its glowing eyes read the same either way. */
   --color-bot-screen: var(--bot-screen);
@@ -432,37 +425,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   animation: toast-countdown linear forwards;
 }
 
-/* Hero editor card (components/Home/HeroEditor.jsx): the active tab's bar is
-   also its timer (animationend advances the tab), and each file fades in.
-   The first bar waits out the entrance (--hero-delay), empty meanwhile. */
-@keyframes hero-tab {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@utility animate-hero-tab {
-  animation: hero-tab 5s linear var(--hero-delay, 0ms) both;
-}
-
-@keyframes hero-code {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@utility animate-hero-code {
-  animation: hero-code 0.35s ease-out;
-}
-
 /* Hero entrance (components/Wrappers/HeroWrapper.jsx). CSS rather than JS so it starts
    on first paint instead of after hydration. Each keyframe only names its
    start, so an element with no animation (reduced motion) is simply in place.
@@ -477,13 +439,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   from {
     opacity: 0;
     transform: translateY(14px);
-  }
-}
-
-@keyframes hero-slide {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
   }
 }
 
@@ -514,17 +469,11 @@ html:not([data-theme="dark"]) .theme-inverse {
   animation: twinkle 2.5s ease-in-out infinite;
 }
 
-/* The mascot rises onto the hero's closing band once it has drawn across. */
+/* The mascot rises onto the hero's closing band. */
 @keyframes hero-peek {
   from {
     opacity: 0;
     transform: translateY(18px) scale(0.9);
-  }
-}
-
-@keyframes hero-draw {
-  from {
-    transform: scaleX(0);
   }
 }
 
@@ -540,11 +489,6 @@ html:not([data-theme="dark"]) .theme-inverse {
 
 @utility animate-hero-rise {
   animation: hero-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1)
-    var(--hero-delay, 0ms) backwards;
-}
-
-@utility animate-hero-slide {
-  animation: hero-slide 0.6s cubic-bezier(0.22, 1, 0.36, 1)
     var(--hero-delay, 0ms) backwards;
 }
 
@@ -793,26 +737,6 @@ html:not([data-theme="dark"]) .theme-inverse {
     var(--hero-delay, 0ms) backwards;
 }
 
-@utility animate-hero-draw {
-  animation: hero-draw 0.8s cubic-bezier(0.22, 1, 0.36, 1)
-    var(--hero-delay, 0ms) backwards;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Declared with @utility (not a plain .class in @layer utilities) so that
-   Tailwind variants like motion-safe:/hover: can compose with it. */
-@utility animate-marquee {
-  animation: marquee 26s linear infinite;
-}
-
 /* Reduced motion: keep fades, drop movement. Transitions are limited to
    properties that don't move anything, so transforms and sizes (hover nudges,
    the mobile drawer, the route progress bar) change at once while colours and
@@ -828,11 +752,6 @@ html:not([data-theme="dark"]) .theme-inverse {
     transition-property:
       color, background-color, border-color, outline-color,
       text-decoration-color, fill, stroke, opacity, box-shadow;
-  }
-
-  /* The hero editor's file swap: the fade without the 4px rise. */
-  .animate-hero-code {
-    animation-name: hero-fade;
   }
 }
 
@@ -865,12 +784,8 @@ html:not([data-theme="dark"]) .theme-inverse {
 
 /* `scrollbar-gutter: stable` keeps the gutter reserved, so locking the
    scroll for a modal/drawer (useHideScrollbar) causes no reflow.
-   `scroll-padding-top` lands hash/anchor targets below the sticky header.
-   `position: relative` because <html> is the scroll container for framer's
-   target-based useScroll (SectionTitle's rule): framer measures a target's
-   offset against a *positioned* container and warns when it's static. */
+   `scroll-padding-top` lands hash/anchor targets below the sticky header. */
 html {
-  position: relative;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-gutter: stable;
   scroll-padding-top: var(--header-h);
@@ -921,7 +836,7 @@ html {
    Blocks sit on --surface-raised (not the plugin's fixed near-black) because
    the --code-* tokens are contrast-checked against it in both themes.
    Token classes come from rehype-highlight (utils/rehypeHighlight.js) and
-   reuse the hero editor's palette. Unlayered for the same reason as above. */
+   use the same --code-* palette. Unlayered for the same reason as above. */
 .prose :where(pre):not(:where([class~="not-prose"] *)) {
   background-color: var(--surface-raised);
   color: var(--text-primary);

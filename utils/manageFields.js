@@ -1,18 +1,11 @@
+import { SKILL_CATEGORIES, SKILL_ICONS } from "./skills";
+
 // Field rules for /manage content, shared by the forms (inline errors) and the
 // /api/manage routes (the check that counts). `name` is the database column,
 // and `max` matches its varchar limit, so an over-long value is a field error
 // rather than a 500. The two unlimited text columns get a generous cap so one
-// request can't store an unbounded value.
-const skillFields = [
-  {
-    name: "skill_description",
-    label: "Skill",
-    type: "textarea",
-    required: true,
-    max: 2000,
-  },
-];
-
+// request can't store an unbounded value. A `select` field's value must be one
+// of its `options` ids.
 export const MANAGE_FIELDS = {
   projects: [
     {
@@ -98,15 +91,33 @@ export const MANAGE_FIELDS = {
       max: 1000,
     },
   ],
-  "technical-skills": skillFields,
-  "soft-skills": skillFields,
-  tools: [
+  skills: [
+    { name: "name", label: "Name", type: "text", required: true, max: 100 },
     {
-      name: "tool_name",
-      label: "Tool name",
+      name: "category",
+      label: "Category",
+      type: "select",
+      required: true,
+      options: SKILL_CATEGORIES,
+      max: 20,
+    },
+    {
+      name: "icon",
+      label: "Logo",
+      type: "select",
+      options: SKILL_ICONS,
+      emptyLabel: "No logo (listed as text)",
+      hint: "A skill with a logo gets its own row; the rest are listed after the rows.",
+      max: 30,
+    },
+  ],
+  "soft-skills": [
+    {
+      name: "skill_description",
+      label: "Skill",
       type: "text",
       required: true,
-      max: 255,
+      max: 2000,
     },
   ],
 };
@@ -141,6 +152,12 @@ export const validateManageFields = (fields, input) => {
     values[field.name] = value;
     if (value.length > field.max) {
       errors[field.name] = `Keep this to ${field.max} characters or fewer.`;
+    } else if (
+      field.type === "select" &&
+      !field.options.some((option) => option.id === value)
+    ) {
+      errors[field.name] =
+        `Choose a ${field.label.toLowerCase()} from the list.`;
     } else if (field.type === "url" && !isHttpUrl(value)) {
       errors[field.name] =
         "Enter a full link starting with http:// or https://.";

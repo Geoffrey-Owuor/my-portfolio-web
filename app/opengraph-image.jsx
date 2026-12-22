@@ -39,7 +39,7 @@ export default async function OpengraphImage() {
             Full-stack developer · Nairobi, Kenya
           </div>
           <div style={{ fontSize: 30, color: "#60a5fa", marginTop: 12 }}>
-            Projects · Stack · Blog
+            Projects · Skills · Blog
           </div>
         </div>
       </div>

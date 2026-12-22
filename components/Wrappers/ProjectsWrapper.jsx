@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCollapseOut } from "@/hooks/useCollapseOut";
 import ProjectStack from "./ProjectStack";
@@ -47,12 +47,7 @@ const ProjectsWrapper = ({ projects }) => {
     <>
       <div className="min-w-0">
         {/* Section Title */}
-        <SectionTitle
-          title="My Projects"
-          subtitle="Things I've built"
-          alertMessage="Open any card for the full story"
-          alertIcon={BadgeCheck}
-        />
+        <SectionTitle title="My Projects" subtitle="Things I've built" />
         {/* Responsive Projects Grid */}
         <div
           ref={gridRef}

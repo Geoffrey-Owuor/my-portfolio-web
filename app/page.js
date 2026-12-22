@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Hero from "@/components/Home/Hero";
 import Skills from "@/components/Home/Skills";
-import Stack from "@/components/Home/Stack";
 import Projects from "@/components/Home/Projects";
 import GitHub from "@/components/Home/GitHub";
 import Experience from "@/components/Home/Experience";
@@ -9,7 +8,6 @@ import Education from "@/components/Home/Education";
 import Contact from "@/components/Home/Contact";
 import Writing from "@/components/Home/Writing";
 import SkillsSkeleton from "@/components/Skeletons/SkillsSkeleton";
-import StackSkeleton from "@/components/Skeletons/StackSkeleton";
 import ProjectsSkeleton from "@/components/Skeletons/ProjectsSkeleton";
 import ExperienceSkeleton from "@/components/Skeletons/ExperienceSkeleton";
 import GitHubSkeleton from "@/components/Skeletons/GitHubSkeleton";
@@ -41,9 +39,6 @@ export default function Home() {
       <Hero />
       <Suspense fallback={<SkillsSkeleton />}>
         <Skills />
-      </Suspense>
-      <Suspense fallback={<StackSkeleton />}>
-        <Stack />
       </Suspense>
       <Suspense fallback={<ProjectsSkeleton />}>
         <Projects />

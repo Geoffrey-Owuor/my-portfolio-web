@@ -1,5 +1,4 @@
 import { socials } from "@/assets/assets";
-import { Terminal } from "lucide-react";
 import { EMAIL } from "@/utils/links";
 
 const Footer = () => {
@@ -29,21 +28,11 @@ const Footer = () => {
         </div>
 
         {/* Copyright Notice */}
-        <div className="text-text-muted flex items-center justify-center space-x-2 text-sm">
-          <span>
-            &copy; <span className="font-mono">{currentYear}</span>{" "}
-            <span className="font-mono">Jeff</span>
-          </span>
-
-          {/* Dot Separator */}
-          <span>•</span>
-
-          {/* Status line */}
-          <span className="text-accent inline-flex items-center gap-1.5 font-mono font-medium">
-            <Terminal className="h-4 w-4" />
-            status: shipping
-          </span>
-        </div>
+        <p className="text-text-muted text-sm">
+          &copy; <span className="font-mono">{currentYear}</span>
+          <span aria-hidden="true"> · </span>
+          <span className="font-mono">Jeff</span>
+        </p>
 
         {/* Social Icons */}
         <div className="flex items-center gap-4">

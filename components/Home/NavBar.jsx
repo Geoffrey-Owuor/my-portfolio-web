@@ -3,6 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo } from "react";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/Icons/BrandIcons";
+import Wordmark from "@/components/Icons/Wordmark";
 import { Menu, X, ArrowUpRight, Search, ChevronLeft } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ProgressLink, useProgressRouter } from "../Modules/RouteProgress";
@@ -35,12 +36,6 @@ const getBackTarget = (pathname) => {
 // `blogs` is a route, not a section, so it is matched against the pathname
 // instead.
 const navLinks = sections.filter((section) => section.nav !== false);
-
-const Wordmark = () => (
-  <span className="text-text-primary font-mono text-[17px] font-medium">
-    Jeff
-  </span>
-);
 
 // Every tab in the command bar: a transparent hit area above the single
 // sliding pill, which NavBar renders once per list.

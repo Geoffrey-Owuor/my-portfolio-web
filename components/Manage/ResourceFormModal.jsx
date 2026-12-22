@@ -148,6 +148,7 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
   const renderField = (field) => {
     const id = `${baseId}-${field.name}`;
     const errorId = `${id}-error`;
+    const hintId = `${id}-hint`;
     const error = errors[field.name];
     const shared = {
       id,
@@ -157,7 +158,7 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
     };
     const aria = {
       "aria-invalid": error ? true : undefined,
-      "aria-describedby": error ? errorId : undefined,
+      "aria-describedby": error ? errorId : field.hint ? hintId : undefined,
     };
 
     return (
@@ -178,6 +179,21 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
             invalid={Boolean(error)}
             describedBy={error ? errorId : undefined}
           />
+        ) : field.type === "select" ? (
+          <select
+            {...shared}
+            {...aria}
+            className={`${inputClass} cursor-pointer`}
+          >
+            <option value="">
+              {field.emptyLabel ?? `Choose a ${field.label.toLowerCase()}`}
+            </option>
+            {field.options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         ) : field.type === "textarea" ? (
           <textarea
             {...shared}
@@ -194,6 +210,11 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
           />
         )}
 
+        {field.hint && !error && (
+          <p id={hintId} className="text-text-muted mt-1.5 text-sm">
+            {field.hint}
+          </p>
+        )}
         {error && (
           <p id={errorId} className="text-danger mt-1.5 text-sm">
             {error}

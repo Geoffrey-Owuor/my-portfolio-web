@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import Tooltip from "../Modules/Tooltip";
 
 // What the headline rotates through. The first is the one that arrives with
 // the hero's entrance, and the one screen readers and search engines get.
@@ -17,8 +16,7 @@ const TITLES = [
   "Learning something new with every single project.",
 ];
 
-// Each title stays this long. Longer than the editor card's 5s tabs, so the
-// two don't change in step.
+// Each title stays this long.
 const INTERVAL = 6500;
 
 /**
@@ -33,7 +31,8 @@ const INTERVAL = 6500;
  * aren't interrupted. Rotation pauses while the headline is hovered, while
  * the pause button has focus, while the tab is hidden and while the hero is
  * off screen, and the button stops it until pressed again (WCAG 2.2.2).
- * The button sits in the corner of its `relative` parent, the copy card.
+ * The button is a small mono text line just above the headline, so it says
+ * what it does without a tooltip.
  *
  * `ref` is the h1, which HeroFestivity watches for the entrance to finish.
  */
@@ -75,16 +74,25 @@ const HeroHeadline = ({ ref }) => {
   }, [running, index]);
 
   const previous = (index - 1 + TITLES.length) % TITLES.length;
-  const label = stopped ? "Play rotating headline" : "Pause rotating headline";
   const Icon = stopped ? Play : Pause;
 
   return (
     <>
+      <button
+        type="button"
+        onClick={() => setStopped((s) => !s)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+        className="text-text-muted hover:text-accent motion-safe:animate-hero-fade rounded-chip mb-3 inline-flex cursor-pointer items-center gap-1.5 px-1.5 py-0.5 font-mono text-xs transition-colors [--hero-delay:900ms]"
+      >
+        <Icon className="h-3 w-3" aria-hidden="true" />
+        {stopped ? "Play headline" : "Pause headline"}
+      </button>
       <h1
         ref={setRefs}
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
-        className="text-text-primary text-display motion-safe:animate-hero-wipe grid pr-8 font-mono font-semibold [--hero-delay:320ms]"
+        className="text-text-primary text-display motion-safe:animate-hero-wipe grid font-mono font-semibold [--hero-delay:320ms]"
       >
         <span className="sr-only">{TITLES[0]}</span>
         {TITLES.map((title, i) => (
@@ -103,22 +111,6 @@ const HeroHeadline = ({ ref }) => {
           </span>
         ))}
       </h1>
-      <Tooltip
-        label={label}
-        align="end"
-        className="motion-safe:animate-hero-fade absolute top-3 right-3 [--hero-delay:900ms]"
-      >
-        <button
-          type="button"
-          onClick={() => setStopped((s) => !s)}
-          onFocus={() => setHeld(true)}
-          onBlur={() => setHeld(false)}
-          aria-label={label}
-          className="border-border-subtle bg-surface text-text-muted hover:border-accent hover:text-accent rounded-control flex h-8 w-8 cursor-pointer items-center justify-center border transition-colors"
-        >
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </button>
-      </Tooltip>
     </>
   );
 };
