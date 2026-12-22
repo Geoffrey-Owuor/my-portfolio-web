@@ -74,6 +74,7 @@ const ProjectsWrapper = ({ projects }) => {
                 <ProjectThumb
                   slug={project.slug}
                   image={project.project_image}
+                  blur={project.image_blur}
                   name={project.project_name}
                 />
 
@@ -88,8 +89,12 @@ const ProjectsWrapper = ({ projects }) => {
                 <ProjectStack projectStack={project.project_stack} limit={4} />
 
                 {/* Card Description (rendered on the server), clamped for a
-                    consistent, skimmable card height */}
-                {project.preview}
+                    consistent, skimmable card height. The wrapper takes the
+                    card's spare height, not the clamped box: a line-clamp box
+                    stretched past 3 lines shows the text below its ellipsis.
+                    It also keeps the preview an only child: a server element
+                    among siblings here makes React warn about a missing key. */}
+                <div className="flex-1">{project.preview}</div>
 
                 {/* Footer: says where the card goes */}
                 <span className="border-border-subtle text-accent -mx-6 mt-4 flex items-center gap-1.5 border-t px-6 pt-4 text-sm font-semibold underline-offset-4 group-hover:underline">

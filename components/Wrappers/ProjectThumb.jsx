@@ -1,8 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import ProjectImage from "../Project/ProjectImage";
+import ProjectPlaceholder from "../Project/ProjectPlaceholder";
 
 // How far (px) the screenshot drifts against the pointer while hovered.
 const DRIFT = 10;
@@ -13,7 +14,7 @@ const DRIFT = 10;
  * a window onto a larger page. Projects without a screenshot get a quiet
  * placeholder so the grid's card heights stay even.
  */
-const ProjectThumb = ({ slug, image, name }) => {
+const ProjectThumb = ({ slug, image, blur, name }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // Pointer position across the frame, -0.5 … 0.5 on each axis.
@@ -45,21 +46,17 @@ const ProjectThumb = ({ slug, image, name }) => {
         // separate elements so neither overwrites the other's transform.
         <motion.div style={{ x, y }} className="absolute -inset-3">
           <div className="relative h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100">
-            <Image
+            <ProjectImage
               src={image}
+              blur={blur}
+              slug={slug}
               alt={`${name} preview`}
-              fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
-              className="object-cover object-top"
             />
           </div>
         </motion.div>
       ) : (
-        <div className="text-text-muted absolute inset-0 flex items-center justify-center bg-[radial-gradient(var(--border-subtle)_1px,transparent_1px)] [background-size:14px_14px] font-mono text-xs">
-          <span className="bg-surface-raised rounded-chip mx-4 truncate px-2 py-1">
-            ~/projects/{slug}
-          </span>
-        </div>
+        <ProjectPlaceholder slug={slug} />
       )}
     </div>
   );
