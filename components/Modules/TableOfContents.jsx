@@ -183,9 +183,6 @@ const TableOfContents = ({ headings }) => {
       aria-label="On this page"
       className="rounded-card scrollbar-slim sticky top-[calc(var(--header-h)+1rem)] hidden max-h-[calc(100dvh-var(--header-h)-2rem)] w-70 shrink-0 flex-col overflow-y-auto lg:flex"
     >
-      <p className="text-text-muted border-border-subtle mb-4 border-b-2 pb-2 text-sm font-bold tracking-wider uppercase">
-        On this page
-      </p>
       {/* A rail down the left, with the reader's section marked on it */}
       <ul className="border-border-subtle space-y-1 border-l">
         {headings.map((heading) => (
