@@ -34,9 +34,11 @@ export const clearStoredDraft = (key) => storage.remove(key);
 // redirect to /login or a closed tab doesn't lose the writing. Restores them on
 // mount and calls `onRestore`. A form back at its starting values has no draft.
 // A draft counts as unsaved changes, and one still waiting out the save delay
-// is written straight away when the page unloads.
+// is written straight away when the form closes or the page unloads.
 export const useFormDraft = (key, formData, setFormData, onRestore) => {
   const initialRef = useRef(JSON.stringify(formData));
+  // The values already dealt with: those the form opened with, then each edit.
+  const seenRef = useRef(formData);
   const timerRef = useRef(null);
   const onRestoreRef = useRef(onRestore);
   // The save still waiting out its delay, if any.
@@ -44,7 +46,11 @@ export const useFormDraft = (key, formData, setFormData, onRestore) => {
 
   useEffect(() => {
     const saved = storage.read(key);
-    if (!saved || saved === initialRef.current) return;
+    if (!saved) return;
+    if (saved === initialRef.current) {
+      storage.remove(key);
+      return;
+    }
 
     try {
       setFormData(JSON.parse(saved));
@@ -55,6 +61,11 @@ export const useFormDraft = (key, formData, setFormData, onRestore) => {
   }, [key, setFormData]);
 
   useEffect(() => {
+    // Nothing typed yet. Saving here would let a form that closes straight
+    // away remove the draft it was about to restore.
+    if (seenRef.current === formData) return;
+    seenRef.current = formData;
+
     const save = () => {
       pendingSaveRef.current = null;
       const current = JSON.stringify(formData);
@@ -70,7 +81,10 @@ export const useFormDraft = (key, formData, setFormData, onRestore) => {
   useEffect(() => {
     const flush = () => pendingSaveRef.current?.();
     window.addEventListener("pagehide", flush);
-    return () => window.removeEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
   }, []);
 
   const clearDraft = useCallback(() => {
