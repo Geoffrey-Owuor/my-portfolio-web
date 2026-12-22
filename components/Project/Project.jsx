@@ -57,7 +57,7 @@ const Project = ({ projectInfo }) => {
       ]}
       actions={
         <ShareLinks
-          url={`${SITE_URL}/projects/${project.id}`}
+          url={`${SITE_URL}/projects/${project.slug}`}
           title={project.project_name}
         />
       }

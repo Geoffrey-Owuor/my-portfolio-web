@@ -1,6 +1,6 @@
 import { query } from "@/lib/db";
 import { verifyAccessTokenJWT } from "@/lib/Auth";
-import { createBlogSlug } from "@/lib/BlogSlug";
+import { createBlogSlug } from "@/lib/Slugs";
 import { notifyIndexNow } from "@/lib/IndexNow";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";

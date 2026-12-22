@@ -7,7 +7,7 @@ import ProjectStack from "../Wrappers/ProjectStack";
 // One half of the prev/next pair. `direction` decides which way the card leans:
 // "previous" is arrow-first and left aligned, "next" is arrow-last and right
 // aligned, so the pair reads outward from the middle of the page.
-const NeighbourCard = ({ id, name, stack, direction, isWrapping }) => {
+const NeighbourCard = ({ slug, name, stack, direction, isWrapping }) => {
   const isPrevious = direction === "previous";
 
   // At the ends of the list navigation wraps, so the label says where you
@@ -28,7 +28,7 @@ const NeighbourCard = ({ id, name, stack, direction, isWrapping }) => {
 
   return (
     <ProgressLink
-      href={`/projects/${id}`}
+      href={`/projects/${slug}`}
       aria-label={`${isPrevious ? "Previous" : "Next"} project: ${name}`}
       className={`group border-border-subtle hover:border-accent focus-visible:border-accent rounded-card flex flex-col gap-2 border p-5 transition-colors duration-150 focus-visible:outline-none ${
         isPrevious ? "items-start" : "items-end text-right sm:col-start-2"
@@ -83,7 +83,7 @@ const ProjectNav = ({ project }) => {
     >
       {hasPrevious && (
         <NeighbourCard
-          id={project.previous_project_id}
+          slug={project.previous_project_slug}
           name={project.previous_project_name}
           stack={project.previous_project_stack}
           direction="previous"
@@ -92,7 +92,7 @@ const ProjectNav = ({ project }) => {
       )}
       {hasNext && (
         <NeighbourCard
-          id={project.next_project_id}
+          slug={project.next_project_slug}
           name={project.next_project_name}
           stack={project.next_project_stack}
           direction="next"

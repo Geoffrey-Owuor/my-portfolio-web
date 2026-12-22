@@ -131,7 +131,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
         group: "Case studies",
         label: project.title,
         icon: FolderGit2,
-        run: () => router.push(`/projects/${project.id}`),
+        run: () => router.push(`/projects/${project.slug}`),
       })),
       ...index.blogs.map((blog) => ({
         id: `blog-${blog.id}`,
