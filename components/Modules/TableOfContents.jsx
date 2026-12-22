@@ -207,7 +207,7 @@ const TableOfContents = ({ headings }) => {
       <button
         type="button"
         onClick={scrollToTop}
-        className="text-text-muted hover:text-accent mt-4 inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm transition-colors"
+        className="text-text-muted hover:text-accent mt-4 inline-flex w-fit cursor-pointer items-center gap-1.5 pl-4.5 text-sm transition-colors"
       >
         <ArrowUp className="h-4 w-4" aria-hidden />
         Back to top
