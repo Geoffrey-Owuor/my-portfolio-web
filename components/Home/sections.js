@@ -16,5 +16,3 @@ export const sections = [
   href: `/#${section.id}`,
   index: String(i + 1).padStart(2, "0"),
 }));
-
-export const getSection = (id) => sections.find((section) => section.id === id);

@@ -359,10 +359,6 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-@utility min-h-app {
-  min-height: calc(100dvh - var(--header-h));
-}
-
 /* Page rails (see `page-rail` below). From lg up, two rails run down the
    page, navbar included, and everything is inset by `--rail-inset` (rail +
    gap) so it sits between them. Below lg there are no rails and no inset. */
@@ -772,13 +768,6 @@ html:not([data-theme="dark"]) .theme-inverse {
     -webkit-text-fill-color: var(--color-text-primary);
     caret-color: var(--color-text-primary);
     filter: none;
-  }
-
-  /* Custom blur compatible in all browsers */
-  .custom-blur {
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    will-change: backdrop-filter;
   }
 }
 
