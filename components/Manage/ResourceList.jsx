@@ -268,6 +268,7 @@ const ResourceList = ({ resource, rows, heading, note }) => {
         <ResourceFormModal
           resource={resource}
           row={editing.row}
+          rows={rows}
           onClose={() => setEditing(null)}
         />
       )}

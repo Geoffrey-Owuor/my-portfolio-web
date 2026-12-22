@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
@@ -10,7 +10,7 @@ import {
   UserRound,
 } from "lucide-react";
 import apiClient from "@/lib/AxiosClient";
-import { useFocusTrapping } from "@/hooks/useFocusTrapping";
+import { useDropdownMenu } from "@/hooks/useDropdownMenu";
 import { hasUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import ConfirmationDialog from "../Modules/ConfirmationDialog";
 import LogoutOverlay from "../Modules/LogoutOverlay";
@@ -33,29 +33,12 @@ const initialsOf = (name) =>
 // as RefreshSiteMenu.
 const AccountMenu = ({ user }) => {
   const { name, email } = user;
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, containerRef, closeMenu, toggleMenu, onMenuKeyDown } =
+    useDropdownMenu();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
-  const containerRef = useRef(null);
   const toast = useToast();
-
-  const closeMenu = () => setIsOpen(false);
-
-  useFocusTrapping(containerRef, isOpen, closeMenu);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        closeMenu();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
 
   const signOut = async () => {
     setConfirming(false);
@@ -78,21 +61,6 @@ const AccountMenu = ({ user }) => {
     closeMenu();
     if (hasUnsavedChanges()) setConfirming(true);
     else signOut();
-  };
-
-  const handleMenuKeyDown = (e) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const items = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
-    const current = items.indexOf(document.activeElement);
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? items.length - 1
-          : (current + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
-            items.length;
-    items[next]?.focus();
   };
 
   const initials = initialsOf(name);
@@ -125,7 +93,7 @@ const AccountMenu = ({ user }) => {
       </AnimatePresence>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggleMenu}
         disabled={isLoggingOut}
         aria-haspopup="menu"
         aria-expanded={isOpen}
@@ -150,7 +118,7 @@ const AccountMenu = ({ user }) => {
           <motion.div
             role="menu"
             aria-label="Account"
-            onKeyDown={handleMenuKeyDown}
+            onKeyDown={onMenuKeyDown}
             initial={{ opacity: 0, y: -6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.96 }}

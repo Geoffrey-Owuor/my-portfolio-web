@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { CaseSensitive, Check } from "lucide-react";
 import { FONT_ORDER, FONTS, useFontStore } from "@/store/useFontStore";
-import { useFocusTrapping } from "@/hooks/useFocusTrapping";
+import { useDropdownMenu } from "@/hooks/useDropdownMenu";
 import Tooltip from "./Tooltip";
 
 // Accessibility control: lets a visitor swap the site's reading font (Inter
@@ -15,27 +14,10 @@ import Tooltip from "./Tooltip";
 const CATEGORIES = [...new Set(FONT_ORDER.map((key) => FONTS[key].category))];
 
 const FontSwitcher = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, containerRef, closeMenu, toggleMenu, onMenuKeyDown } =
+    useDropdownMenu();
   const font = useFontStore((state) => state.font);
   const setFont = useFontStore((state) => state.setFont);
-  const containerRef = useRef(null);
-
-  const closeMenu = () => setIsOpen(false);
-
-  useFocusTrapping(containerRef, isOpen, closeMenu);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        closeMenu();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
 
   const handleSelect = (key) => {
     setFont(key);
@@ -47,7 +29,7 @@ const FontSwitcher = () => {
       <Tooltip label="Change font" disabled={isOpen}>
         <button
           type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
+          onClick={toggleMenu}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           aria-label={`Change site font, currently ${FONTS[font].label}`}
@@ -62,6 +44,7 @@ const FontSwitcher = () => {
           <motion.div
             role="menu"
             aria-label="Site font"
+            onKeyDown={onMenuKeyDown}
             initial={{ opacity: 0, y: -6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.96 }}
@@ -88,6 +71,7 @@ const FontSwitcher = () => {
                     type="button"
                     role="menuitemradio"
                     aria-checked={font === key}
+                    data-autofocus={font === key ? "" : undefined}
                     onClick={() => handleSelect(key)}
                     className={`rounded-control flex w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors ${
                       font === key

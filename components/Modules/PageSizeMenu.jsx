@@ -1,55 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
-import { useFocusTrapping } from "@/hooks/useFocusTrapping";
+import { useDropdownMenu } from "@/hooks/useDropdownMenu";
 
 // "Per page: 6 ▾" — a small popover in the pagination row. It sits at the
-// bottom of a list, so the menu opens upwards. Same look and keyboard
-// behaviour as FontSwitcher, plus arrow keys between the options.
+// bottom of a list, so the menu opens upwards. Same look as FontSwitcher.
 const PageSizeMenu = ({ value, options, onChange, label = "Per page" }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef(null);
+  const { isOpen, containerRef, closeMenu, toggleMenu, onMenuKeyDown } =
+    useDropdownMenu();
   const labelId = useId();
-
-  const closeMenu = () => setIsOpen(false);
-
-  useFocusTrapping(containerRef, isOpen, closeMenu);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        closeMenu();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
 
   const handleSelect = (size) => {
     closeMenu();
     if (size !== value) onChange(size);
-  };
-
-  const handleMenuKeyDown = (e) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const items = [
-      ...e.currentTarget.querySelectorAll('[role="menuitemradio"]'),
-    ];
-    const current = items.indexOf(document.activeElement);
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? items.length - 1
-          : (current + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
-            items.length;
-    items[next]?.focus();
   };
 
   return (
@@ -59,7 +24,7 @@ const PageSizeMenu = ({ value, options, onChange, label = "Per page" }) => {
       </span>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggleMenu}
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-labelledby={labelId}
@@ -78,7 +43,7 @@ const PageSizeMenu = ({ value, options, onChange, label = "Per page" }) => {
           <motion.div
             role="menu"
             aria-labelledby={labelId}
-            onKeyDown={handleMenuKeyDown}
+            onKeyDown={onMenuKeyDown}
             initial={{ opacity: 0, y: 6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6, scale: 0.96 }}
