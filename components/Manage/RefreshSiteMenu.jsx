@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import apiClient from "@/lib/AxiosClient";
-import { useFocusTrapping } from "@/hooks/useFocusTrapping";
+import { useDropdownMenu } from "@/hooks/useDropdownMenu";
 import { useToast } from "../Modules/Toaster";
 import Tooltip from "../Modules/Tooltip";
 import { SITE_CACHES } from "@/utils/siteCaches";
@@ -14,29 +14,12 @@ const TOAST_ID = "refresh-site";
 // A split button beside the /manage tabs: the main half refreshes every
 // cached part of the public site, the chevron opens a menu to refresh just
 // one. Edits made here already refresh their own section; this is for
-// changes made elsewhere. Same menu look and keys as PageSizeMenu.
+// changes made elsewhere. Same menu look as PageSizeMenu.
 const RefreshSiteMenu = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, containerRef, closeMenu, toggleMenu, onMenuKeyDown } =
+    useDropdownMenu();
   const [pending, setPending] = useState(false);
-  const containerRef = useRef(null);
   const toast = useToast();
-
-  const closeMenu = () => setIsOpen(false);
-
-  useFocusTrapping(containerRef, isOpen, closeMenu);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
-        closeMenu();
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
 
   // `section` null means everything.
   const refresh = async (section) => {
@@ -66,21 +49,6 @@ const RefreshSiteMenu = () => {
     }
   };
 
-  const handleMenuKeyDown = (e) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const items = [...e.currentTarget.querySelectorAll('[role="menuitem"]')];
-    const current = items.indexOf(document.activeElement);
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? items.length - 1
-          : (current + (e.key === "ArrowDown" ? 1 : -1) + items.length) %
-            items.length;
-    items[next]?.focus();
-  };
-
   const halfClass =
     "text-text-muted hover:bg-surface-raised hover:text-text-primary inline-flex items-center py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
@@ -106,7 +74,7 @@ const RefreshSiteMenu = () => {
       </Tooltip>
       <button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={toggleMenu}
         disabled={pending}
         aria-haspopup="menu"
         aria-expanded={isOpen}
@@ -124,7 +92,7 @@ const RefreshSiteMenu = () => {
           <motion.div
             role="menu"
             aria-label="Refresh one section"
-            onKeyDown={handleMenuKeyDown}
+            onKeyDown={onMenuKeyDown}
             initial={{ opacity: 0, y: -6, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.96 }}
