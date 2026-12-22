@@ -1,14 +1,14 @@
 import React from "react";
 import ClientPortal from "./ClientPortal";
-import { Loader } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const LogoutOverlay = () => {
   const content = (
     <div className="bg-surface/70 z-overlay fixed inset-0 flex h-screen items-center justify-center backdrop-blur-md">
       {/* Container to align the spinner and text horizontally */}
       <div className="flex items-center space-x-2">
-        {/* The Lucide Loader spinner */}
-        <Loader
+        {/* The Lucide Loader2 spinner */}
+        <Loader2
           className="text-text-primary h-9 w-9 animate-spin"
           aria-label="loading"
         />
