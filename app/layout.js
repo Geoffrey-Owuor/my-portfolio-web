@@ -167,7 +167,12 @@ export const metadata = {
   },
 
   icons: {
-    icon: "/favicon.ico",
+    // The .ico is for browsers without SVG favicons. Its explicit size keeps
+    // Chrome from preferring it.
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
     apple: "/apple-icon.png",
   },
 
