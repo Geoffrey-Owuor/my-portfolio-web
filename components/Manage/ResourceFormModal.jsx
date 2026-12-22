@@ -14,6 +14,7 @@ import { MANAGE_FIELDS, validateManageFields } from "@/utils/manageFields";
 import CustomMdEditor from "../blog/CustomMdEditor";
 import ClientPortal from "../Modules/ClientPortal";
 import { LoadingCircle } from "../Modules/LoadingCircle";
+import SelectMenu from "../Modules/SelectMenu";
 import { useToast } from "../Modules/Toaster";
 import { capitalize, MANAGE_LISTS } from "./manageLists";
 import ProjectImageField from "./ProjectImageField";
@@ -25,7 +26,7 @@ const inputClass =
 // each opening starts from the row's saved values plus any draft.
 const ResourceFormModal = ({ resource, row, onClose }) => {
   const fields = MANAGE_FIELDS[resource];
-  const { noun } = MANAGE_LISTS[resource];
+  const { noun, optionIcons } = MANAGE_LISTS[resource];
 
   const router = useRouter();
   const toast = useToast();
@@ -165,6 +166,16 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
       <div key={field.name}>
         <label
           htmlFor={id}
+          // A label click focuses a drop-down, as it does a native one, rather
+          // than opening it.
+          onClick={
+            field.type === "select"
+              ? (event) => {
+                  event.preventDefault();
+                  document.getElementById(id)?.focus();
+                }
+              : undefined
+          }
           className="text-text-muted mb-2 block text-sm font-semibold"
         >
           {field.label}
@@ -180,20 +191,15 @@ const ResourceFormModal = ({ resource, row, onClose }) => {
             describedBy={error ? errorId : undefined}
           />
         ) : field.type === "select" ? (
-          <select
+          <SelectMenu
             {...shared}
             {...aria}
-            className={`${inputClass} cursor-pointer`}
-          >
-            <option value="">
-              {field.emptyLabel ?? `Choose a ${field.label.toLowerCase()}`}
-            </option>
-            {field.options.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            options={field.options}
+            emptyLabel={field.emptyLabel}
+            placeholder={`Choose a ${field.label.toLowerCase()}`}
+            renderIcon={optionIcons?.[field.name]}
+            className={inputClass}
+          />
         ) : field.type === "textarea" ? (
           <textarea
             {...shared}

@@ -1,8 +1,11 @@
+import { createElement } from "react";
+import { skillIcons } from "@/assets/assets";
 import { SKILL_CATEGORIES, SKILL_ICONS } from "@/utils/skills";
 
 // How each list reads on /manage. Field rules live in utils/manageFields.js.
 // `groups` splits a list under headings, in that order, by `groupBy`; rows
-// move only within their group.
+// move only within their group. `optionIcons` draws the icons in a select
+// field's menu, keyed by field name.
 export const MANAGE_LISTS = {
   projects: {
     noun: "project",
@@ -32,6 +35,11 @@ export const MANAGE_LISTS = {
     reorderable: true,
     groupBy: "category",
     groups: SKILL_CATEGORIES,
+    optionIcons: {
+      icon: (id) =>
+        skillIcons[id] &&
+        createElement(skillIcons[id], { className: "size-5" }),
+    },
   },
   "soft-skills": {
     noun: "soft skill",
