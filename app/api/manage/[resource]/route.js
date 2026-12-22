@@ -28,6 +28,8 @@ export async function POST(request, { params }) {
   if (Object.keys(errors).length > 0) return invalidFields(errors);
 
   try {
+    if (resource.createSlug) values.slug = await resource.createSlug(values);
+
     const { text, params: sqlParams } = insertRow(
       resource,
       Object.keys(values),

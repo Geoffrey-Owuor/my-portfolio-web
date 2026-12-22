@@ -13,8 +13,9 @@ export async function GET() {
   ]);
 
   return NextResponse.json({
-    projects: (projects ?? []).map(({ id, project_name }) => ({
+    projects: (projects ?? []).map(({ id, slug, project_name }) => ({
       id,
+      slug,
       title: project_name,
     })),
     blogs: (blogs ?? []).map(({ id, slug, blog_title }) => ({

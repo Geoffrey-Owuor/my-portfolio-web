@@ -13,7 +13,7 @@ const DRIFT = 10;
  * a window onto a larger page. Projects without a screenshot get a quiet
  * placeholder so the grid's card heights stay even.
  */
-const ProjectThumb = ({ projectId, image, name }) => {
+const ProjectThumb = ({ slug, image, name }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   // Pointer position across the frame, -0.5 … 0.5 on each axis.
@@ -56,8 +56,8 @@ const ProjectThumb = ({ projectId, image, name }) => {
         </motion.div>
       ) : (
         <div className="text-text-muted absolute inset-0 flex items-center justify-center bg-[radial-gradient(var(--border-subtle)_1px,transparent_1px)] [background-size:14px_14px] font-mono text-xs">
-          <span className="bg-surface-raised rounded-chip px-2 py-1">
-            ~/projects/{projectId}
+          <span className="bg-surface-raised rounded-chip mx-4 truncate px-2 py-1">
+            ~/projects/{slug}
           </span>
         </div>
       )}

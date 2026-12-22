@@ -67,12 +67,12 @@ const ProjectsWrapper = ({ projects }) => {
                   opened in a new tab. Its name is the project's title; the
                   rest of the card is still read as its content. */}
               <ProgressLink
-                href={`/projects/${project.id}`}
+                href={`/projects/${project.slug}`}
                 aria-labelledby={`project-title-${project.id}`}
                 className="group border-border-subtle hover:border-accent focus-visible:border-accent rounded-card flex h-full flex-col overflow-hidden border p-6 transition-colors duration-150 focus-visible:outline-none"
               >
                 <ProjectThumb
-                  projectId={project.id}
+                  slug={project.slug}
                   image={project.project_image}
                   name={project.project_name}
                 />
