@@ -4,9 +4,15 @@ import { createBlogSlug } from "@/lib/BlogSlug";
 import { notifyIndexNow } from "@/lib/IndexNow";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
-import { validateBlog } from "@/utils/blogFields";
+import { isValidId } from "@/lib/manage/api";
+import { DRAFT_GONE_MESSAGE, validateBlog } from "@/utils/blogFields";
 import { estimateReadTime } from "@/utils/markdownText";
 
+const draftGone = () =>
+  NextResponse.json({ message: DRAFT_GONE_MESSAGE }, { status: 404 });
+
+// Publishes a post. With a `draftId`, it takes that draft's place: the text
+// still comes from the body, so edits not yet saved to the draft are included.
 export async function POST(request) {
   try {
     const user = await verifyAccessTokenJWT();
@@ -36,9 +42,25 @@ export async function POST(request) {
       );
     }
 
-    const blogQuery = `INSERT INTO blogs
-                       (user_id, blog_title, blog_author, blog_date, read_time, blog_content, author_tagline, slug)
-                       VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7)`;
+    const draftId = body?.draftId ?? null;
+    if (draftId !== null && !isValidId(draftId)) return draftGone();
+
+    const insertInto = `INSERT INTO blogs
+                       (user_id, blog_title, blog_author, blog_date, read_time, blog_content, author_tagline, slug)`;
+    // One statement, so the draft is removed only if the post is stored, and a
+    // draft that's already gone (published twice, say) stores nothing.
+    const blogQuery =
+      draftId === null
+        ? `${insertInto}
+           VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7)
+           RETURNING id`
+        : `WITH draft AS (
+             DELETE FROM blog_drafts WHERE id = $8 AND user_id = $1
+             RETURNING user_id
+           )
+           ${insertInto}
+           SELECT user_id, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7 FROM draft
+           RETURNING id`;
     const slug = await createBlogSlug(values.title);
     const blogParams = [
       user.id,
@@ -49,9 +71,11 @@ export async function POST(request) {
       values.content,
       values.tagline,
       slug,
+      ...(draftId === null ? [] : [draftId]),
     ];
 
-    await query(blogQuery, blogParams);
+    const rows = await query(blogQuery, blogParams);
+    if (rows.length === 0) return draftGone();
 
     revalidateTag("BlogsData");
     after(() => notifyIndexNow([`/blog/${slug}`, "/blogs"]));

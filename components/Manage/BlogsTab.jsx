@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, PenLine, Plus, Trash2 } from "lucide-react";
@@ -11,6 +11,7 @@ import EmptyState from "../Modules/EmptyState";
 import { LoadingCircle } from "../Modules/LoadingCircle";
 import { ProgressLink } from "../Modules/RouteProgress";
 import { useToast } from "../Modules/Toaster";
+import BlogDrafts from "./BlogDrafts";
 import { iconButtonClass } from "./manageLists";
 
 // The editor pulls in the markdown preview, so it only loads when opened.
@@ -22,10 +23,16 @@ const BlogsTab = ({ rows, author }) => {
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  // { blogId } while the editor is open; blogId is null for a new post.
+  // { kind, id, showMissing } while the editor is open (see BlogModal).
   const [editing, setEditing] = useState(null);
   const [confirmingDelete, setConfirmingDelete] = useState(null);
   const [busy, setBusy] = useState(false);
+  // Bumped to reload the drafts after the editor saves or publishes one.
+  const [draftsVersion, setDraftsVersion] = useState(0);
+  const reloadDrafts = useCallback(
+    () => setDraftsVersion((version) => version + 1),
+    [],
+  );
 
   // /createblog lands here with ?new=1. The flag is consumed once, so a reload
   // doesn't reopen the editor.
@@ -33,15 +40,11 @@ const BlogsTab = ({ rows, author }) => {
   useEffect(() => {
     if (consumedNew.current || searchParams.get("new") !== "1") return;
     consumedNew.current = true;
-    setEditing({ blogId: null });
+    setEditing({ kind: "new" });
     const params = new URLSearchParams(searchParams.toString());
     params.delete("new");
     window.history.replaceState(null, "", `?${params.toString()}`);
   }, [searchParams]);
-
-  if (rows === null) {
-    return <EmptyState command="manage blogs" failed />;
-  }
 
   const handleDelete = async () => {
     const row = confirmingDelete;
@@ -66,7 +69,7 @@ const BlogsTab = ({ rows, author }) => {
       <div className="mb-4 flex justify-end">
         <button
           type="button"
-          onClick={() => setEditing({ blogId: null })}
+          onClick={() => setEditing({ kind: "new" })}
           className="bg-text-primary text-surface rounded-control inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90"
         >
           <Plus className="h-4 w-4" />
@@ -74,7 +77,20 @@ const BlogsTab = ({ rows, author }) => {
         </button>
       </div>
 
-      {rows.length === 0 ? (
+      <BlogDrafts
+        version={draftsVersion}
+        onReload={reloadDrafts}
+        onEdit={(id, showMissing = false) =>
+          setEditing({ kind: "draft", id, showMissing })
+        }
+      />
+
+      <h2 className="text-text-primary text-h3 mt-10 mb-4 font-semibold">
+        Published
+      </h2>
+      {rows === null ? (
+        <EmptyState command="manage blogs" failed />
+      ) : rows.length === 0 ? (
         <EmptyState command="manage blogs" emptyMessage="No posts yet." />
       ) : (
         <ul className="space-y-2">
@@ -103,7 +119,7 @@ const BlogsTab = ({ rows, author }) => {
                 </ProgressLink>
                 <button
                   type="button"
-                  onClick={() => setEditing({ blogId: row.id })}
+                  onClick={() => setEditing({ kind: "post", id: row.id })}
                   aria-label={`Edit ${row.blog_title}`}
                   className={iconButtonClass}
                 >
@@ -125,8 +141,9 @@ const BlogsTab = ({ rows, author }) => {
 
       {editing && (
         <BlogModal
-          blogId={editing.blogId}
+          {...editing}
           defaultAuthor={author ?? ""}
+          onDraftsChange={reloadDrafts}
           onClose={() => setEditing(null)}
         />
       )}

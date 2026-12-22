@@ -15,14 +15,38 @@ import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { useBackdropClose } from "@/hooks/useBackdropClose";
 import { useFormDraft } from "@/hooks/useFormDraft";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
-import { validateBlog } from "@/utils/blogFields";
+import { blogFormKey, validateBlog } from "@/utils/blogFields";
 
-// The form for a new post (`blogInfo` null) or a loaded one. Mounted once the
-// post is in hand, so each opening starts from the saved values plus any draft.
-const BlogEditor = ({ blogInfo, defaultAuthor, modalRef, onClose }) => {
+const HEADINGS = {
+  new: {
+    title: "Write a new blog",
+    subtitle: "Share your thoughts with the world",
+  },
+  draft: {
+    title: "Edit the draft",
+    subtitle: "Only you can see this until you publish it",
+  },
+  post: {
+    title: "Edit the blog",
+    subtitle: "Update your blog content and details",
+  },
+};
+
+// The form for a new post (`blogInfo` null), a saved draft or a published post.
+// Mounted once the text is in hand, so each opening starts from the saved
+// values plus any unsaved edits this browser kept.
+const BlogEditor = ({
+  kind,
+  blogInfo,
+  defaultAuthor,
+  showMissing,
+  modalRef,
+  onDraftsChange,
+  onClose,
+}) => {
   const toast = useToast();
   const router = useRouter();
-  const isNew = !blogInfo;
+  const isPost = kind === "post";
 
   const [formData, setFormData] = useState({
     title: blogInfo?.blog_title || "",
@@ -32,22 +56,29 @@ const BlogEditor = ({ blogInfo, defaultAuthor, modalRef, onClose }) => {
   });
 
   const { hasDraft, clearDraft, discardDraft } = useFormDraft(
-    `blog-draft:${isNew ? "new" : blogInfo.blog_id}`,
+    blogFormKey(kind, blogInfo?.blog_id),
     formData,
     setFormData,
     () =>
       toast.info(
-        isNew
+        kind === "new"
           ? "Picking up where you left off."
-          : "Your unsaved edits to this post are back.",
-        { id: "blog-draft", title: "Draft restored" },
+          : `Your unsaved edits to this ${kind} are back.`,
+        { id: "blog-draft", title: "Unsaved changes restored" },
       ),
   );
 
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // One message per invalid field, shown under that field.
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState(() =>
+    showMissing ? validateBlog(formData).errors : {},
+  );
+
+  useEffect(() => {
+    if (!showMissing) return;
+    modalRef.current?.querySelector('[aria-invalid="true"]')?.focus();
+  }, [showMissing, modalRef]);
 
   useUnsavedChanges(isSubmitting);
 
@@ -82,26 +113,18 @@ const BlogEditor = ({ blogInfo, defaultAuthor, modalRef, onClose }) => {
     }
     // Publishing is public (and announced to search engines), so it asks
     // first. An edit saves straight away, like the other /manage forms.
-    if (isNew) setShowConfirmDialog(true);
-    else handleSubmit();
+    if (isPost) handleSubmit();
+    else setShowConfirmDialog(true);
   };
 
-  const handleSubmit = async () => {
-    setShowConfirmDialog(false);
+  // Sends the form, then closes the editor. `failTitle` heads the error toast.
+  const submit = async (request, { title, failTitle, onDone }) => {
     setIsSubmitting(true);
 
     try {
-      const { data } = isNew
-        ? await apiClient.post("/blogpost", formData)
-        : await apiClient.put(`/blogpost/${blogInfo.blog_id}`, formData);
-
-      // The route has already refreshed the server cache; this redraws the
-      // list and drops stale listings from the client router.
-      router.refresh();
-
-      toast.success(data.message, {
-        title: isNew ? "Blog published" : "Blog updated",
-      });
+      const { data } = await request();
+      onDone();
+      toast.success(data.message, { title });
       clearDraft();
       onClose();
     } catch (error) {
@@ -119,11 +142,62 @@ const BlogEditor = ({ blogInfo, defaultAuthor, modalRef, onClose }) => {
         "Failed to save the blog";
 
       toast.error(message, {
-        title: isNew ? "Couldn't publish the blog" : "Couldn't update the blog",
+        title: failTitle,
       });
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleSubmit = () => {
+    setShowConfirmDialog(false);
+
+    if (isPost) {
+      return submit(
+        () => apiClient.put(`/blogpost/${blogInfo.blog_id}`, formData),
+        {
+          title: "Blog updated",
+          failTitle: "Couldn't update the blog",
+          // The route has already refreshed the server cache; this redraws the
+          // list and drops stale listings from the client router.
+          onDone: () => router.refresh(),
+        },
+      );
+    }
+    return submit(
+      () =>
+        apiClient.post("/blogpost", {
+          ...formData,
+          draftId: blogInfo?.blog_id ?? null,
+        }),
+      {
+        title: "Blog published",
+        failTitle: "Couldn't publish the blog",
+        onDone: () => {
+          router.refresh();
+          if (kind === "draft") onDraftsChange?.();
+        },
+      },
+    );
+  };
+
+  const handleSaveDraft = () => {
+    const { errors: found } = validateBlog(formData, { draft: true });
+    if (Object.keys(found).length > 0) {
+      showErrors(found);
+      return;
+    }
+    submit(
+      () =>
+        kind === "draft"
+          ? apiClient.put(`/manage/drafts/${blogInfo.blog_id}`, formData)
+          : apiClient.post("/manage/drafts", formData),
+      {
+        title: "Draft saved",
+        failTitle: "Couldn't save the draft",
+        onDone: () => onDraftsChange?.(),
+      },
+    );
   };
 
   return (
@@ -146,23 +220,32 @@ const BlogEditor = ({ blogInfo, defaultAuthor, modalRef, onClose }) => {
         formData={formData}
         handleChange={handleChange}
         errors={errors}
-        IsUpdating={!isNew}
+        IsUpdating={isPost}
         isSubmitting={isSubmitting}
         canDiscard={hasDraft}
         onDiscard={discardDraft}
+        onSaveDraft={isPost ? undefined : handleSaveDraft}
       />
     </>
   );
 };
 
-// Writes a new post (`blogId` null) or edits one. An edit opens straight away
-// on a skeleton of the form and loads the post itself; if that fails, it says
-// so and closes. Mounted only while open.
-const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
+// Writes a new post, or edits a saved draft or a published post (`kind` and its
+// `id`). An edit opens straight away on a skeleton of the form and loads the
+// text itself; if that fails, it says so and closes. `showMissing` marks what a
+// draft still needs before it can be published. Mounted only while open.
+const BlogModal = ({
+  kind = "new",
+  id = null,
+  defaultAuthor = "",
+  showMissing = false,
+  onDraftsChange,
+  onClose,
+}) => {
   const toast = useToast();
   const modalRef = useRef(null);
   const titleId = useId();
-  const isNew = blogId === null;
+  const isNew = kind === "new";
   const [blogInfo, setBlogInfo] = useState(null);
 
   useHideScrollbar(true);
@@ -180,7 +263,7 @@ const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
     let current = true;
 
     apiClient
-      .get(`/manage/blogs/${blogId}`)
+      .get(kind === "draft" ? `/manage/drafts/${id}` : `/manage/blogs/${id}`)
       .then(({ data }) => {
         if (current) setBlogInfo(data);
       })
@@ -188,7 +271,10 @@ const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
         if (!current) return;
         console.error("Error loading the blog:", error);
         toast.error(error.response?.data?.message || error.message, {
-          title: "Couldn't open the blog",
+          title:
+            kind === "draft"
+              ? "Couldn't open the draft"
+              : "Couldn't open the blog",
         });
         closeRef.current();
       });
@@ -196,7 +282,7 @@ const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
     return () => {
       current = false;
     };
-  }, [blogId, isNew, toast]);
+  }, [kind, id, isNew, toast]);
 
   return (
     <ClientPortal>
@@ -225,12 +311,10 @@ const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
                   id={titleId}
                   className="text-text-primary text-2xl font-semibold"
                 >
-                  {isNew ? "Write a new blog" : "Edit the blog"}
+                  {HEADINGS[kind].title}
                 </h2>
                 <p className="text-text-muted mt-1 text-sm">
-                  {isNew
-                    ? "Share your thoughts with the world"
-                    : "Update your blog content and details"}
+                  {HEADINGS[kind].subtitle}
                 </p>
               </div>
               <button
@@ -245,9 +329,12 @@ const BlogModal = ({ blogId = null, defaultAuthor = "", onClose }) => {
 
           {isNew || blogInfo ? (
             <BlogEditor
+              kind={kind}
               blogInfo={blogInfo}
               defaultAuthor={defaultAuthor}
+              showMissing={showMissing}
               modalRef={modalRef}
+              onDraftsChange={onDraftsChange}
               onClose={onClose}
             />
           ) : (
