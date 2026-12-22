@@ -225,7 +225,7 @@ const SelectMenu = ({
         aria-hidden="true"
         className="text-text-primary flex size-5 shrink-0 items-center justify-center"
       >
-        {iconId ? renderIcon(iconId) : null}
+        {renderIcon(iconId)}
       </span>
     );
 
@@ -256,7 +256,7 @@ const SelectMenu = ({
         onBlur={close}
         className={`flex cursor-pointer items-center gap-3 text-left ${className}`}
       >
-        {selected?.id ? iconSlot(selected.id) : null}
+        {selected && iconSlot(selected.id)}
         <span
           className={`min-w-0 flex-1 truncate ${selected?.id ? "" : "text-text-muted"}`}
         >

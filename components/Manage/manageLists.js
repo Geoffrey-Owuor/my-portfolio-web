@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import { Ban } from "lucide-react";
 import { skillIcons } from "@/assets/assets";
 import { SKILL_CATEGORIES, SKILL_ICONS } from "@/utils/skills";
 
@@ -38,9 +39,16 @@ export const MANAGE_LISTS = {
     groups: SKILL_CATEGORIES,
     markUsedOptions: ["icon"],
     optionIcons: {
-      icon: (id) =>
-        skillIcons[id] &&
-        createElement(skillIcons[id], { className: "size-5" }),
+      // The empty id is the "No logo" choice.
+      icon: (id) => {
+        const Icon = id ? skillIcons[id] : Ban;
+        return (
+          Icon &&
+          createElement(Icon, {
+            className: id ? "size-5" : "text-text-muted size-5",
+          })
+        );
+      },
     },
   },
   "soft-skills": {
