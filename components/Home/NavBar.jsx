@@ -11,6 +11,7 @@ import FontSwitcher from "../Modules/FontSwitcher";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
+import ContactMenu from "./ContactMenu";
 import { RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
@@ -335,6 +336,7 @@ const NavBar = () => {
                 </ProgressLink>
               </Tooltip>
             )}
+            <ContactMenu />
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <FontSwitcher />
             </div>
