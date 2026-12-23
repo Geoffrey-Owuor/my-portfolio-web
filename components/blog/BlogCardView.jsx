@@ -20,6 +20,7 @@ const BlogCardView = ({ currentBlogs, searchQuery, highlightText }) => {
               <BlogImage
                 src={blog.blog_image}
                 preview={blog.image_preview}
+                slug={blog.slug}
                 sizes={CARD_IMAGE_SIZES}
               />
             }

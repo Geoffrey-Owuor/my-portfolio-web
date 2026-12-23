@@ -61,6 +61,7 @@ const ViewBlog = ({ blogPost }) => {
           <BlogImage
             src={blogPost.blog_image}
             preview={blogPost.image_previews[blogPost.blog_image]}
+            slug={blogPost.slug}
             sizes="(max-width: 768px) 100vw, 768px"
             priority
           />
