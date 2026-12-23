@@ -1,23 +1,19 @@
 import FadeInImage from "../Modules/FadeInImage";
-
-// Where a post has no image, or its image failed to load: the hatching of the
-// bands between sections.
-const BlogPlaceholder = () => (
-  <span className="bg-surface-raised bg-hatch absolute inset-0 block" />
-);
+import ImagePlaceholder from "../Modules/ImagePlaceholder";
 
 // A post's own image, filling its (positioned, clipped) parent. It only
-// illustrates the title beside it, so it has no alternative text.
-const BlogImage = ({ src, preview, ...image }) =>
+// illustrates the title beside it, so it has no alternative text. `slug`
+// places the placeholder's icons.
+const BlogImage = ({ src, preview, slug, ...image }) =>
   src ? (
     <FadeInImage
       {...image}
       src={src}
       blur={preview?.blur}
-      placeholder={<BlogPlaceholder />}
+      placeholder={<ImagePlaceholder seed={slug} />}
     />
   ) : (
-    <BlogPlaceholder />
+    <ImagePlaceholder seed={slug} />
   );
 
 export default BlogImage;

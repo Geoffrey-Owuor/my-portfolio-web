@@ -1,11 +1,11 @@
 "use client";
-import { ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { useCollapseOut } from "@/hooks/useCollapseOut";
 import ProjectStack from "./ProjectStack";
-import ProjectThumb from "./ProjectThumb";
 import ShowMoreButtons from "./ShowMoreButtons";
-import { ProgressLink } from "../Modules/RouteProgress";
+import ContentCard, { CARD_IMAGE_SIZES } from "../Modules/ContentCard";
+import ProjectImage from "../Project/ProjectImage";
+import ProjectPlaceholder from "../Project/ProjectPlaceholder";
 import SectionTitle from "./SectionTitle";
 import EmptyState from "../Modules/EmptyState";
 import { RevealItem } from "../Modules/ScrollReveal";
@@ -63,45 +63,31 @@ const ProjectsWrapper = ({ projects }) => {
               step={0.08}
               className={index < visibleCount ? "h-full" : "hidden"}
             >
-              {/* The card is one real link, so it can be middle-clicked or
-                  opened in a new tab. Its name is the project's title; the
-                  rest of the card is still read as its content. */}
-              <ProgressLink
+              <ContentCard
                 href={`/projects/${project.slug}`}
-                aria-labelledby={`project-title-${project.id}`}
-                className="group border-border-subtle hover:border-accent focus-visible:border-accent rounded-card flex h-full flex-col overflow-hidden border p-6 transition-colors duration-150 focus-visible:outline-none"
-              >
-                <ProjectThumb
-                  slug={project.slug}
-                  image={project.project_image}
-                  blur={project.image_blur}
-                  name={project.project_name}
-                />
-
-                <h3
-                  id={`project-title-${project.id}`}
-                  className="text-text-primary text-h3 mb-3 line-clamp-2 font-semibold"
-                >
-                  {project.project_name}
-                </h3>
-
-                {/* Tech stack pills — quick-scan metadata, high in the hierarchy */}
-                <ProjectStack projectStack={project.project_stack} limit={4} />
-
-                {/* Card Description (rendered on the server), clamped for a
-                    consistent, skimmable card height. The wrapper takes the
-                    card's spare height, not the clamped box: a line-clamp box
-                    stretched past 3 lines shows the text below its ellipsis.
-                    It also keeps the preview an only child: a server element
-                    among siblings here makes React warn about a missing key. */}
-                <div className="flex-1">{project.preview}</div>
-
-                {/* Footer: says where the card goes */}
-                <span className="border-border-subtle text-accent -mx-6 mt-4 flex items-center gap-1.5 border-t px-6 pt-4 text-sm font-semibold underline-offset-4 group-hover:underline">
-                  View case study
-                  <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-1" />
-                </span>
-              </ProgressLink>
+                name={project.project_name}
+                action="View case study"
+                media={
+                  project.project_image ? (
+                    <ProjectImage
+                      src={project.project_image}
+                      blur={project.image_blur}
+                      slug={project.slug}
+                      alt={`${project.project_name} preview`}
+                      sizes={CARD_IMAGE_SIZES}
+                    />
+                  ) : (
+                    <ProjectPlaceholder slug={project.slug} />
+                  )
+                }
+                meta={
+                  <ProjectStack
+                    projectStack={project.project_stack}
+                    limit={4}
+                  />
+                }
+                description={project.preview}
+              />
             </RevealItem>
           ))}
         </div>
