@@ -1,68 +1,66 @@
 import {
-  BLUEPRINT_SIZE,
-  GRID_CROSS,
-  GRID_LINES,
-  GRID_TILE,
   PAPERWORK,
+  SIDE_SIZE,
+  SKYLINE,
+  SKYLINE_SIZE,
   TOOLS,
-} from "@/utils/blueprint";
+} from "@/utils/heroArt";
 
-const Scene = ({ shapes, className }) => (
+const Drawing = ({ shapes, viewBox, size, className }) => (
   <svg
-    viewBox={`0 0 ${BLUEPRINT_SIZE.width} ${BLUEPRINT_SIZE.height}`}
-    width={BLUEPRINT_SIZE.width}
-    height={BLUEPRINT_SIZE.height}
+    viewBox={viewBox}
+    width={size.width}
+    height={size.height}
     fill="none"
-    strokeWidth="1"
+    strokeWidth="1.1"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={`stroke-rail-node absolute top-0 hidden opacity-65 xl:block dark:opacity-100 ${className}`}
+    className={`stroke-rail-node absolute opacity-65 dark:opacity-100 ${className}`}
   >
-    {shapes.map(({ d, transform, dashed, quiet }) => (
+    {shapes.map(({ d, transform, solid, quiet }) => (
       <path
         key={d}
         d={d}
         transform={transform}
-        strokeDasharray={dashed ? "3 5" : undefined}
-        opacity={quiet ? 0.55 : undefined}
+        className={solid ? "fill-surface stroke-none" : undefined}
+        opacity={quiet ? 0.6 : undefined}
       />
     ))}
   </svg>
 );
 
+const SIDE_BOX = `0 0 ${SIDE_SIZE.width} ${SIDE_SIZE.height}`;
+
 /**
- * The hero's background: a drafting grid that clears behind the text, with
- * line drawings in the space either side of it (from xl, where there is
- * any): paperwork on the left, the tools that replace it on the right. It
- * never moves, and sits below the festive effects.
+ * The hero's background, sketched by hand (utils/heroArt.js): Nairobi's
+ * skyline standing on the closing band, behind the bot, and in the space
+ * either side of the text (from xl, where there is any) paperwork on the left
+ * and the tools that replace it on the right. Narrow screens see the middle
+ * of the skyline. It never moves, and sits below the festive effects.
  */
 const HeroBackdrop = () => (
   <div
     aria-hidden="true"
-    className="inset-x-rails pointer-events-none absolute inset-x-0 inset-y-0 -z-20 overflow-hidden"
+    // Stops at the closing band's top line (SectionBand is h-4).
+    className="inset-x-rails pointer-events-none absolute inset-x-0 top-0 bottom-4 -z-20 overflow-hidden"
   >
-    <svg className="absolute inset-0 h-full w-full [mask-image:radial-gradient(ellipse_at_center,transparent_35%,black_85%)]">
-      <defs>
-        <pattern
-          id="hero-grid"
-          width={GRID_TILE}
-          height={GRID_TILE}
-          patternUnits="userSpaceOnUse"
-        >
-          <path d={GRID_LINES} className="stroke-border-rule" opacity="0.6" />
-          {/* On phones the text fills the width, so they'd land on words. */}
-          <path d={GRID_CROSS} className="stroke-rail-node hidden md:block" />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#hero-grid)" />
-    </svg>
-    <Scene
-      shapes={PAPERWORK}
-      className="left-0 [mask-image:linear-gradient(to_right,black_65%,transparent)]"
+    <Drawing
+      shapes={SKYLINE}
+      viewBox={`${-SKYLINE_SIZE.width / 2} ${-SKYLINE_SIZE.height} ${SKYLINE_SIZE.width} ${SKYLINE_SIZE.height}`}
+      size={SKYLINE_SIZE}
+      className="bottom-0 left-1/2 max-w-none -translate-x-1/2"
     />
-    <Scene
+    <Drawing
+      shapes={PAPERWORK}
+      viewBox={SIDE_BOX}
+      size={SIDE_SIZE}
+      className="top-0 left-0 hidden xl:block"
+    />
+    <Drawing
       shapes={TOOLS}
-      className="right-0 [mask-image:linear-gradient(to_left,black_65%,transparent)]"
+      viewBox={SIDE_BOX}
+      size={SIDE_SIZE}
+      className="top-0 right-0 hidden xl:block"
     />
   </div>
 );
