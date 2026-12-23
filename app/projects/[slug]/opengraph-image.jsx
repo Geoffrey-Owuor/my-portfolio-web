@@ -1,5 +1,11 @@
 import { getCachedProjects } from "@/cache/CachedData";
-import { cardPicture, OG_CONTENT_TYPE, OG_SIZE, pageCard } from "@/lib/OgCard";
+import {
+  cardPicture,
+  EDITABLE_CARD,
+  OG_CONTENT_TYPE,
+  OG_SIZE,
+  pageCard,
+} from "@/lib/OgCard";
 import { readProjectImageBytes } from "@/lib/ProjectImages";
 import { SITE_NAME } from "@/utils/metadata";
 
@@ -18,14 +24,18 @@ export default async function ProjectCard({ params }) {
 
   const bytes = await readProjectImageBytes(project?.project_image);
 
-  return pageCard({
-    path: "~/projects",
-    title: project?.project_name ?? "Projects",
-    tags: (project?.project_stack ?? "")
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean)
-      .slice(0, MAX_TAGS),
-    picture: bytes && (await cardPicture(bytes, "top")),
-  });
+  return pageCard(
+    {
+      path: "~/projects",
+      title: project?.project_name ?? "Projects",
+      tags: (project?.project_stack ?? "")
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+        .slice(0, MAX_TAGS),
+      picture:
+        bytes && (await cardPicture(bytes, { height: 250, position: "top" })),
+    },
+    EDITABLE_CARD,
+  );
 }

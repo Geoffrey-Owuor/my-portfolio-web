@@ -59,3 +59,31 @@ const WORDS_PER_MINUTE = 200;
 
 export const estimateReadTime = (markdown) =>
   `${Math.max(1, Math.ceil(countPostWords(markdown) / WORDS_PER_MINUTE))} min read`;
+
+// The https links of a post's images: Markdown ones, by reference or inline,
+// and <img> tags.
+export const markdownImages = (markdown) => {
+  const links = [];
+  const definitions = new Map();
+  const references = [];
+
+  const visit = (node) => {
+    if (node.type === "image") links.push(node.url);
+    else if (node.type === "imageReference") references.push(node.identifier);
+    else if (node.type === "definition")
+      definitions.set(node.identifier, node.url);
+    else if (node.type === "html") {
+      for (const [, link] of node.value.matchAll(
+        /<img\b[^>]*?\ssrc\s*=\s*["']([^"']+)["']/gi,
+      )) {
+        links.push(link.replaceAll("&amp;", "&"));
+      }
+    }
+    node.children?.forEach(visit);
+  };
+  visit(parser.parse(markdown));
+
+  return [...links, ...references.map((id) => definitions.get(id))].filter(
+    (link) => link?.startsWith("https://"),
+  );
+};

@@ -25,7 +25,8 @@ Path alias: `@/*` maps to the repo root (see `jsconfig.json`), e.g. `@/lib/db`, 
 ### Data layer
 
 - `lib/db.js` exports a single `query(queryString, params)` helper built on `@neondatabase/serverless`'s `Pool`. It uses a global singleton pool in development (`globalThis.postgresPool`) to survive HMR, and a fresh pool in production. All raw SQL lives inline in the calling module — there is no ORM/query builder. Schema changes are kept as SQL files in `db/migrations/`.
-- `lib/ObjectStorage.js` is the shared S3 client for Neon Object Storage (private bucket, `NEON_STORAGE_*`). `lib/ResumeStorage.js` and `lib/ProjectImages.js` build on it, and both kinds of file are streamed from our own origin (`/resume/file`, `/project-images/[name]`). A project image's name is never reused, so its route is cached permanently. `projects.project_image` holds the URL path. When an image is replaced or removed, change the database first and delete the old object after: a leftover object is harmless, a missing one breaks the page. An upload also stores the image's blurred preview and real size (`image_blur`, `image_width`, `image_height`, from `utils/imagePreview.js`), so write them wherever `project_image` is written. `components/Project/ProjectImage` shows the preview until the image loads, and `ProjectPlaceholder` if it fails.
+- `lib/ObjectStorage.js` is the shared S3 client for Neon Object Storage (private bucket, `NEON_STORAGE_*`). `lib/ResumeStorage.js` and `lib/ProjectImages.js` build on it, and both kinds of file are streamed from our own origin (`/resume/file`, `/project-images/[name]`). A project image's name is never reused, so its route is cached permanently. `projects.project_image` holds the URL path. When an image is replaced or removed, change the database first and delete the old object after: a leftover object is harmless, a missing one breaks the page. An upload also stores the image's blurred preview and real size (`image_blur`, `image_width`, `image_height`, from `utils/imagePreview.js`), so write them wherever `project_image` is written. `components/Project/ProjectImage` shows the preview until the image loads, and `ProjectPlaceholder` if it fails (through `Modules/FadeInImage`, which blog images use too).
+- Blog images stay on other sites: `blogs.blog_image` is an optional https link, and `image_previews` maps every image link in the post (its own and the Markdown ones) to `{ blur, width, height }`. Both blog write routes make the previews with `utils/blogImages.js`, which fetches each image through `utils/remoteImage.js` (public https addresses only; never fetch a link from content any other way). Only hosts in `utils/imageHosts.mjs` (Unsplash) go through the image optimizer; the rest load directly. A draft has the link but no previews.
 - Public URLs use slugs (`/blog/[slug]`, `/projects/[slug]`), made by `lib/Slugs.js` when the post or project is created and never changed after, so renaming keeps the link. Old numeric links redirect. `/manage` and its API use ids.
 - The résumé's web version: on upload, `lib/ResumeExtract.js` reads the PDF's text with pdf.js (server-side, bundled; don't make `pdfjs-dist` a `serverExternalPackages` entry, it breaks the client viewer's build) into typed blocks, stored as `resume/<key>.json` beside the PDF. `/resume` and the /manage Résumé tab share `components/Resume/ResumeView` (Web/PDF switch, `?view=pdf`). The owner can rebuild it from the current PDF or hide it from visitors (`/api/resume/html`, `POST`/`PATCH`). It's heuristic, so a PDF with an unusual layout (two columns, say) may need hiding rather than fixing.
 - `cache/CachedData.js`, `cache/BlogsData.js` wrap DB reads in `unstable_cache(fn, [key], { tags: [...] })`, so homepage sections (skills, projects, experience, education) and blog listings are cached and only re-fetched on tag-based revalidation.
@@ -71,6 +72,10 @@ One effect at a time, in the homepage hero, chosen in /manage's Settings tab: Of
 - Motion over 5 seconds needs the visitor's pause control; effects that play once set a `duration` under 5 and get Replay. Reduced motion shows decorations only (lights, diyas, the bot's costume).
 - Every effect needs its own colours per theme.
 
+### Hero background
+
+`Home/HeroBackdrop` is a still, hand-sketched scene below the festive effects (`-z-20`): Nairobi's skyline on the closing band, with paperwork and app drawings beside the text from xl. The art is path data in `utils/heroArt.js`, drawn with the seeded wobbly pen in `utils/pen.js`, and is shared with the preview cards. Anything within 340px of the skyline's middle must stay under about 75px tall to clear the text. Avoid grid and dot patterns here: they were tried and rejected as generic.
+
 ### App Router structure
 
 - Route groups: `app/(auth)/login`, `app/(blogposts)/blog/[slug]` and `app/(blogposts)/blogs` — grouped for organization only, no shared layout side effects beyond routing.
@@ -95,6 +100,10 @@ The contact form's email path:
 - `lib/SendMail.js` — uses `RECIPIENT_EMAIL` for the contact form target address.
 - `utils/EmailTemplate.js` — HTML email template used by the contact form (`app/api/submitfeedback`).
 - `sendPasswordChangedNotice()` in `lib/SendMail.js` (template `utils/PasswordChangedEmail.js`) emails the account's own address after `PUT /api/manage/password` (the account menu's Change password). With Resend's `onboarding@resend.dev` sender it only reaches the Resend account's address.
+
+### Social preview cards
+
+`lib/OgCard.jsx` draws them all: `homeCard()` and `pageCard({ path, title, tags, meta, picture })`. A route with its own `opengraph-image.jsx` and `twitter-image.jsx` must pass `siteImage: false` to `pageMetadata`, or the site card wins. Satori can't read WebP or AVIF, so pictures go through `cardPicture()`.
 
 ### Styling
 

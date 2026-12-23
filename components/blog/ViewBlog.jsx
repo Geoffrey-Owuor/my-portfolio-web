@@ -8,6 +8,7 @@ import TableOfContents, {
   MobileTableOfContents,
 } from "../Modules/TableOfContents";
 import BlogNav from "./BlogNav";
+import BlogImage from "./BlogImage";
 import MarkdownContent from "./MarkdownContent";
 
 // Rendered on the server, so readers don't download the markdown and syntax
@@ -55,8 +56,22 @@ const ViewBlog = ({ blogPost }) => {
       // where each link lands before they commit to it.
       footer={<BlogNav blogPost={blogPost} />}
     >
+      {blogPost.blog_image && (
+        <div className="rounded-card relative mb-8 aspect-video overflow-hidden">
+          <BlogImage
+            src={blogPost.blog_image}
+            preview={blogPost.image_previews[blogPost.blog_image]}
+            sizes="(max-width: 768px) 100vw, 768px"
+            priority
+          />
+        </div>
+      )}
       <MobileTableOfContents headings={headings} />
-      <MarkdownContent content={blogPost.blog_content} headings={headings} />
+      <MarkdownContent
+        content={blogPost.blog_content}
+        headings={headings}
+        imagePreviews={blogPost.image_previews}
+      />
     </ArticleLayout>
   );
 };

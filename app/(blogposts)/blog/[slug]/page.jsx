@@ -45,6 +45,7 @@ const readBlogInfo = async (slug) => {
       )
       SELECT
         b.id, b.slug, b.blog_title, b.blog_author, b.blog_date, b.updated_at, b.read_time, b.blog_content, b.author_tagline,
+        b.blog_image, b.image_previews,
 
         n.is_first_blog,
         n.is_last_blog,
@@ -153,8 +154,8 @@ const page = async ({ params }) => {
           ).toISOString(),
           url: `${SITE_URL}/blog/${blogPost.slug}`,
           mainEntityOfPage: `${SITE_URL}/blog/${blogPost.slug}`,
-          // The site card: the post's own card has a build-hashed URL.
-          image: `${SITE_URL}${OG_IMAGE}`,
+          // Else the site card: the post's own card has a build-hashed URL.
+          image: blogPost.blog_image ?? `${SITE_URL}${OG_IMAGE}`,
           author: { "@id": PERSON_ID, name: blogPost.blog_author },
         }}
       />

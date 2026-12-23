@@ -13,6 +13,12 @@ import { SITE_NAME } from "@/utils/metadata";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
+// For a card whose text or picture can be edited: next/og's default is a year,
+// at an address that doesn't change with the content.
+export const EDITABLE_CARD = {
+  headers: { "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+};
+
 // The dark theme's tokens (styles/globals.css), as hex.
 const COLORS = {
   surface: "#030712",
@@ -25,7 +31,7 @@ const COLORS = {
   eye: "#5fe3f8",
 };
 
-const PICTURE = { width: 500, height: 300 };
+const PICTURE_WIDTH = 500;
 
 const svgUrl = (svg) =>
   `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
@@ -79,23 +85,31 @@ const frame = {
 };
 
 /**
- * A picture ready for a card, cropped to its place, as a data: URL. Resolves
- * to null when the bytes can't be decoded, and the card goes without.
- * `position` is what the crop keeps ("top" for a screenshot).
+ * A picture ready for a card, cropped to its place. Resolves to
+ * { src, width, height }, or to null when the bytes can't be decoded and the
+ * card goes without. `position` is what the crop keeps.
  */
-export const cardPicture = async (bytes, position = "centre") => {
+export const cardPicture = async (
+  bytes,
+  { height = 300, position = "centre" } = {},
+) => {
   try {
     const jpeg = await sharp(bytes)
       .autoOrient()
       .resize({
-        ...PICTURE,
+        width: PICTURE_WIDTH,
+        height,
         fit: "cover",
         position,
       })
       .flatten({ background: COLORS.raised })
       .jpeg({ quality: 85 })
       .toBuffer();
-    return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
+    return {
+      src: `data:image/jpeg;base64,${jpeg.toString("base64")}`,
+      width: PICTURE_WIDTH,
+      height,
+    };
   } catch (error) {
     console.error("Failed to prepare a preview card's picture:", error);
     return null;
@@ -279,8 +293,7 @@ export const pageCard = async (
           {picture && (
             // eslint-disable-next-line @next/next/no-img-element -- rendered by Satori
             <img
-              src={picture}
-              {...PICTURE}
+              {...picture}
               style={{
                 borderRadius: 16,
                 border: `2px solid ${COLORS.rule}`,

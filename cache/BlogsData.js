@@ -7,6 +7,7 @@ const getBlogData = async () => {
   // out of the cache entry (unstable_cache caps one at 2 MB).
   const blogsQuery = `
     SELECT id, slug, blog_title, blog_author, blog_date, updated_at, read_time,
+           blog_image, image_previews -> blog_image AS image_preview,
            LEFT(blog_content, 2000) AS content_head
     FROM blogs
     ORDER BY blog_date DESC, id DESC

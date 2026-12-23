@@ -4,6 +4,7 @@ import rehypeRaw from "rehype-raw";
 import rehypeSanitize from "rehype-sanitize";
 import { highlightPlugin } from "@/utils/rehypeHighlight";
 import { rehypeBlogAnchors, sanitizeSchema } from "@/utils/markdownPlugins";
+import MarkdownImage from "./MarkdownImage";
 import MarkdownCodeBlock from "./MarkdownCodeBlock";
 import HeadingLink from "./HeadingLink";
 
@@ -31,15 +32,7 @@ const baseComponents = {
       <table {...withoutNode(props)} className="my-0" />
     </div>
   ),
-  img: (props) => (
-    // eslint-disable-next-line @next/next/no-img-element -- post images of unknown size
-    <img
-      {...withoutNode(props)}
-      alt={props.alt ?? ""}
-      loading="lazy"
-      decoding="async"
-    />
-  ),
+  img: (props) => <MarkdownImage {...withoutNode(props)} />,
 };
 
 // Section headings with a self-link, for the published post
@@ -63,12 +56,21 @@ export const headingComponents = {
 
 const postComponents = { ...baseComponents, ...headingComponents };
 
+const withPreviews = (components, previews) => ({
+  ...components,
+  img: (props) => (
+    <MarkdownImage {...withoutNode(props)} preview={previews[props.src]} />
+  ),
+});
+
 const SIZE_CLASSES = { lg: "prose-lg", sm: "prose-sm" };
 
 // Post markdown, shared by the post page (on the server) and the editor
 // preview (in the browser) so both render the same thing. `headings` comes
-// from extractHeadings and supplies the ids; the preview passes none.
-const MarkdownContent = ({ content, headings, size = "lg" }) => {
+// from extractHeadings and supplies the ids, and `imagePreviews` is the post's
+// saved previews by link; the editor's preview passes neither.
+const MarkdownContent = ({ content, headings, imagePreviews, size = "lg" }) => {
+  const components = headings ? postComponents : baseComponents;
   const idsByOffset = headings
     ? new Map(headings.map((h) => [h.offset, h.id]))
     : undefined;
@@ -87,7 +89,9 @@ const MarkdownContent = ({ content, headings, size = "lg" }) => {
           highlightPlugin,
           [rehypeBlogAnchors, { idsByOffset }],
         ]}
-        components={headings ? postComponents : baseComponents}
+        components={
+          imagePreviews ? withPreviews(components, imagePreviews) : components
+        }
       >
         {content}
       </ReactMarkdown>
