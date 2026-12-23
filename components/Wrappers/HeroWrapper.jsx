@@ -27,14 +27,17 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
  * waiting for hydration.
  *
  * `festivity` is the owner's setting for the festive effect drawn behind all
- * this (see Festive/HeroFestivity), or null for none.
+ * this (see Festive/HeroFestivity), or null for none. `backdrop` is the still pattern
+ * beneath it (HeroBackdrop), passed in so it stays a Server Component.
  */
-const HeroWrapper = ({ festivity }) => {
+const HeroWrapper = ({ festivity, backdrop }) => {
   const festive = useFestivity(festivity);
   const headlineRef = useRef(null);
 
   return (
     <section id="home" className="container-page relative isolate">
+      {backdrop}
+
       {/* Who, centred: name, role and where I am on one mono line (the name
           on a line of its own on phones), then the contact and profile
           links and my photo. */}
