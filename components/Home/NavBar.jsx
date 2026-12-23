@@ -13,7 +13,6 @@ import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
 import ContactMenu from "./ContactMenu";
 import ProfileLink, { profileItems } from "./ProfileLink";
-import { RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
 import { AnimatePresence, motion } from "framer-motion";
@@ -91,7 +90,6 @@ const NavBar = () => {
   // is active until the user navigates back to a section.
   const activeKey = useMemo(() => {
     if (pathname === "/blogs") return "blogs";
-    if (pathname === RESUME_URL) return "resume";
     return isInHome ? activeId : "";
   }, [pathname, isInHome, activeId]);
 
@@ -294,9 +292,8 @@ const NavBar = () => {
                 </Tab>
               ))}
 
-              {/* Blogs and Résumé fit from custom-content (1200px) up, in
-                  every font and with the back button; below it they're in
-                  the command palette. */}
+              {/* Blogs shows from custom-content (1200px) up; below it, it's
+                  in the command palette. The résumé is in ContactMenu. */}
 
               <Tab
                 as={ProgressLink}
@@ -308,18 +305,6 @@ const NavBar = () => {
                 }}
               >
                 Blogs
-              </Tab>
-
-              <Tab
-                as={ProgressLink}
-                className="custom-content:block hidden"
-                isActive={activeKey === "resume"}
-                href={RESUME_URL}
-                onClick={(e) => {
-                  if (pathname === RESUME_URL) e.preventDefault();
-                }}
-              >
-                Résumé
               </Tab>
             </ul>
           </div>
@@ -501,21 +486,6 @@ const NavBar = () => {
                 className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control block w-full px-4 py-3 text-base transition-colors"
               >
                 Blogs
-              </ProgressLink>
-            )}
-          </li>
-          <li>
-            {pathname === RESUME_URL ? (
-              <span className="bg-surface-raised text-text-primary rounded-control block w-full px-4 py-3 text-base">
-                Résumé
-              </span>
-            ) : (
-              <ProgressLink
-                href={RESUME_URL}
-                onClick={closeMenu}
-                className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control block w-full px-4 py-3 text-base transition-colors"
-              >
-                Résumé
               </ProgressLink>
             )}
           </li>
