@@ -9,23 +9,8 @@ const BlogCardsSkeleton = () => {
         subtitle="Thoughts and writing on software, security and emerging tech"
       />
 
-      {/* Toolbar: Create + Search + View Toggle */}
-      <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        {/* Search input skeleton */}
-        <div className="bg-border-subtle rounded-control h-11 w-full animate-pulse md:w-80" />
-
-        {/* View toggle pill, Login & Create Blog skeleton */}
-        <div className="flex flex-col items-center gap-4 md:flex-row">
-          {/* Login & Create Blog links skeleton */}
-          <div className="flex items-center gap-4">
-            <div className="bg-border-subtle rounded-chip h-4 w-12 animate-pulse" />
-            <div className="bg-border-subtle rounded-chip h-4 w-20 animate-pulse" />
-          </div>
-
-          {/* Toggle pill skeleton */}
-          <div className="bg-surface-raised rounded-control h-10 w-36 animate-pulse" />
-        </div>
-      </div>
+      {/* Search input */}
+      <div className="bg-border-subtle rounded-field mb-8 h-11.5 w-full animate-pulse md:w-md" />
 
       {/* Card Grid */}
       <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
