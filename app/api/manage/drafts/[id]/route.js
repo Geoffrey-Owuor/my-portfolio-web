@@ -24,7 +24,7 @@ export async function GET(_request, { params }) {
 
   try {
     const rows = await query(
-      `SELECT id AS blog_id, blog_title, blog_author, blog_content, author_tagline
+      `SELECT id AS blog_id, blog_title, blog_author, blog_content, author_tagline, blog_image
        FROM blog_drafts WHERE id = $1 AND user_id = $2`,
       [id, user.id],
     );
@@ -60,14 +60,16 @@ export async function PUT(request, { params }) {
          blog_author = $2,
          author_tagline = $3,
          blog_content = $4,
+         blog_image = $5,
          updated_at = NOW()
-       WHERE id = $5 AND user_id = $6
+       WHERE id = $6 AND user_id = $7
        RETURNING id`,
       [
         values.title,
         values.author,
         values.tagline,
         values.content,
+        values.image,
         id,
         user.id,
       ],

@@ -12,6 +12,7 @@ import { LoadingCircle } from "../Modules/LoadingCircle";
 import { ProgressLink } from "../Modules/RouteProgress";
 import { useToast } from "../Modules/Toaster";
 import BlogDrafts from "./BlogDrafts";
+import BlogThumb from "./BlogThumb";
 import { iconButtonClass } from "./manageLists";
 
 // The editor pulls in the markdown preview, so it only loads when opened.
@@ -23,7 +24,7 @@ const BlogsTab = ({ rows, author }) => {
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  // { kind, id, showMissing } while the editor is open (see BlogModal).
+  // { kind, id, showMissing, focusField } while the editor is open (see BlogModal).
   const [editing, setEditing] = useState(null);
   const [confirmingDelete, setConfirmingDelete] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -80,8 +81,8 @@ const BlogsTab = ({ rows, author }) => {
       <BlogDrafts
         version={draftsVersion}
         onReload={reloadDrafts}
-        onEdit={(id, showMissing = false) =>
-          setEditing({ kind: "draft", id, showMissing })
+        onEdit={(id, showMissing = false, focusField) =>
+          setEditing({ kind: "draft", id, showMissing, focusField })
         }
       />
 
@@ -100,6 +101,14 @@ const BlogsTab = ({ rows, author }) => {
               data-row={row.id}
               className="border-border-subtle bg-surface rounded-card flex flex-col gap-2 border p-4 sm:flex-row sm:items-center sm:gap-4"
             >
+              <BlogThumb
+                title={row.blog_title}
+                src={row.blog_image}
+                preview={row.image_preview}
+                onClick={() =>
+                  setEditing({ kind: "post", id: row.id, focusField: "image" })
+                }
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-text-primary line-clamp-2 text-sm font-medium wrap-anywhere">
                   {row.blog_title}

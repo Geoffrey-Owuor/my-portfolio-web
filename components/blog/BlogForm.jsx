@@ -10,6 +10,7 @@ import {
   Library,
 } from "lucide-react";
 import { ProgressLink } from "../Modules/RouteProgress";
+import BlogImageField from "./BlogImageField";
 import CustomMdEditor from "./CustomMdEditor";
 import { countPostWords } from "@/utils/markdownText";
 import { BLOG_LIMITS } from "@/utils/blogFields";
@@ -118,6 +119,14 @@ const BlogForm = ({
             />
             <FieldError id="tagline-error" message={errors.tagline} />
           </div>
+
+          <BlogImageField
+            value={formData.image}
+            onChange={handleChange}
+            inputClass={inputClass}
+            inputProps={invalidProps(errors, "image")}
+            error={<FieldError id="image-error" message={errors.image} />}
+          />
 
           {/* Content Textarea */}
           <div>

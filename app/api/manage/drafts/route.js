@@ -19,7 +19,7 @@ export async function GET() {
 
   try {
     const drafts = await query(
-      `SELECT id, blog_title, updated_at,
+      `SELECT id, blog_title, blog_image, updated_at,
               blog_author IS NOT NULL AS has_author,
               blog_content IS NOT NULL AS has_content
        FROM blog_drafts WHERE user_id = $1
@@ -49,9 +49,16 @@ export async function POST(request) {
   try {
     await query(
       `INSERT INTO blog_drafts
-         (user_id, blog_title, blog_author, author_tagline, blog_content)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [user.id, values.title, values.author, values.tagline, values.content],
+         (user_id, blog_title, blog_author, author_tagline, blog_content, blog_image)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        user.id,
+        values.title,
+        values.author,
+        values.tagline,
+        values.content,
+        values.image,
+      ],
     );
     return NextResponse.json(
       { message: "Only you can see it until you publish it." },

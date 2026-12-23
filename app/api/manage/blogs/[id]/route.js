@@ -19,7 +19,7 @@ export async function GET(_request, { params }) {
 
   try {
     const rows = await query(
-      `SELECT id AS blog_id, blog_title, blog_author, blog_content, author_tagline
+      `SELECT id AS blog_id, blog_title, blog_author, blog_content, author_tagline, blog_image
        FROM blogs WHERE id = $1 AND user_id = $2`,
       [id, user.id],
     );

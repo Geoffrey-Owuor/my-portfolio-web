@@ -5,7 +5,12 @@ import { notifyIndexNow } from "@/lib/IndexNow";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { isValidId } from "@/lib/manage/api";
-import { DRAFT_GONE_MESSAGE, validateBlog } from "@/utils/blogFields";
+import {
+  BAD_IMAGE_MESSAGE,
+  DRAFT_GONE_MESSAGE,
+  validateBlog,
+} from "@/utils/blogFields";
+import { createBlogPreviews } from "@/utils/blogImages";
 import { estimateReadTime } from "@/utils/markdownText";
 
 const draftGone = () =>
@@ -45,21 +50,29 @@ export async function POST(request) {
     const draftId = body?.draftId ?? null;
     if (draftId !== null && !isValidId(draftId)) return draftGone();
 
+    const { previews, badImage } = await createBlogPreviews(values);
+    if (badImage) {
+      return NextResponse.json(
+        { message: BAD_IMAGE_MESSAGE, errors: { image: BAD_IMAGE_MESSAGE } },
+        { status: 400 },
+      );
+    }
+
     const insertInto = `INSERT INTO blogs
-                       (user_id, blog_title, blog_author, blog_date, read_time, blog_content, author_tagline, slug)`;
+                       (user_id, blog_title, blog_author, blog_date, read_time, blog_content, author_tagline, slug, blog_image, image_previews)`;
     // One statement, so the draft is removed only if the post is stored, and a
     // draft that's already gone (published twice, say) stores nothing.
     const blogQuery =
       draftId === null
         ? `${insertInto}
-           VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7)
+           VALUES ($1, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7, $8, $9)
            RETURNING id`
         : `WITH draft AS (
-             DELETE FROM blog_drafts WHERE id = $8 AND user_id = $1
+             DELETE FROM blog_drafts WHERE id = $10 AND user_id = $1
              RETURNING user_id
            )
            ${insertInto}
-           SELECT user_id, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7 FROM draft
+           SELECT user_id, $2, $3, CURRENT_TIMESTAMP, $4, $5, $6, $7, $8, $9 FROM draft
            RETURNING id`;
     const slug = await createBlogSlug(values.title);
     const blogParams = [
@@ -71,6 +84,8 @@ export async function POST(request) {
       values.content,
       values.tagline,
       slug,
+      values.image,
+      previews,
       ...(draftId === null ? [] : [draftId]),
     ];
 
