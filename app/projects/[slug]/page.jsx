@@ -111,6 +111,8 @@ export async function generateMetadata({ params }) {
     description,
     path: `/projects/${projectInfo.slug}`,
     type: "article",
+    // The route has its own card (./opengraph-image.jsx).
+    siteImage: false,
   });
 }
 

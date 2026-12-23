@@ -10,6 +10,8 @@ export const metadata = pageMetadata({
   description:
     "Explore easy-to-understand tech blogs covering software development, cybersecurity, cryptocurrency, cloud computing, and emerging technologies.",
   path: "/blogs",
+  // The route has its own card (./opengraph-image.jsx).
+  siteImage: false,
 });
 
 const BlogCardsData = async () => {
