@@ -11,7 +11,8 @@ import FontSwitcher from "../Modules/FontSwitcher";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
-import { RESUME_URL } from "@/utils/links";
+import ContactMenu from "./ContactMenu";
+import ProfileLink, { profileItems } from "./ProfileLink";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
 import { AnimatePresence, motion } from "framer-motion";
@@ -89,7 +90,6 @@ const NavBar = () => {
   // is active until the user navigates back to a section.
   const activeKey = useMemo(() => {
     if (pathname === "/blogs") return "blogs";
-    if (pathname === RESUME_URL) return "resume";
     return isInHome ? activeId : "";
   }, [pathname, isInHome, activeId]);
 
@@ -292,9 +292,8 @@ const NavBar = () => {
                 </Tab>
               ))}
 
-              {/* Blogs and Résumé fit from custom-content (1200px) up, in
-                  every font and with the back button; below it they're in
-                  the command palette. */}
+              {/* Blogs shows from custom-content (1200px) up; below it, it's
+                  in the command palette. The résumé is in ContactMenu. */}
 
               <Tab
                 as={ProgressLink}
@@ -306,18 +305,6 @@ const NavBar = () => {
                 }}
               >
                 Blogs
-              </Tab>
-
-              <Tab
-                as={ProgressLink}
-                className="custom-content:block hidden"
-                isActive={activeKey === "resume"}
-                href={RESUME_URL}
-                onClick={(e) => {
-                  if (pathname === RESUME_URL) e.preventDefault();
-                }}
-              >
-                Résumé
               </Tab>
             </ul>
           </div>
@@ -335,6 +322,7 @@ const NavBar = () => {
                 </ProgressLink>
               </Tooltip>
             )}
+            <ContactMenu />
             <div className="text-text-muted hover:bg-surface-raised rounded-control flex h-9 w-9 items-center justify-center transition-colors">
               <FontSwitcher />
             </div>
@@ -467,7 +455,7 @@ const NavBar = () => {
         </div>
 
         {/* Mobile Navigation Links */}
-        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link
@@ -501,21 +489,26 @@ const NavBar = () => {
               </ProgressLink>
             )}
           </li>
-          <li>
-            {pathname === RESUME_URL ? (
-              <span className="bg-surface-raised text-text-primary rounded-control block w-full px-4 py-3 text-base">
-                Résumé
-              </span>
-            ) : (
-              <ProgressLink
-                href={RESUME_URL}
+        </ul>
+
+        {/* The hero's contact and profile links, always in view below the
+            list. Captioned, because touch screens never show tooltips. */}
+        <ul
+          aria-label="Contact and profiles"
+          className="border-border-subtle grid shrink-0 grid-cols-4 border-t px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
+          {profileItems.map((item) => (
+            <li key={item.label}>
+              <ProfileLink
+                item={item}
                 onClick={closeMenu}
-                className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control block w-full px-4 py-3 text-base transition-colors"
+                className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control flex w-full flex-col items-center gap-1.5 py-2.5 text-[11px] whitespace-nowrap transition-colors"
               >
-                Résumé
-              </ProgressLink>
-            )}
-          </li>
+                <item.Icon className="h-5 w-5" />
+                {item.caption ?? item.label}
+              </ProfileLink>
+            </li>
+          ))}
         </ul>
       </div>
 

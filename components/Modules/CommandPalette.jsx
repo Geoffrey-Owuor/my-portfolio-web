@@ -20,9 +20,10 @@ import {
 } from "lucide-react";
 import ClientPortal from "./ClientPortal";
 import { useProgressRouter } from "./RouteProgress";
+import { useCopyEmail } from "@/hooks/useCopyEmail";
 import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { sections } from "../Home/sections";
-import { EMAIL, GITHUB_URL, RESUME_URL } from "@/utils/links";
+import { GITHUB_URL, LINKEDIN_URL, RESUME_URL } from "@/utils/links";
 
 // Fetched once per page load, the first time the palette opens.
 let searchIndexPromise = null;
@@ -75,6 +76,7 @@ const CommandPalette = ({ isOpen, onClose }) => {
   const listRef = useRef(null);
   const pathname = usePathname();
   const router = useProgressRouter();
+  const copyEmail = useCopyEmail();
   const { resolvedTheme, setTheme } = useTheme();
   const prefersReducedMotion = usePrefersReducedMotion();
 
@@ -159,6 +161,13 @@ const CommandPalette = ({ isOpen, onClose }) => {
         run: () => setTheme(resolvedTheme === "dark" ? "light" : "dark"),
       },
       {
+        id: "action-linkedin",
+        group: "Actions",
+        label: "Open LinkedIn profile",
+        icon: ArrowUpRight,
+        run: () => openExternal(LINKEDIN_URL),
+      },
+      {
         id: "action-github",
         group: "Actions",
         label: "Open GitHub profile",
@@ -168,14 +177,12 @@ const CommandPalette = ({ isOpen, onClose }) => {
       {
         id: "action-email",
         group: "Actions",
-        label: "Email Jeff",
+        label: "Copy email address",
         icon: Mail,
-        run: () => {
-          window.location.href = `mailto:${EMAIL}`;
-        },
+        run: copyEmail,
       },
     ];
-  }, [index, signedIn, pathname, router, resolvedTheme, setTheme]);
+  }, [index, signedIn, pathname, router, resolvedTheme, setTheme, copyEmail]);
 
   const results = useMemo(() => {
     const needle = foldForSearch(queryText.trim());
