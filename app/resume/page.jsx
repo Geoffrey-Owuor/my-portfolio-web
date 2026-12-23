@@ -17,6 +17,8 @@ export const metadata = pageMetadata({
   description:
     "Geoffrey Owuor's résumé: experience, education and skills as a software developer.",
   path: "/resume",
+  // The route has its own card (./opengraph-image.jsx).
+  siteImage: false,
 });
 
 // The web version is an extra: if it can't be read, the PDF still shows.

@@ -10,6 +10,7 @@ import { formatDate } from "@/utils/Helpers";
 import ConfirmationDialog from "../Modules/ConfirmationDialog";
 import { LoadingCircle } from "../Modules/LoadingCircle";
 import { useToast } from "../Modules/Toaster";
+import BlogThumb from "./BlogThumb";
 import { iconButtonClass } from "./manageLists";
 
 // What a draft still needs before it can be published, or null.
@@ -27,7 +28,7 @@ const noteClass =
 // Unpublished posts, with Publish, Edit and Discard. They load through an API
 // route that checks the access token, like the inbox, because /manage's own
 // render doesn't. `version` changes when the list should be read again, and
-// `onEdit(id, showMissing)` opens the editor.
+// `onEdit(id, showMissing, focusField)` opens the editor.
 const BlogDrafts = ({ version, onReload, onEdit }) => {
   const router = useRouter();
   const toast = useToast();
@@ -71,6 +72,7 @@ const BlogDrafts = ({ version, onReload, onEdit }) => {
       title: saved.blog_title,
       author: saved.blog_author,
       tagline: saved.author_tagline,
+      image: saved.blog_image,
       content: saved.blog_content,
       draftId: id,
     });
@@ -153,6 +155,11 @@ const BlogDrafts = ({ version, onReload, onEdit }) => {
               data-draft={draft.id}
               className="border-border-subtle bg-surface rounded-card flex flex-col gap-2 border border-dashed p-4 sm:flex-row sm:items-center sm:gap-4"
             >
+              <BlogThumb
+                title={draft.blog_title}
+                src={draft.blog_image}
+                onClick={() => onEdit(draft.id, false, "image")}
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-text-primary line-clamp-2 text-sm font-medium wrap-anywhere">
                   {draft.blog_title}

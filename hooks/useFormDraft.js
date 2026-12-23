@@ -53,7 +53,9 @@ export const useFormDraft = (key, formData, setFormData, onRestore) => {
     }
 
     try {
-      setFormData(JSON.parse(saved));
+      // Over the starting values: a draft from before a field existed must
+      // not blank it.
+      setFormData({ ...JSON.parse(initialRef.current), ...JSON.parse(saved) });
       onRestoreRef.current?.();
     } catch {
       storage.remove(key);

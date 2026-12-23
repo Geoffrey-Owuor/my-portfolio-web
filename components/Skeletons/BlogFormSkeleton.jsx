@@ -1,5 +1,5 @@
 // Stands in for BlogForm inside BlogModal while a post loads for editing:
-// three labelled inputs, the markdown editor (toolbar + 16-row textarea) and
+// four labelled inputs, the markdown editor (toolbar + 16-row textarea) and
 // the action buttons, at the sizes of the real controls.
 const bar = "bg-border-subtle animate-pulse";
 
@@ -23,6 +23,7 @@ const BlogFormSkeleton = () => {
           ["w-12", "w-2/3"],
           ["w-16", "w-1/3"],
           ["w-28", "w-1/2"],
+          ["w-32", "w-3/4"],
         ].map(([labelWidth, valueWidth]) => (
           <div key={labelWidth}>
             <Label width={labelWidth} />

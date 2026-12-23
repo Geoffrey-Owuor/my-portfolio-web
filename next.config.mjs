@@ -1,3 +1,5 @@
+import { OPTIMIZED_HOSTS } from "./utils/imageHosts.mjs";
+
 // Content Security Policy, enforced: anything it doesn't allow is blocked.
 // It ran in report-only mode first, and production showed no reports. To
 // trial a change without risk, send it as Content-Security-Policy-Report-Only
@@ -61,6 +63,12 @@ const nextConfig = {
   images: {
     // AVIF first (smallest), WebP as the fallback for browsers without AVIF
     formats: ["image/avif", "image/webp"],
+    remotePatterns: OPTIMIZED_HOSTS.map((hostname) => ({
+      protocol: "https",
+      hostname,
+    })),
+    // Other sites' images change rarely, and each resize costs a transformation.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
 };
 

@@ -3,7 +3,8 @@ import { verifyAccessTokenJWT } from "@/lib/Auth";
 import { notifyIndexNow } from "@/lib/IndexNow";
 import { revalidateTag } from "next/cache";
 import { after, NextResponse } from "next/server";
-import { validateBlog } from "@/utils/blogFields";
+import { BAD_IMAGE_MESSAGE, validateBlog } from "@/utils/blogFields";
+import { createBlogPreviews } from "@/utils/blogImages";
 import { estimateReadTime } from "@/utils/markdownText";
 
 const unauthenticated = () =>
@@ -46,14 +47,34 @@ export async function PUT(request, { params }) {
       );
     }
 
+    // Images that were in the post already keep the previews they have.
+    const [saved] = await query(
+      "SELECT image_previews FROM blogs WHERE id = $1 AND user_id = $2",
+      [id, user.id],
+    );
+    if (!saved) return notFound();
+
+    const { previews, badImage } = await createBlogPreviews(
+      values,
+      saved.image_previews,
+    );
+    if (badImage) {
+      return NextResponse.json(
+        { message: BAD_IMAGE_MESSAGE, errors: { image: BAD_IMAGE_MESSAGE } },
+        { status: 400 },
+      );
+    }
+
     const blogUpdateQuery = `UPDATE blogs SET
                             blog_title = $1,
                             blog_author = $2,
                             blog_content = $3,
                             author_tagline = $4,
                             read_time = $5,
+                            blog_image = $6,
+                            image_previews = $7,
                             updated_at = NOW()
-                            WHERE id = $6 AND user_id = $7
+                            WHERE id = $8 AND user_id = $9
                             RETURNING id, slug
                            `;
     const blogUpdateParams = [
@@ -62,6 +83,8 @@ export async function PUT(request, { params }) {
       values.content,
       values.tagline,
       estimateReadTime(values.content),
+      values.image,
+      previews,
       id,
       user.id,
     ];

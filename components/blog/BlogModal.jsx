@@ -40,6 +40,7 @@ const BlogEditor = ({
   blogInfo,
   defaultAuthor,
   showMissing,
+  focusField,
   modalRef,
   onDraftsChange,
   onClose,
@@ -52,6 +53,7 @@ const BlogEditor = ({
     title: blogInfo?.blog_title || "",
     author: blogInfo?.blog_author || defaultAuthor,
     tagline: blogInfo?.author_tagline || "",
+    image: blogInfo?.blog_image || "",
     content: blogInfo?.blog_content || "",
   });
 
@@ -79,6 +81,13 @@ const BlogEditor = ({
     if (!showMissing) return;
     modalRef.current?.querySelector('[aria-invalid="true"]')?.focus();
   }, [showMissing, modalRef]);
+
+  useEffect(() => {
+    if (!focusField) return;
+    const field = modalRef.current?.querySelector(`[name="${focusField}"]`);
+    field?.focus();
+    field?.scrollIntoView({ block: "center" });
+  }, [focusField, modalRef]);
 
   useUnsavedChanges(isSubmitting);
 
@@ -233,12 +242,14 @@ const BlogEditor = ({
 // Writes a new post, or edits a saved draft or a published post (`kind` and its
 // `id`). An edit opens straight away on a skeleton of the form and loads the
 // text itself; if that fails, it says so and closes. `showMissing` marks what a
-// draft still needs before it can be published. Mounted only while open.
+// draft still needs before it can be published, and `focusField` names a field
+// to start in. Mounted only while open.
 const BlogModal = ({
   kind = "new",
   id = null,
   defaultAuthor = "",
   showMissing = false,
+  focusField,
   onDraftsChange,
   onClose,
 }) => {
@@ -333,6 +344,7 @@ const BlogModal = ({
               blogInfo={blogInfo}
               defaultAuthor={defaultAuthor}
               showMissing={showMissing}
+              focusField={focusField}
               modalRef={modalRef}
               onDraftsChange={onDraftsChange}
               onClose={onClose}
