@@ -12,6 +12,7 @@ import { useHideScrollbar } from "@/hooks/useHideScrollbar";
 import { useFocusTrapping } from "@/hooks/useFocusTrapping";
 import { sections } from "./sections";
 import ContactMenu from "./ContactMenu";
+import ProfileLink, { profileItems } from "./ProfileLink";
 import { RESUME_URL } from "@/utils/links";
 import CommandPalette from "../Modules/CommandPalette";
 import Tooltip from "../Modules/Tooltip";
@@ -469,7 +470,7 @@ const NavBar = () => {
         </div>
 
         {/* Mobile Navigation Links */}
-        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <ul className="scrollbar-slim flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain p-6">
           {navLinks.map((link) => (
             <li key={link.label}>
               <Link
@@ -518,6 +519,26 @@ const NavBar = () => {
               </ProgressLink>
             )}
           </li>
+        </ul>
+
+        {/* The hero's contact and profile links, always in view below the
+            list. Captioned, because touch screens never show tooltips. */}
+        <ul
+          aria-label="Contact and profiles"
+          className="border-border-subtle grid shrink-0 grid-cols-4 border-t px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+        >
+          {profileItems.map((item) => (
+            <li key={item.label}>
+              <ProfileLink
+                item={item}
+                onClick={closeMenu}
+                className="text-text-muted hover:bg-surface-raised hover:text-text-primary rounded-control flex w-full flex-col items-center gap-1.5 py-2.5 text-[11px] whitespace-nowrap transition-colors"
+              >
+                <item.Icon className="h-5 w-5" />
+                {item.caption ?? item.label}
+              </ProfileLink>
+            </li>
+          ))}
         </ul>
       </div>
 
