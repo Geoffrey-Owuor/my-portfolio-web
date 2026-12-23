@@ -10,7 +10,7 @@ const Projects = async () => {
   const cards = projects?.map(({ project_description, ...project }) => ({
     ...project,
     preview: (
-      <MarkdownPreview className="text-text-muted mt-3 line-clamp-3 leading-relaxed">
+      <MarkdownPreview className="text-text-muted line-clamp-3">
         {project_description}
       </MarkdownPreview>
     ),
