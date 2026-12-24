@@ -33,9 +33,12 @@ export const useFocusTrapping = (modalRef, modalOpen, closeModal) => {
 
     // Deferred until the portal has rendered into the DOM. A control marked
     // `data-autofocus` (e.g. a dialog's Cancel) takes focus first.
+    // preventScroll: a navbar menu is still sliding in at this point, with its
+    // first item inside the page's scroll-padding, so a plain focus() would
+    // scroll the page to reveal it.
     const timer = setTimeout(() => {
       const preferred = modalRef.current?.querySelector("[data-autofocus]");
-      (preferred ?? getFocusable()[0])?.focus();
+      (preferred ?? getFocusable()[0])?.focus({ preventScroll: true });
     }, 0);
 
     const handleKeyDown = (e) => {
