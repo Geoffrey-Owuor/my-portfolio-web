@@ -7,7 +7,6 @@ import { getFestivity } from "@/utils/festivities";
 import SectionBand from "@/components/Layout/SectionBand";
 import HeroBot from "../Home/HeroBot";
 import ProfileLinks from "../Home/ProfileLinks";
-import HeroHeadline from "../Home/HeroHeadline";
 
 // Loaded only when an effect is showing.
 const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
@@ -15,12 +14,11 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
 });
 
 /**
- * Editorial, text-led intro in the shared page measure, centred, in two
- * bands split by a section rule: who (one line with name, role and
- * location, over the icon links and my photo, see ProfileLinks: kept short
- * so the headline sits high), then what (the rotating headline, see
- * HeroHeadline, and a short bio), then the closing band with the bot on it. The section links live in the navbar.
- * Content-height on every screen — it never stretches to fill the viewport.
+ * A short, centred introduction: my name (the page's h1), role and location,
+ * one sentence about me, then the icon links and my photo (ProfileLinks),
+ * over the closing band with the bot on it. The section links live in the
+ * navbar. Content-height, except from xl, where a minimum height keeps the
+ * backdrop's side drawings clear of its skyline.
  *
  * The entrance is CSS (the hero-* animations in globals.css), one motion per
  * element on a shared timeline, so it plays on first paint rather than
@@ -32,59 +30,45 @@ const HeroFestivity = dynamic(() => import("../Festive/HeroFestivity"), {
  */
 const HeroWrapper = ({ festivity, backdrop }) => {
   const festive = useFestivity(festivity);
-  const headlineRef = useRef(null);
+  const headingRef = useRef(null);
 
   return (
     <section id="home" className="container-page relative isolate">
       {backdrop}
 
-      {/* Who, centred: name, role and where I am on one mono line (the name
-          on a line of its own on phones), then the contact and profile
-          links and my photo. */}
-      <div className="flex flex-col items-center gap-3 py-6 text-center">
-        <p className="text-text-muted motion-safe:animate-hero-rise font-mono text-xs text-balance [--hero-delay:60ms] sm:text-sm">
-          <span className="text-text-primary block whitespace-nowrap sm:inline">
-            Geoffrey Owuor
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline">
-            {" · "}
-          </span>
-          <span className="whitespace-nowrap">Full-stack developer</span>
-          <span aria-hidden="true"> · </span>
-          <span className="whitespace-nowrap">Nairobi, Kenya</span>
-        </p>
-        <ProfileLinks className="motion-safe:animate-hero-rise [--hero-delay:160ms]" />
-      </div>
-
-      {/* A page header's rule: to the window's edges, with nodes on the
-          rails from lg. */}
-      <div className="border-border-rule bleed-full h-px border-t" />
-
       {/* Takes no space: particles fill the section behind everything else,
-          and decorations dress the rule above. */}
+          and decorations dress the lines at its top and bottom. */}
       {festive && (
         <HeroFestivity
           key={festive}
           effectId={festive}
-          headlineRef={headlineRef}
+          headingRef={headingRef}
         />
       )}
 
-      {/* What: the headline and the bio, centred in a reading measure. */}
-      <div className="mx-auto flex max-w-3xl flex-col items-center pt-8 text-center md:pt-10">
-        <HeroHeadline ref={headlineRef} />
-        <p className="text-text-muted motion-safe:animate-hero-rise mt-5 max-w-2xl text-base leading-relaxed [--hero-delay:460ms] md:text-lg">
-          I enjoy every part of the job, from designing the database and writing
-          the code behind it to shaping what people see and getting it live.
-          Most of what I build replaces paperwork and long email threads with
-          something simpler. I&apos;m curious by nature and always learning.
+      <div className="mx-auto flex max-w-xl flex-col items-center justify-center pt-12 text-center xl:min-h-100">
+        <h1
+          ref={headingRef}
+          className="text-text-primary text-display motion-safe:animate-hero-wipe font-mono font-semibold [--hero-delay:60ms]"
+        >
+          Geoffrey Owuor
+        </h1>
+        <p className="text-text-muted motion-safe:animate-hero-rise mt-3 font-mono text-xs text-balance [--hero-delay:220ms] sm:text-sm">
+          <span className="whitespace-nowrap">Full-stack developer</span>
+          <span aria-hidden="true"> · </span>
+          <span className="whitespace-nowrap">Nairobi, Kenya</span>
         </p>
+        <p className="text-text-muted motion-safe:animate-hero-rise mt-5 text-base leading-relaxed text-balance [--hero-delay:340ms] md:text-lg">
+          I enjoy building for the web, from the database to what people see,
+          always curious to learn more.
+        </p>
+        <ProfileLinks className="motion-safe:animate-hero-rise mt-5 [--hero-delay:460ms]" />
       </div>
 
       {/* Closing band: the band between homepage sections, here closing the
           hero, with the bot sitting on it. It is in place from the start; only
           the bot moves. The top margin leaves the bot room above it. */}
-      <div className="relative mt-20">
+      <div className="relative mt-28 xl:mt-20">
         <SectionBand position="bottom" />
         <HeroBot costume={getFestivity(festive)?.costume} />
         {/* HeroFestivity puts the visitor's control here. */}

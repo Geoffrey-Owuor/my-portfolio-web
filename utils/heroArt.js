@@ -217,8 +217,7 @@ export const SKYLINE = [
 ];
 
 // ---- Either side of the hero's text: paperwork, and what replaces it -----
-// Both share one size; the hero's rule crosses at about y 121, so nothing is
-// drawn there.
+// Both share one size.
 export const SIDE_SIZE = { width: 240, height: 320 };
 
 const left = createPen(7);
@@ -267,7 +266,7 @@ export const PAPERWORK = [
 ];
 
 export const TOOLS = [
-  // Database, in the top band
+  // Database
   {
     d:
       right.arc(150, 46, 26, 8) +

@@ -49,14 +49,20 @@ const Stage = ({ effectId, emptyText }) => {
           />
         </div>
       )}
-      <div className="px-6 pt-6 pb-9">
+      <div className="px-6 pt-9">
         <p className="text-text-primary font-semibold">Homepage preview</p>
         <p className="text-text-muted text-sm">
           {effectId ? getFestivity(effectId).label : emptyText}
         </p>
       </div>
-      <div className="bg-border-rule h-px" />
-      <RuleDecoration kind={effect?.decoration} />
+      {/* As in the hero: lights hang from the top, diyas stand on the band. */}
+      <div
+        className={`absolute inset-x-0 ${
+          effect?.decoration === "diyas" ? "bottom-10" : "top-0"
+        }`}
+      >
+        <RuleDecoration kind={effect?.decoration} />
+      </div>
       <div className="border-border-rule bg-surface bg-hatch absolute inset-x-0 bottom-6 h-4 border-y">
         <HeroBot costume={getFestivity(effectId)?.costume} />
       </div>

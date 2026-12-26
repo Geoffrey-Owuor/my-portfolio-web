@@ -5,7 +5,8 @@
 //                so they need no pause control (WCAG 2.2.2). None for an
 //                effect that's all decoration.
 //   stillAt    : the second a still frame is taken at
-//   decoration : what dresses the hero's rule, "lights" or "diyas"
+//   decoration : what dresses the hero's edges: "lights" hang from
+//                its top, "diyas" stand on its closing band
 //                (RuleDecoration)
 //
 // Colours are per theme: what shows on a dark page disappears on a white one.

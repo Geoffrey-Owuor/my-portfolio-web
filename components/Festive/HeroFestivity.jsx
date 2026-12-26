@@ -25,14 +25,15 @@ const readPaused = () => {
  * particles, only the decoration, held still, so there's nothing to pause.
  *
  * What keeps going starts straight away, easing in behind the hero's entrance.
- * What plays once waits for the headline (`headlineRef`) to finish arriving,
+ * What plays once waits for the name (`headingRef`) to finish arriving,
  * so none of it is missed.
  *
  * The control sits by the bot, at the hero's end, so it's portalled there.
  */
-const HeroFestivity = ({ effectId, headlineRef }) => {
+const HeroFestivity = ({ effectId, headingRef }) => {
   const { motion, decoration, duration } = EFFECTS[effectId];
   const playsOnce = Boolean(duration);
+  const onBand = decoration === "diyas";
   const prefersReducedMotion = usePrefersReducedMotion();
   const [paused, setPaused] = useState(readPaused);
   const [started, setStarted] = useState(!playsOnce);
@@ -49,14 +50,14 @@ const HeroFestivity = ({ effectId, headlineRef }) => {
     let cancelled = false;
     // The entrance is CSS from first paint, so it may be part done or over
     // already; settled rather than all, as a cancelled animation rejects.
-    const arriving = headlineRef.current?.getAnimations() ?? [];
+    const arriving = headingRef.current?.getAnimations() ?? [];
     Promise.allSettled(arriving.map(({ finished }) => finished)).then(() => {
       if (!cancelled) setStarted(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [playsOnce, headlineRef]);
+  }, [playsOnce, headingRef]);
 
   const togglePaused = () => {
     const next = !paused;
@@ -103,15 +104,26 @@ const HeroFestivity = ({ effectId, headlineRef }) => {
           />
         </div>
       )}
-      <RuleDecoration kind={decoration} paused={paused} />
+      {/* Lights hang from the navbar's line; diyas stand on the closing band
+          (SectionBand is h-4), behind the bot. */}
+      <div
+        className={`inset-x-rails pointer-events-none absolute inset-x-0 ${
+          onBand ? "bottom-4" : "top-0"
+        }`}
+      >
+        <RuleDecoration kind={decoration} paused={paused} />
+      </div>
       {slot &&
         action &&
         !prefersReducedMotion &&
         createPortal(
-          <FestiveControl
-            action={action}
-            onClick={playsOnce ? replay : togglePaused}
-          />,
+          // Lifted clear of the diyas.
+          <div className={onBand ? "mb-6" : undefined}>
+            <FestiveControl
+              action={action}
+              onClick={playsOnce ? replay : togglePaused}
+            />
+          </div>,
           slot,
         )}
     </>
