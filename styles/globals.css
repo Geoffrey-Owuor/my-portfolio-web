@@ -438,9 +438,8 @@ html:not([data-theme="dark"]) .theme-inverse {
   }
 }
 
-/* The headline is uncovered from the top down, so its lines arrive in
-   reading order however they wrap. The negative end inset keeps descenders
-   unclipped. */
+/* The hero's name is uncovered from the top down. The negative end
+   inset keeps descenders unclipped. */
 @keyframes hero-wipe {
   from {
     opacity: 0;
@@ -585,7 +584,7 @@ html:not([data-theme="dark"]) .theme-inverse {
    at content width and a border-image outset carries the line out; an
    outset is ink overflow, so it never makes the page scroll sideways.
      bleed-full : for a line element itself (an `h-px border-t` div): page
-                  header rules and the hero's rule.
+                  header rules and the footer's.
    For a band (two lines) see `SectionBand`. */
 @utility bleed-full {
   position: relative;

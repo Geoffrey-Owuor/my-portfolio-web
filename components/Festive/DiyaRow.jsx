@@ -1,9 +1,10 @@
-// Clay lamps standing on the line above their parent, spread across it. The
+// Clay lamps standing on the line above their parent, spread across it with a
+// gap in the middle, where the hero's bot sits (unless `bot` is false). The
 // flames flicker by opacity only; `paused` holds them, and reduced motion
 // leaves them lit.
 const LAMPS = 12;
 
-const DiyaRow = ({ paused = false }) => (
+const DiyaRow = ({ paused = false, bot = true }) => (
   <div
     aria-hidden="true"
     className="animate-hero-settle pointer-events-none absolute inset-x-0 bottom-px flex justify-between overflow-hidden"
@@ -13,7 +14,9 @@ const DiyaRow = ({ paused = false }) => (
         key={i}
         viewBox="0 0 28 24"
         // Every other one on phones, where twelve would crowd.
-        className={`h-6 w-7 shrink-0 ${i % 2 ? "hidden sm:block" : ""}`}
+        className={`h-6 w-7 shrink-0 ${i % 2 ? "hidden sm:block" : ""} ${
+          bot && i === LAMPS / 2 ? "ml-20" : ""
+        }`}
       >
         <path
           d="M14 2c4 5 3.5 9 0 11c-3.5-2-4-6 0-11Z"
