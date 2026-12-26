@@ -80,6 +80,35 @@ const acacia = (x, height, spread) => {
   ];
 };
 
+// A matatu, facing left, with a roof rack, side
+// windows and a stripe. Its own pen, so it can go without redrawing the city.
+const matatu = (x) => {
+  const van = createPen(14);
+  const at = (...points) => points.map(([dx, y]) => [x + dx, y]);
+  const body = at([0, -3], [0, -9], [5, -11], [10, -20], [38, -20], [38, -3]);
+  const wheel = (dx) => [
+    {
+      d: path(at([dx - 3, 0], [dx - 3, -6], [dx + 3, -6], [dx + 3, 0])),
+      solid: true,
+    },
+    { d: van.arc(x + dx, -3, 3, 3) },
+  ];
+  return [
+    { d: path(body), solid: true },
+    { d: van.shape(...body) },
+    {
+      d:
+        van.lines(...at([8, -12], [12, -17], [35, -17], [35, -12], [8, -12])) +
+        [18, 26].map((dx) => van.lines(...at([dx, -17], [dx, -12]))).join("") +
+        van.lines(...at([1, -8], [37, -8])) +
+        van.lines(...at([15, -20], [15, -23], [34, -23], [34, -20])),
+      quiet: true,
+    },
+    ...wheel(9),
+    ...wheel(30),
+  ];
+};
+
 export const SKYLINE = [
   // The Ngong Hills' knuckles, and the plains
   {
@@ -214,6 +243,8 @@ export const SKYLINE = [
     [454, 461, 468].map((x) => city.lines([x, -109], [x, -119])).join(""),
   ),
   ...block(494, 32, 41, windows([502, 510, 518], [10, 24])),
+  // Parked under the acacias, beside the bot
+  ...matatu(78),
 ];
 
 // ---- Either side of the hero's text: paperwork, and what replaces it -----
