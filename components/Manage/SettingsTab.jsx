@@ -25,7 +25,7 @@ const Thumbnail = ({ effectId }) => {
         </div>
       )}
       <div className="absolute inset-x-0 top-12">
-        <RuleDecoration kind={decoration} paused />
+        <RuleDecoration kind={decoration} paused bot={false} />
       </div>
     </>
   );
